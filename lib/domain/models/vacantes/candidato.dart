@@ -28,6 +28,17 @@ abstract class Candidato with _$Candidato {
     /// manda si quien ve la solicitud es su jefe directo (el que la
     /// contesta); para cualquier otro usuario viene null.
     @JsonKey(name: 'evaluacion_token_jefe') String? evaluacionTokenJefe,
+    /// Estatus del empleado que resultó de este candidato ('activo',
+    /// 'proceso_finiquito', 'finiquitado'); null si no se contrató.
+    @JsonKey(name: 'empleado_estatus') String? empleadoEstatus,
+    /// El jefe contestó "no renovar" en la evaluación del empleado.
+    @JsonKey(name: 'no_renovado') @Default(false) bool noRenovado,
+    /// Paso de Fase 2 (los pasos azules) en el que va o se quedó su empleado,
+    /// tal como lo manda el servidor (ej. 'baja_iniciada'); null si no se
+    /// contrató. Se usa cuando ya no labora: entonces no viene en la lista de
+    /// Altas IMSS.
+    @JsonKey(name: 'fase2_stage') String? fase2Stage,
+    @JsonKey(name: 'fase2_total_steps') int? fase2TotalSteps,
   }) = _Candidato;
 
   factory Candidato.fromJson(Map<String, Object?> json) => _$CandidatoFromJson(json);
@@ -47,6 +58,30 @@ enum CandidatoStage {
 }
 
 extension CandidatoStageGetters on Candidato {
+  /// Si ocupa uno de los lugares (`cantidad`) de su solicitud. Lo sueltan
+  /// los que quedaron fuera (link vencido o cancelado) y el contratado que
+  /// no pasó su periodo de prueba (el jefe contestó "no renovar"): RH puede
+  /// iniciar a otro candidato en su lugar. Mismo criterio que el servidor
+  /// (q_candidato_ocupa_lugar).
+  bool get ocupaLugar {
+    if (estado == CandidatoEstado.expirado || estado == CandidatoEstado.cancelado) return false;
+    return !(estado == CandidatoEstado.contratado && noRenovado);
+  }
+
+  /// Aviso de la tarjeta cuando el empleado contratado ya no labora (ej.
+  /// "No se renovó · Proceso de finiquito"); null mientras siga activo o si
+  /// no se contrató. Al dejar de estar activo su seguimiento (alta IMSS,
+  /// evaluación) ya no viene en la lista de Altas IMSS.
+  String? get avisoBaja {
+    final estatus = switch (empleadoEstatus) {
+      'proceso_finiquito' => 'Proceso de finiquito',
+      'finiquitado' => 'Finiquitado',
+      _ => null,
+    };
+    if (estatus == null) return null;
+    return '${noRenovado ? 'No se renovó' : 'Ya no labora'} · $estatus';
+  }
+
   CandidatoStage get stage {
     if (estado == CandidatoEstado.contratado) return CandidatoStage.contratado;
     if (contratoSolicitadoEn != null) return CandidatoStage.contratoSolicitado;

@@ -19,7 +19,14 @@ mixin _$Candidato {
  int? get id; String get nombre; String get correo; CandidatoEstado get estado;@JsonKey(name: 'fecha_expiracion') DateTime? get fechaExpiracion;@JsonKey(name: 'created_at') DateTime? get createdAt;@JsonKey(name: 'contrato_solicitado_en') DateTime? get contratoSolicitadoEn; int? get empleado;/// Link de la evaluación pendiente de este empleado -- el backend solo lo
 /// manda si quien ve la solicitud es su jefe directo (el que la
 /// contesta); para cualquier otro usuario viene null.
-@JsonKey(name: 'evaluacion_token_jefe') String? get evaluacionTokenJefe;
+@JsonKey(name: 'evaluacion_token_jefe') String? get evaluacionTokenJefe;/// Estatus del empleado que resultó de este candidato ('activo',
+/// 'proceso_finiquito', 'finiquitado'); null si no se contrató.
+@JsonKey(name: 'empleado_estatus') String? get empleadoEstatus;/// El jefe contestó "no renovar" en la evaluación del empleado.
+@JsonKey(name: 'no_renovado') bool get noRenovado;/// Paso de Fase 2 (los pasos azules) en el que va o se quedó su empleado,
+/// tal como lo manda el servidor (ej. 'baja_iniciada'); null si no se
+/// contrató. Se usa cuando ya no labora: entonces no viene en la lista de
+/// Altas IMSS.
+@JsonKey(name: 'fase2_stage') String? get fase2Stage;@JsonKey(name: 'fase2_total_steps') int? get fase2TotalSteps;
 /// Create a copy of Candidato
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -32,16 +39,16 @@ $CandidatoCopyWith<Candidato> get copyWith => _$CandidatoCopyWithImpl<Candidato>
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is Candidato&&(identical(other.id, id) || other.id == id)&&(identical(other.nombre, nombre) || other.nombre == nombre)&&(identical(other.correo, correo) || other.correo == correo)&&(identical(other.estado, estado) || other.estado == estado)&&(identical(other.fechaExpiracion, fechaExpiracion) || other.fechaExpiracion == fechaExpiracion)&&(identical(other.createdAt, createdAt) || other.createdAt == createdAt)&&(identical(other.contratoSolicitadoEn, contratoSolicitadoEn) || other.contratoSolicitadoEn == contratoSolicitadoEn)&&(identical(other.empleado, empleado) || other.empleado == empleado)&&(identical(other.evaluacionTokenJefe, evaluacionTokenJefe) || other.evaluacionTokenJefe == evaluacionTokenJefe));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is Candidato&&(identical(other.id, id) || other.id == id)&&(identical(other.nombre, nombre) || other.nombre == nombre)&&(identical(other.correo, correo) || other.correo == correo)&&(identical(other.estado, estado) || other.estado == estado)&&(identical(other.fechaExpiracion, fechaExpiracion) || other.fechaExpiracion == fechaExpiracion)&&(identical(other.createdAt, createdAt) || other.createdAt == createdAt)&&(identical(other.contratoSolicitadoEn, contratoSolicitadoEn) || other.contratoSolicitadoEn == contratoSolicitadoEn)&&(identical(other.empleado, empleado) || other.empleado == empleado)&&(identical(other.evaluacionTokenJefe, evaluacionTokenJefe) || other.evaluacionTokenJefe == evaluacionTokenJefe)&&(identical(other.empleadoEstatus, empleadoEstatus) || other.empleadoEstatus == empleadoEstatus)&&(identical(other.noRenovado, noRenovado) || other.noRenovado == noRenovado)&&(identical(other.fase2Stage, fase2Stage) || other.fase2Stage == fase2Stage)&&(identical(other.fase2TotalSteps, fase2TotalSteps) || other.fase2TotalSteps == fase2TotalSteps));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,id,nombre,correo,estado,fechaExpiracion,createdAt,contratoSolicitadoEn,empleado,evaluacionTokenJefe);
+int get hashCode => Object.hash(runtimeType,id,nombre,correo,estado,fechaExpiracion,createdAt,contratoSolicitadoEn,empleado,evaluacionTokenJefe,empleadoEstatus,noRenovado,fase2Stage,fase2TotalSteps);
 
 @override
 String toString() {
-  return 'Candidato(id: $id, nombre: $nombre, correo: $correo, estado: $estado, fechaExpiracion: $fechaExpiracion, createdAt: $createdAt, contratoSolicitadoEn: $contratoSolicitadoEn, empleado: $empleado, evaluacionTokenJefe: $evaluacionTokenJefe)';
+  return 'Candidato(id: $id, nombre: $nombre, correo: $correo, estado: $estado, fechaExpiracion: $fechaExpiracion, createdAt: $createdAt, contratoSolicitadoEn: $contratoSolicitadoEn, empleado: $empleado, evaluacionTokenJefe: $evaluacionTokenJefe, empleadoEstatus: $empleadoEstatus, noRenovado: $noRenovado, fase2Stage: $fase2Stage, fase2TotalSteps: $fase2TotalSteps)';
 }
 
 
@@ -52,7 +59,7 @@ abstract mixin class $CandidatoCopyWith<$Res>  {
   factory $CandidatoCopyWith(Candidato value, $Res Function(Candidato) _then) = _$CandidatoCopyWithImpl;
 @useResult
 $Res call({
- int? id, String nombre, String correo, CandidatoEstado estado,@JsonKey(name: 'fecha_expiracion') DateTime? fechaExpiracion,@JsonKey(name: 'created_at') DateTime? createdAt,@JsonKey(name: 'contrato_solicitado_en') DateTime? contratoSolicitadoEn, int? empleado,@JsonKey(name: 'evaluacion_token_jefe') String? evaluacionTokenJefe
+ int? id, String nombre, String correo, CandidatoEstado estado,@JsonKey(name: 'fecha_expiracion') DateTime? fechaExpiracion,@JsonKey(name: 'created_at') DateTime? createdAt,@JsonKey(name: 'contrato_solicitado_en') DateTime? contratoSolicitadoEn, int? empleado,@JsonKey(name: 'evaluacion_token_jefe') String? evaluacionTokenJefe,@JsonKey(name: 'empleado_estatus') String? empleadoEstatus,@JsonKey(name: 'no_renovado') bool noRenovado,@JsonKey(name: 'fase2_stage') String? fase2Stage,@JsonKey(name: 'fase2_total_steps') int? fase2TotalSteps
 });
 
 
@@ -69,7 +76,7 @@ class _$CandidatoCopyWithImpl<$Res>
 
 /// Create a copy of Candidato
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? id = freezed,Object? nombre = null,Object? correo = null,Object? estado = null,Object? fechaExpiracion = freezed,Object? createdAt = freezed,Object? contratoSolicitadoEn = freezed,Object? empleado = freezed,Object? evaluacionTokenJefe = freezed,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? id = freezed,Object? nombre = null,Object? correo = null,Object? estado = null,Object? fechaExpiracion = freezed,Object? createdAt = freezed,Object? contratoSolicitadoEn = freezed,Object? empleado = freezed,Object? evaluacionTokenJefe = freezed,Object? empleadoEstatus = freezed,Object? noRenovado = null,Object? fase2Stage = freezed,Object? fase2TotalSteps = freezed,}) {
   return _then(Candidato(
 id: freezed == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as int?,nombre: null == nombre ? _self.nombre : nombre // ignore: cast_nullable_to_non_nullable
@@ -80,7 +87,11 @@ as DateTime?,createdAt: freezed == createdAt ? _self.createdAt : createdAt // ig
 as DateTime?,contratoSolicitadoEn: freezed == contratoSolicitadoEn ? _self.contratoSolicitadoEn : contratoSolicitadoEn // ignore: cast_nullable_to_non_nullable
 as DateTime?,empleado: freezed == empleado ? _self.empleado : empleado // ignore: cast_nullable_to_non_nullable
 as int?,evaluacionTokenJefe: freezed == evaluacionTokenJefe ? _self.evaluacionTokenJefe : evaluacionTokenJefe // ignore: cast_nullable_to_non_nullable
-as String?,
+as String?,empleadoEstatus: freezed == empleadoEstatus ? _self.empleadoEstatus : empleadoEstatus // ignore: cast_nullable_to_non_nullable
+as String?,noRenovado: null == noRenovado ? _self.noRenovado : noRenovado // ignore: cast_nullable_to_non_nullable
+as bool,fase2Stage: freezed == fase2Stage ? _self.fase2Stage : fase2Stage // ignore: cast_nullable_to_non_nullable
+as String?,fase2TotalSteps: freezed == fase2TotalSteps ? _self.fase2TotalSteps : fase2TotalSteps // ignore: cast_nullable_to_non_nullable
+as int?,
   ));
 }
 
@@ -165,10 +176,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( int? id,  String nombre,  String correo,  CandidatoEstado estado, @JsonKey(name: 'fecha_expiracion')  DateTime? fechaExpiracion, @JsonKey(name: 'created_at')  DateTime? createdAt, @JsonKey(name: 'contrato_solicitado_en')  DateTime? contratoSolicitadoEn,  int? empleado, @JsonKey(name: 'evaluacion_token_jefe')  String? evaluacionTokenJefe)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( int? id,  String nombre,  String correo,  CandidatoEstado estado, @JsonKey(name: 'fecha_expiracion')  DateTime? fechaExpiracion, @JsonKey(name: 'created_at')  DateTime? createdAt, @JsonKey(name: 'contrato_solicitado_en')  DateTime? contratoSolicitadoEn,  int? empleado, @JsonKey(name: 'evaluacion_token_jefe')  String? evaluacionTokenJefe, @JsonKey(name: 'empleado_estatus')  String? empleadoEstatus, @JsonKey(name: 'no_renovado')  bool noRenovado, @JsonKey(name: 'fase2_stage')  String? fase2Stage, @JsonKey(name: 'fase2_total_steps')  int? fase2TotalSteps)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _Candidato() when $default != null:
-return $default(_that.id,_that.nombre,_that.correo,_that.estado,_that.fechaExpiracion,_that.createdAt,_that.contratoSolicitadoEn,_that.empleado,_that.evaluacionTokenJefe);case _:
+return $default(_that.id,_that.nombre,_that.correo,_that.estado,_that.fechaExpiracion,_that.createdAt,_that.contratoSolicitadoEn,_that.empleado,_that.evaluacionTokenJefe,_that.empleadoEstatus,_that.noRenovado,_that.fase2Stage,_that.fase2TotalSteps);case _:
   return orElse();
 
 }
@@ -186,10 +197,10 @@ return $default(_that.id,_that.nombre,_that.correo,_that.estado,_that.fechaExpir
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( int? id,  String nombre,  String correo,  CandidatoEstado estado, @JsonKey(name: 'fecha_expiracion')  DateTime? fechaExpiracion, @JsonKey(name: 'created_at')  DateTime? createdAt, @JsonKey(name: 'contrato_solicitado_en')  DateTime? contratoSolicitadoEn,  int? empleado, @JsonKey(name: 'evaluacion_token_jefe')  String? evaluacionTokenJefe)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( int? id,  String nombre,  String correo,  CandidatoEstado estado, @JsonKey(name: 'fecha_expiracion')  DateTime? fechaExpiracion, @JsonKey(name: 'created_at')  DateTime? createdAt, @JsonKey(name: 'contrato_solicitado_en')  DateTime? contratoSolicitadoEn,  int? empleado, @JsonKey(name: 'evaluacion_token_jefe')  String? evaluacionTokenJefe, @JsonKey(name: 'empleado_estatus')  String? empleadoEstatus, @JsonKey(name: 'no_renovado')  bool noRenovado, @JsonKey(name: 'fase2_stage')  String? fase2Stage, @JsonKey(name: 'fase2_total_steps')  int? fase2TotalSteps)  $default,) {final _that = this;
 switch (_that) {
 case _Candidato():
-return $default(_that.id,_that.nombre,_that.correo,_that.estado,_that.fechaExpiracion,_that.createdAt,_that.contratoSolicitadoEn,_that.empleado,_that.evaluacionTokenJefe);case _:
+return $default(_that.id,_that.nombre,_that.correo,_that.estado,_that.fechaExpiracion,_that.createdAt,_that.contratoSolicitadoEn,_that.empleado,_that.evaluacionTokenJefe,_that.empleadoEstatus,_that.noRenovado,_that.fase2Stage,_that.fase2TotalSteps);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -206,10 +217,10 @@ return $default(_that.id,_that.nombre,_that.correo,_that.estado,_that.fechaExpir
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( int? id,  String nombre,  String correo,  CandidatoEstado estado, @JsonKey(name: 'fecha_expiracion')  DateTime? fechaExpiracion, @JsonKey(name: 'created_at')  DateTime? createdAt, @JsonKey(name: 'contrato_solicitado_en')  DateTime? contratoSolicitadoEn,  int? empleado, @JsonKey(name: 'evaluacion_token_jefe')  String? evaluacionTokenJefe)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( int? id,  String nombre,  String correo,  CandidatoEstado estado, @JsonKey(name: 'fecha_expiracion')  DateTime? fechaExpiracion, @JsonKey(name: 'created_at')  DateTime? createdAt, @JsonKey(name: 'contrato_solicitado_en')  DateTime? contratoSolicitadoEn,  int? empleado, @JsonKey(name: 'evaluacion_token_jefe')  String? evaluacionTokenJefe, @JsonKey(name: 'empleado_estatus')  String? empleadoEstatus, @JsonKey(name: 'no_renovado')  bool noRenovado, @JsonKey(name: 'fase2_stage')  String? fase2Stage, @JsonKey(name: 'fase2_total_steps')  int? fase2TotalSteps)?  $default,) {final _that = this;
 switch (_that) {
 case _Candidato() when $default != null:
-return $default(_that.id,_that.nombre,_that.correo,_that.estado,_that.fechaExpiracion,_that.createdAt,_that.contratoSolicitadoEn,_that.empleado,_that.evaluacionTokenJefe);case _:
+return $default(_that.id,_that.nombre,_that.correo,_that.estado,_that.fechaExpiracion,_that.createdAt,_that.contratoSolicitadoEn,_that.empleado,_that.evaluacionTokenJefe,_that.empleadoEstatus,_that.noRenovado,_that.fase2Stage,_that.fase2TotalSteps);case _:
   return null;
 
 }
@@ -221,7 +232,7 @@ return $default(_that.id,_that.nombre,_that.correo,_that.estado,_that.fechaExpir
 @JsonSerializable()
 
 class _Candidato implements Candidato {
-  const _Candidato({this.id, required this.nombre, required this.correo, this.estado = CandidatoEstado.iniciado, @JsonKey(name: 'fecha_expiracion') this.fechaExpiracion, @JsonKey(name: 'created_at') this.createdAt, @JsonKey(name: 'contrato_solicitado_en') this.contratoSolicitadoEn, this.empleado, @JsonKey(name: 'evaluacion_token_jefe') this.evaluacionTokenJefe});
+  const _Candidato({this.id, required this.nombre, required this.correo, this.estado = CandidatoEstado.iniciado, @JsonKey(name: 'fecha_expiracion') this.fechaExpiracion, @JsonKey(name: 'created_at') this.createdAt, @JsonKey(name: 'contrato_solicitado_en') this.contratoSolicitadoEn, this.empleado, @JsonKey(name: 'evaluacion_token_jefe') this.evaluacionTokenJefe, @JsonKey(name: 'empleado_estatus') this.empleadoEstatus, @JsonKey(name: 'no_renovado') this.noRenovado = false, @JsonKey(name: 'fase2_stage') this.fase2Stage, @JsonKey(name: 'fase2_total_steps') this.fase2TotalSteps});
   factory _Candidato.fromJson(Map<String, dynamic> json) => _$CandidatoFromJson(json);
 
 @override final  int? id;
@@ -236,6 +247,17 @@ class _Candidato implements Candidato {
 /// manda si quien ve la solicitud es su jefe directo (el que la
 /// contesta); para cualquier otro usuario viene null.
 @override@JsonKey(name: 'evaluacion_token_jefe') final  String? evaluacionTokenJefe;
+/// Estatus del empleado que resultó de este candidato ('activo',
+/// 'proceso_finiquito', 'finiquitado'); null si no se contrató.
+@override@JsonKey(name: 'empleado_estatus') final  String? empleadoEstatus;
+/// El jefe contestó "no renovar" en la evaluación del empleado.
+@override@JsonKey(name: 'no_renovado') final  bool noRenovado;
+/// Paso de Fase 2 (los pasos azules) en el que va o se quedó su empleado,
+/// tal como lo manda el servidor (ej. 'baja_iniciada'); null si no se
+/// contrató. Se usa cuando ya no labora: entonces no viene en la lista de
+/// Altas IMSS.
+@override@JsonKey(name: 'fase2_stage') final  String? fase2Stage;
+@override@JsonKey(name: 'fase2_total_steps') final  int? fase2TotalSteps;
 
 /// Create a copy of Candidato
 /// with the given fields replaced by the non-null parameter values.
@@ -250,16 +272,16 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _Candidato&&(identical(other.id, id) || other.id == id)&&(identical(other.nombre, nombre) || other.nombre == nombre)&&(identical(other.correo, correo) || other.correo == correo)&&(identical(other.estado, estado) || other.estado == estado)&&(identical(other.fechaExpiracion, fechaExpiracion) || other.fechaExpiracion == fechaExpiracion)&&(identical(other.createdAt, createdAt) || other.createdAt == createdAt)&&(identical(other.contratoSolicitadoEn, contratoSolicitadoEn) || other.contratoSolicitadoEn == contratoSolicitadoEn)&&(identical(other.empleado, empleado) || other.empleado == empleado)&&(identical(other.evaluacionTokenJefe, evaluacionTokenJefe) || other.evaluacionTokenJefe == evaluacionTokenJefe));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is _Candidato&&(identical(other.id, id) || other.id == id)&&(identical(other.nombre, nombre) || other.nombre == nombre)&&(identical(other.correo, correo) || other.correo == correo)&&(identical(other.estado, estado) || other.estado == estado)&&(identical(other.fechaExpiracion, fechaExpiracion) || other.fechaExpiracion == fechaExpiracion)&&(identical(other.createdAt, createdAt) || other.createdAt == createdAt)&&(identical(other.contratoSolicitadoEn, contratoSolicitadoEn) || other.contratoSolicitadoEn == contratoSolicitadoEn)&&(identical(other.empleado, empleado) || other.empleado == empleado)&&(identical(other.evaluacionTokenJefe, evaluacionTokenJefe) || other.evaluacionTokenJefe == evaluacionTokenJefe)&&(identical(other.empleadoEstatus, empleadoEstatus) || other.empleadoEstatus == empleadoEstatus)&&(identical(other.noRenovado, noRenovado) || other.noRenovado == noRenovado)&&(identical(other.fase2Stage, fase2Stage) || other.fase2Stage == fase2Stage)&&(identical(other.fase2TotalSteps, fase2TotalSteps) || other.fase2TotalSteps == fase2TotalSteps));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,id,nombre,correo,estado,fechaExpiracion,createdAt,contratoSolicitadoEn,empleado,evaluacionTokenJefe);
+int get hashCode => Object.hash(runtimeType,id,nombre,correo,estado,fechaExpiracion,createdAt,contratoSolicitadoEn,empleado,evaluacionTokenJefe,empleadoEstatus,noRenovado,fase2Stage,fase2TotalSteps);
 
 @override
 String toString() {
-  return 'Candidato(id: $id, nombre: $nombre, correo: $correo, estado: $estado, fechaExpiracion: $fechaExpiracion, createdAt: $createdAt, contratoSolicitadoEn: $contratoSolicitadoEn, empleado: $empleado, evaluacionTokenJefe: $evaluacionTokenJefe)';
+  return 'Candidato(id: $id, nombre: $nombre, correo: $correo, estado: $estado, fechaExpiracion: $fechaExpiracion, createdAt: $createdAt, contratoSolicitadoEn: $contratoSolicitadoEn, empleado: $empleado, evaluacionTokenJefe: $evaluacionTokenJefe, empleadoEstatus: $empleadoEstatus, noRenovado: $noRenovado, fase2Stage: $fase2Stage, fase2TotalSteps: $fase2TotalSteps)';
 }
 
 
@@ -270,7 +292,7 @@ abstract mixin class _$CandidatoCopyWith<$Res> implements $CandidatoCopyWith<$Re
   factory _$CandidatoCopyWith(_Candidato value, $Res Function(_Candidato) _then) = __$CandidatoCopyWithImpl;
 @override @useResult
 $Res call({
- int? id, String nombre, String correo, CandidatoEstado estado,@JsonKey(name: 'fecha_expiracion') DateTime? fechaExpiracion,@JsonKey(name: 'created_at') DateTime? createdAt,@JsonKey(name: 'contrato_solicitado_en') DateTime? contratoSolicitadoEn, int? empleado,@JsonKey(name: 'evaluacion_token_jefe') String? evaluacionTokenJefe
+ int? id, String nombre, String correo, CandidatoEstado estado,@JsonKey(name: 'fecha_expiracion') DateTime? fechaExpiracion,@JsonKey(name: 'created_at') DateTime? createdAt,@JsonKey(name: 'contrato_solicitado_en') DateTime? contratoSolicitadoEn, int? empleado,@JsonKey(name: 'evaluacion_token_jefe') String? evaluacionTokenJefe,@JsonKey(name: 'empleado_estatus') String? empleadoEstatus,@JsonKey(name: 'no_renovado') bool noRenovado,@JsonKey(name: 'fase2_stage') String? fase2Stage,@JsonKey(name: 'fase2_total_steps') int? fase2TotalSteps
 });
 
 
@@ -287,7 +309,7 @@ class __$CandidatoCopyWithImpl<$Res>
 
 /// Create a copy of Candidato
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? id = freezed,Object? nombre = null,Object? correo = null,Object? estado = null,Object? fechaExpiracion = freezed,Object? createdAt = freezed,Object? contratoSolicitadoEn = freezed,Object? empleado = freezed,Object? evaluacionTokenJefe = freezed,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? id = freezed,Object? nombre = null,Object? correo = null,Object? estado = null,Object? fechaExpiracion = freezed,Object? createdAt = freezed,Object? contratoSolicitadoEn = freezed,Object? empleado = freezed,Object? evaluacionTokenJefe = freezed,Object? empleadoEstatus = freezed,Object? noRenovado = null,Object? fase2Stage = freezed,Object? fase2TotalSteps = freezed,}) {
   return _then(_Candidato(
 id: freezed == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as int?,nombre: null == nombre ? _self.nombre : nombre // ignore: cast_nullable_to_non_nullable
@@ -298,7 +320,11 @@ as DateTime?,createdAt: freezed == createdAt ? _self.createdAt : createdAt // ig
 as DateTime?,contratoSolicitadoEn: freezed == contratoSolicitadoEn ? _self.contratoSolicitadoEn : contratoSolicitadoEn // ignore: cast_nullable_to_non_nullable
 as DateTime?,empleado: freezed == empleado ? _self.empleado : empleado // ignore: cast_nullable_to_non_nullable
 as int?,evaluacionTokenJefe: freezed == evaluacionTokenJefe ? _self.evaluacionTokenJefe : evaluacionTokenJefe // ignore: cast_nullable_to_non_nullable
-as String?,
+as String?,empleadoEstatus: freezed == empleadoEstatus ? _self.empleadoEstatus : empleadoEstatus // ignore: cast_nullable_to_non_nullable
+as String?,noRenovado: null == noRenovado ? _self.noRenovado : noRenovado // ignore: cast_nullable_to_non_nullable
+as bool,fase2Stage: freezed == fase2Stage ? _self.fase2Stage : fase2Stage // ignore: cast_nullable_to_non_nullable
+as String?,fase2TotalSteps: freezed == fase2TotalSteps ? _self.fase2TotalSteps : fase2TotalSteps // ignore: cast_nullable_to_non_nullable
+as int?,
   ));
 }
 

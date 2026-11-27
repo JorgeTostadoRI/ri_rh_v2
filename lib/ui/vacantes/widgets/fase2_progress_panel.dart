@@ -229,13 +229,7 @@ class _Fase2ProgressPanelState extends State<Fase2ProgressPanel> {
         return [_procesoCompletadoChip(context.rh)];
 
       case Fase2Stage.bajaIniciada:
-        return [
-          Chip(
-            avatar: Icon(Icons.person_off_outlined, size: 16, color: context.rh.segun(claro: const Color(0xFF9A3412), oscuro: const Color(0xFFFF9254))),
-            label: const Text('No se renueva'),
-            backgroundColor: context.rh.acentoSuave,
-          ),
-        ];
+        return const [ChipSinLaborar('No se renueva')];
 
       case Fase2Stage.archivado:
         // Para "indeterminado" (2 pasos) este SÍ es el último paso -- no
@@ -276,6 +270,98 @@ class _Fase2ProgressPanelState extends State<Fase2ProgressPanel> {
           ),
         ..._accionInline(item),
       ],
+    );
+  }
+}
+
+/// Chip de empleado que deja de laborar: "No se renueva" en su seguimiento,
+/// y en la tarjeta de Reclutamiento una vez que ya no está activo (ver
+/// `CandidatoStageGetters.avisoBaja`).
+class ChipSinLaborar extends StatelessWidget {
+  const ChipSinLaborar(this.texto, {super.key});
+
+  final String texto;
+
+  @override
+  Widget build(BuildContext context) {
+    return Chip(
+      avatar: Icon(Icons.person_off_outlined, size: 16, color: context.rh.segun(claro: const Color(0xFF9A3412), oscuro: const Color(0xFFFF9254))),
+      label: Text(texto),
+      backgroundColor: context.rh.acentoSuave,
+    );
+  }
+}
+
+const _stagePorValor = {
+  'pendiente_envio': Fase2Stage.pendienteEnvio,
+  'enviado': Fase2Stage.enviado,
+  'archivado': Fase2Stage.archivado,
+  'evaluacion_pendiente': Fase2Stage.evaluacionPendiente,
+  'evaluacion_respondida': Fase2Stage.evaluacionRespondida,
+  'contrato_firmado': Fase2Stage.contratoFirmado,
+  'baja_iniciada': Fase2Stage.bajaIniciada,
+};
+
+/// Contratado que ya no labora: ya no viene en la lista de Altas IMSS (solo
+/// trae activos), así que sus pasos azules se arman con lo que trae el
+/// candidato -- en el paso donde se quedó -- y junto a ellos el aviso de
+/// baja (`aviso`, ej. "No se renovó · Proceso de finiquito"). Sin esos datos
+/// (servidor viejo) solo se muestra el aviso.
+class Fase2PasosSinLaborar extends StatelessWidget {
+  const Fase2PasosSinLaborar({
+    super.key,
+    required this.aviso,
+    required this.fase2Stage,
+    required this.fase2TotalSteps,
+    required this.noRenovado,
+  });
+
+  final String aviso;
+  final String? fase2Stage;
+  final int? fase2TotalSteps;
+  final bool noRenovado;
+
+  @override
+  Widget build(BuildContext context) {
+    final stage = _stagePorValor[fase2Stage];
+    final total = fase2TotalSteps;
+    final Widget? pasos;
+    if (stage == null || total == null) {
+      pasos = null;
+    } else {
+      final respuesta = noRenovado
+          ? EvaluacionRespuesta.noRenovar
+          : (stage == Fase2Stage.evaluacionRespondida || stage == Fase2Stage.contratoFirmado)
+              ? EvaluacionRespuesta.renovar
+              : null;
+      final etiquetas = _fase2StepLabels(total, respuesta);
+      pasos = StepTimeline(
+        length: etiquetas.length,
+        currentStep: _fase2CurrentStep(stage),
+        stepLabels: etiquetas,
+        color: Colors.blue,
+      );
+    }
+
+    if (esNavegadorMovil) {
+      // En celular el aviso completo no cabe junto a los pasos ni en un
+      // renglón del chip: el estatus va abajo, en texto chico.
+      final [motivo, estatus] = aviso.split(' · ');
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        spacing: 4,
+        children: [
+          ?pasos,
+          ChipSinLaborar(motivo),
+          Text(estatus, style: TextStyle(fontSize: 11, color: context.rh.etiqueta)),
+        ],
+      );
+    }
+    return Wrap(
+      spacing: 8,
+      runSpacing: 4,
+      crossAxisAlignment: .center,
+      children: [?pasos, ChipSinLaborar(aviso)],
     );
   }
 }

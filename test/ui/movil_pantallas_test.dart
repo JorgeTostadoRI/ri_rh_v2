@@ -2,6 +2,7 @@ import 'dart:async';
 import 'package:camera_platform_interface/camera_platform_interface.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:ri_rh_v2/ui/vacantes/widgets/fase2_progress_panel.dart';
 import 'package:go_router/go_router.dart';
 import 'package:ri_rh_v2/domain/models/vacantes/candidato_detalle.dart';
 import 'package:ri_rh_v2/ui/core/ui/field_switcher.dart';
@@ -581,6 +582,31 @@ class _Vacantes implements VacantesRepository {
       practicanteNombre: 'Ana Sofía Ramírez Castañeda',
       justificacion: 'Buen desempeño durante sus prácticas.',
       createdAt: DateTime(2026, 11, 1),
+    ),
+    // Su único contratado no pasó el periodo de prueba: soltó su lugar, así
+    // que la solicitud sigue en Pendientes con "Iniciar candidato".
+    SolicitudVacante(
+      id: 4,
+      puesto: 3,
+      puestoNombre: 'Auxiliar de Recursos Humanos',
+      rol: 'OPERADOR',
+      cantidad: 1,
+      estatus: EstatusVacante.aceptada,
+      createdAt: DateTime(2026, 10, 13),
+      candidatos: const [
+        // Ya no labora: no viene en la lista de Altas IMSS.
+        Candidato(
+          id: 6,
+          nombre: 'Julissa Lineth Rivera Díaz',
+          correo: 'a@b.c',
+          estado: CandidatoEstado.contratado,
+          empleado: 9,
+          empleadoEstatus: 'proceso_finiquito',
+          noRenovado: true,
+          fase2Stage: 'baja_iniciada',
+          fase2TotalSteps: 4,
+        ),
+      ],
     ),
   ]);
   @override
@@ -1242,6 +1268,30 @@ void main() {
     await tester.tap(find.descendant(of: find.byType(FieldSwitcher), matching: find.text(nombre)));
     await tester.pumpAndSettle();
   }
+
+  testWidgets('el contratado que ya no labora muestra el aviso en lugar de quedarse solo con "Contratado"',
+      (tester) async {
+    for (final movil in [false, true]) {
+      await abrirReclutamiento(tester, movil: movil);
+      final aviso = find.widgetWithText(ChipSinLaborar, movil ? 'No se renovó' : 'No se renovó · Proceso de finiquito');
+      expect(aviso, findsOneWidget, reason: movil ? 'celular' : 'computadora');
+      await tester.ensureVisible(aviso);
+      await tester.pumpAndSettle();
+      // Abajo de su nombre.
+      expect(tester.getTopLeft(aviso).dy, greaterThan(tester.getBottomLeft(find.text('Julissa Lineth Rivera Díaz')).dy));
+      if (movil) expect(find.text('Proceso de finiquito'), findsOneWidget);
+      // Con sus pasos azules completos, como antes de la baja.
+      final pasos = find.descendant(of: find.byType(Fase2PasosSinLaborar), matching: find.byType(StepTimeline));
+      expect(tester.widget<StepTimeline>(pasos).currentStep, 3);
+      expect(tester.widget<StepTimeline>(pasos).stepLabels!.last, 'Proceso de baja iniciado');
+      // Soltó su lugar: su solicitud (cantidad 1) también deja iniciar a otro
+      // -- además de la de cantidad 5, que todavía tiene lugares.
+      expect(find.text('Iniciar candidato', skipOffstage: false), findsNWidgets(2));
+      final iniciar = find.text('Iniciar candidato', skipOffstage: false).last;
+      expect(tester.getTopLeft(iniciar).dy, greaterThan(tester.getTopLeft(find.text('Julissa Lineth Rivera Díaz')).dy));
+      await _cerrar(tester);
+    }
+  });
 
   testWidgets('celular: Reclutamiento de RH con pestañas en 2 renglones y candidatos con botones abajo',
       (tester) async {

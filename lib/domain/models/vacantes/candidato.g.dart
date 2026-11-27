@@ -24,6 +24,10 @@ _Candidato _$CandidatoFromJson(Map<String, dynamic> json) => _Candidato(
       : DateTime.parse(json['contrato_solicitado_en'] as String),
   empleado: (json['empleado'] as num?)?.toInt(),
   evaluacionTokenJefe: json['evaluacion_token_jefe'] as String?,
+  empleadoEstatus: json['empleado_estatus'] as String?,
+  noRenovado: json['no_renovado'] as bool? ?? false,
+  fase2Stage: json['fase2_stage'] as String?,
+  fase2TotalSteps: (json['fase2_total_steps'] as num?)?.toInt(),
 );
 
 Map<String, dynamic> _$CandidatoToJson(
@@ -38,6 +42,10 @@ Map<String, dynamic> _$CandidatoToJson(
   'contrato_solicitado_en': instance.contratoSolicitadoEn?.toIso8601String(),
   'empleado': instance.empleado,
   'evaluacion_token_jefe': instance.evaluacionTokenJefe,
+  'empleado_estatus': instance.empleadoEstatus,
+  'no_renovado': instance.noRenovado,
+  'fase2_stage': instance.fase2Stage,
+  'fase2_total_steps': instance.fase2TotalSteps,
 };
 
 const _$CandidatoEstadoEnumMap = {

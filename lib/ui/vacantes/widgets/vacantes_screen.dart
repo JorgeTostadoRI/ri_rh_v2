@@ -267,9 +267,7 @@ class _VacantesScreenState extends State<VacantesScreen> {
   }
 
   int _vacantesDisponibles(SolicitudVacante solicitud) {
-    final candidatosActivos = solicitud.candidatos
-        .where((c) => c.estado != CandidatoEstado.expirado && c.estado != CandidatoEstado.cancelado)
-        .length;
+    final candidatosActivos = solicitud.candidatos.where((c) => c.ocupaLugar).length;
     return solicitud.cantidad - candidatosActivos;
   }
 
@@ -863,6 +861,17 @@ class _CandidatoRow extends StatelessWidget {
 
   /// Fase 2 (alta IMSS, contrato definitivo) del candidato ya contratado.
   Widget _fase2Panel() {
+    // Ya no labora: su seguimiento ya no viene en la lista de Altas IMSS
+    // (solo trae activos), así que se avisa aquí en lugar de dejarlo vacío.
+    final avisoBaja = candidato.avisoBaja;
+    if (avisoBaja != null) {
+      return Fase2PasosSinLaborar(
+        aviso: avisoBaja,
+        fase2Stage: candidato.fase2Stage,
+        fase2TotalSteps: candidato.fase2TotalSteps,
+        noRenovado: candidato.noRenovado,
+      );
+    }
     return ListenableBuilder(
       listenable: Listenable.merge([altasImssViewmodel, altasImssViewmodel.load]),
       builder: (context, _) {
