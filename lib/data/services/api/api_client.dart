@@ -1197,8 +1197,10 @@ class ApiClient {
             ? null
             : DateTime.parse(json['evaluacion_respondida_en'] as String),
         evaluacionToken: json['evaluacion_token'] as String,
-        // Un servidor viejo no lo manda: avisaba a los abogados solo.
-        formatoBajaPendiente: json['formato_baja_pendiente'] as bool? ?? false,
+        // Un servidor sin las abogadas en el flujo solo manda si está pendiente.
+        formatoBaja: FormatoBajaEstado.deValor(json['formato_baja_estado']) ??
+            (json['formato_baja_pendiente'] == true ? FormatoBajaEstado.pendiente : null),
+        formatoBajaLlenoUrl: json['formato_baja_lleno_url'] as String?,
       );
       return Result.ok((response.data['empleados'] as List).map((e) => parseItem(e)).toList());
     } on DioException catch (e) {

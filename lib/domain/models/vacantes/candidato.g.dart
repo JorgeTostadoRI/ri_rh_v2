@@ -29,6 +29,8 @@ _Candidato _$CandidatoFromJson(Map<String, dynamic> json) => _Candidato(
   fase2Stage: json['fase2_stage'] as String?,
   fase2TotalSteps: (json['fase2_total_steps'] as num?)?.toInt(),
   formatoBajaPendiente: json['formato_baja_pendiente'] as bool? ?? false,
+  formatoBajaEstado: json['formato_baja_estado'] as String?,
+  formatoBajaLlenoUrl: json['formato_baja_lleno_url'] as String?,
 );
 
 Map<String, dynamic> _$CandidatoToJson(
@@ -48,6 +50,8 @@ Map<String, dynamic> _$CandidatoToJson(
   'fase2_stage': instance.fase2Stage,
   'fase2_total_steps': instance.fase2TotalSteps,
   'formato_baja_pendiente': instance.formatoBajaPendiente,
+  'formato_baja_estado': instance.formatoBajaEstado,
+  'formato_baja_lleno_url': instance.formatoBajaLlenoUrl,
 };
 
 const _$CandidatoEstadoEnumMap = {

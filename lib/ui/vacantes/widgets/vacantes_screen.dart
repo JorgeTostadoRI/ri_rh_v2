@@ -870,20 +870,26 @@ class _CandidatoRow extends StatelessWidget {
     // (solo trae activos), así que se avisa aquí en lugar de dejarlo vacío.
     final avisoBaja = candidato.avisoBaja;
     if (avisoBaja != null) {
+      // Un servidor sin las abogadas en el flujo solo manda si está pendiente.
+      final formatoBaja = FormatoBajaEstado.deValor(candidato.formatoBajaEstado) ??
+          (candidato.formatoBajaPendiente ? FormatoBajaEstado.pendiente : null);
       return Fase2PasosSinLaborar(
         aviso: avisoBaja,
         fase2Stage: candidato.fase2Stage,
         fase2TotalSteps: candidato.fase2TotalSteps,
         noRenovado: candidato.noRenovado,
-        formatoBajaPendiente: candidato.formatoBajaPendiente,
-        accion: mostrarAccionesRH && candidato.formatoBajaPendiente && candidato.empleado != null
-            ? SubirFormatoBajaBoton(
-                empleadoId: candidato.empleado!,
-                nombre: candidato.nombre,
-                viewmodel: altasImssViewmodel,
-                onSubido: onFormatoBajaSubido,
-              )
-            : null,
+        formatoBaja: formatoBaja,
+        accion: switch (formatoBaja) {
+          FormatoBajaEstado.pendiente when mostrarAccionesRH && candidato.empleado != null => SubirFormatoBajaBoton(
+            empleadoId: candidato.empleado!,
+            nombre: candidato.nombre,
+            viewmodel: altasImssViewmodel,
+            onSubido: onFormatoBajaSubido,
+          ),
+          FormatoBajaEstado.conContadores when candidato.formatoBajaLlenoUrl != null =>
+            VerFormatoLlenoBoton(url: candidato.formatoBajaLlenoUrl!),
+          _ => null,
+        },
       );
     }
     return ListenableBuilder(

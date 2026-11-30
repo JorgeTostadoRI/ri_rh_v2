@@ -148,6 +148,27 @@ enum Fase2Stage {
 /// que está por vencer -- null mientras no haya contestado.
 enum EvaluacionRespuesta { renovar, noRenovar }
 
+/// En qué va el formato de baja de un no renovado: RH lo tiene que subir,
+/// las abogadas lo tienen que llenar (desde el link de su correo), o ya se
+/// mandó lleno a los contadores. null si no aplica o si se avisó a las
+/// abogadas antes de que existiera el formato.
+enum FormatoBajaEstado {
+  pendiente('pendiente'),
+  conAbogadas('con_abogadas'),
+  conContadores('con_contadores');
+
+  const FormatoBajaEstado(this.valor);
+
+  final String valor;
+
+  static FormatoBajaEstado? deValor(Object? valor) {
+    for (final estado in values) {
+      if (estado.valor == valor) return estado;
+    }
+    return null;
+  }
+}
+
 typedef AltaImssItem = ({
   int id,
   String nombreCompleto,
@@ -161,8 +182,9 @@ typedef AltaImssItem = ({
   String evaluacionMotivoNoRenovacion,
   DateTime? evaluacionRespondidaEn,
   String evaluacionToken,
-  /// No se renovó y RH todavía no sube el formato de baja.
-  bool formatoBajaPendiente,
+  FormatoBajaEstado? formatoBaja,
+  /// El formato lleno que se mandó a los contadores.
+  String? formatoBajaLlenoUrl,
 });
 
 typedef VistaPreviaAltaImss = ({String url, String nombreArchivo});
