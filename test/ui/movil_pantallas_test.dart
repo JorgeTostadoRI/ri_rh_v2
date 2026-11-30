@@ -2,6 +2,7 @@ import 'dart:async';
 import 'package:camera_platform_interface/camera_platform_interface.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:ri_rh_v2/domain/models/empleados/tipo_contrato.dart';
 import 'package:ri_rh_v2/ui/vacantes/widgets/fase2_progress_panel.dart';
 import 'package:go_router/go_router.dart';
 import 'package:ri_rh_v2/domain/models/vacantes/candidato_detalle.dart';
@@ -235,6 +236,9 @@ BaseEmpleado _base(int id, String nombre, {required bool firma}) => BaseEmpleado
   files: const BaseEmpleadoFiles(),
 );
 
+/// Lo último que se mandó a capturar desde el expediente.
+({int empleadoId, TipoContrato tipo, DateTime? fecha})? _contratoCapturado;
+
 class _Empleados implements EmpleadosRepository {
   // Lista de empleados: uno en proceso de finiquito (estatus largo) y uno
   // activo sin firma (con el aviso "!").
@@ -243,6 +247,7 @@ class _Empleados implements EmpleadosRepository {
       Result.ok((await getEmpleados() as Ok<List<Empleado>>).value.firstWhere((e) => e.base.id == id));
   @override
   Future<Result<List<Empleado>>> getEmpleados() async => Result.ok([
+    // Contrato ya capturado: bloqueado.
     Empleado(
       base: _base(1, 'José Francisco Domínguez Arellano', firma: true),
       escolaridad: Escolaridad.preparatoria,
@@ -250,16 +255,25 @@ class _Empleados implements EmpleadosRepository {
       estatus: EmpleadoEstatus.procesoFiniquito,
       alta: const AltaEmpleo(),
       baja: const BajaEmpleo(),
+      tipoContrato: TipoContrato.determinado,
+      fechaTerminacionContrato: DateTime(2027, 1, 30),
     ),
+    // Dado de alta antes de que existiera: sin capturar, RH lo puede capturar.
     Empleado(
       base: _base(2, 'María Guadalupe Hernández Villaseñor', firma: false),
       escolaridad: Escolaridad.universidad,
       montoRetencionInfonavit: 0,
       estatus: EmpleadoEstatus.activo,
-      alta: const AltaEmpleo(),
+      alta: const AltaEmpleo(contratoLaboralUrl: 'http://x/contrato.pdf'),
       baja: const BajaEmpleo(),
+      contratoEditable: true,
     ),
   ]);
+  @override
+  Future<Result<void>> capturarContrato(int empleadoId, TipoContrato tipo, DateTime? fechaTerminacion) async {
+    _contratoCapturado = (empleadoId: empleadoId, tipo: tipo, fecha: fechaTerminacion);
+    return const Result.ok(null);
+  }
   @override
   Future<Result<int>> getEvaluacionesPendientesCount() async => Result.ok(0);
   // Pestaña Altas IMSS: uno pendiente de envío y el contratado de la
@@ -998,6 +1012,68 @@ void main() {
       await _cerrar(tester);
     });
   }
+
+  testWidgets('expediente: el contrato sin capturar se captura una vez desde el expediente', (tester) async {
+    _contratoCapturado = null;
+    addTearDown(() => _contratoCapturado = null);
+    await _abrir(tester, '${Routes.empleados}/2', movil: false, size: _computadora, conSesion: true);
+    final tipo = find.widgetWithText(TextFormField, 'TIPO DE CONTRATO');
+    expect(find.descendant(of: tipo, matching: find.text('Sin capturar')), findsOneWidget);
+
+    await tester.tap(find.widgetWithText(TextButton, 'Capturar'));
+    await tester.pumpAndSettle();
+    expect(find.text('Ver contrato'), findsOneWidget);
+    final capturar = find.widgetWithText(ElevatedButton, 'Capturar');
+    expect(tester.widget<ElevatedButton>(capturar).onPressed, isNull); // falta el tipo
+
+    await tester.tap(find.byType(DropdownButtonFormField<TipoContrato>));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Determinado').last);
+    await tester.pumpAndSettle();
+    // Vence: pide la fecha de terminación.
+    expect(tester.widget<ElevatedButton>(capturar).onPressed, isNull);
+    await tester.enterText(find.descendant(of: find.byType(AlertDialog), matching: find.byType(TextField)).last, '30/01/2027');
+    await tester.pumpAndSettle();
+    await tester.tap(capturar);
+    await tester.pumpAndSettle();
+    expect(find.textContaining('Ya no se podrá cambiar'), findsOneWidget);
+    await tester.tap(find.text('Confirmar'));
+    await tester.pumpAndSettle();
+
+    expect(_contratoCapturado, (empleadoId: 2, tipo: TipoContrato.determinado, fecha: DateTime(2027, 1, 30)));
+    expect(find.byType(AlertDialog), findsNothing);
+    await _cerrar(tester);
+  });
+
+  testWidgets('nuevo empleado: pide el tipo de contrato y la fecha solo si vence', (tester) async {
+    await _abrir(tester, '${Routes.empleados}/${Routes.newEmpleado}', movil: false, size: _computadora, conSesion: true);
+    final tipo = find.byType(DropdownButtonFormField<TipoContrato>);
+    await tester.ensureVisible(tipo);
+    await tester.pumpAndSettle();
+    expect(find.text('FECHA DE TERMINACIÓN'), findsNothing);
+
+    Future<void> elegir(String etiqueta) async {
+      await tester.tap(tipo);
+      await tester.pumpAndSettle();
+      await tester.tap(find.text(etiqueta).last);
+      await tester.pumpAndSettle();
+    }
+
+    await elegir('Periodo a prueba (hasta 30 días)');
+    expect(find.text('FECHA DE TERMINACIÓN'), findsOneWidget);
+    await elegir('Indeterminado');
+    expect(find.text('FECHA DE TERMINACIÓN'), findsNothing);
+    await _cerrar(tester);
+  });
+
+  testWidgets('expediente: el contrato ya capturado se ve bloqueado', (tester) async {
+    await _abrir(tester, '${Routes.empleados}/1', movil: false, size: _computadora, conSesion: true);
+    final tipo = find.widgetWithText(TextFormField, 'TIPO DE CONTRATO');
+    expect(find.descendant(of: tipo, matching: find.text('Determinado')), findsOneWidget);
+    expect(find.widgetWithText(TextFormField, '30/01/27'), findsOneWidget);
+    expect(find.widgetWithText(TextButton, 'Capturar'), findsNothing);
+    await _cerrar(tester);
+  });
 
   testWidgets('celular: la ventana de horario personalizado por día cabe', (tester) async {
     await _abrir(tester, '${Routes.empleados}/2', movil: true, size: _celular, conSesion: true);

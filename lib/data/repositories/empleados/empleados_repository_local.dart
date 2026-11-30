@@ -1,3 +1,4 @@
+import 'package:ri_rh_v2/domain/models/empleados/tipo_contrato.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:ri_rh_v2/data/repositories/empleados/empleados_repository.dart';
 import 'package:ri_rh_v2/data/services/api/api_client.dart';
@@ -62,6 +63,10 @@ class EmpleadosRepositoryLocal extends EmpleadosRepository {
   }) async {
     return const Result.ok('Estatus actualizado correctamente');
   }
+
+  @override
+  Future<Result<void>> capturarContrato(int empleadoId, TipoContrato tipo, DateTime? fechaTerminacion) async =>
+      const Result.ok(null);
 
   @override
   Future<Result<Empleado>> createEmpleado(EmpleadoCreateParams params) async {

@@ -65,6 +65,11 @@ _EmpleadoApiModel _$EmpleadoApiModelFromJson(
       : CredencialesGeneradas.fromJson(
           json['credenciales_generadas'] as Map<String, dynamic>,
         ),
+  tipoContratoVigente: json['tipo_contrato_vigente'] as String?,
+  fechaTerminacionVigente: json['fecha_terminacion_vigente'] == null
+      ? null
+      : DateTime.parse(json['fecha_terminacion_vigente'] as String),
+  contratoEditable: json['contrato_editable'] as bool? ?? false,
 );
 
 Map<String, dynamic> _$EmpleadoApiModelToJson(_EmpleadoApiModel instance) =>
@@ -115,6 +120,10 @@ Map<String, dynamic> _$EmpleadoApiModelToJson(_EmpleadoApiModel instance) =>
       'baja_imss': instance.bajaImssUrl,
       'comprobante_transferencia_finiquito': instance.comprobanteFiniquitoUrl,
       'credenciales_generadas': instance.credencialesGeneradas,
+      'tipo_contrato_vigente': instance.tipoContratoVigente,
+      'fecha_terminacion_vigente': instance.fechaTerminacionVigente
+          ?.toIso8601String(),
+      'contrato_editable': instance.contratoEditable,
     };
 
 const _$EscolaridadEnumMap = {

@@ -4,6 +4,7 @@ import 'package:ri_rh_v2/data/repositories/horario/horario_repository.dart';
 import 'package:ri_rh_v2/data/repositories/users/users_repository.dart';
 import 'package:ri_rh_v2/data/services/logger/app_logger.dart';
 import 'package:ri_rh_v2/domain/models/empleados/empleado.dart';
+import 'package:ri_rh_v2/domain/models/empleados/tipo_contrato.dart';
 import 'package:ri_rh_v2/domain/models/horario/horario.dart';
 import 'package:ri_rh_v2/domain/models/query/user/user_query.dart';
 import 'package:ri_rh_v2/domain/models/user/user.dart';
@@ -24,6 +25,7 @@ class EmpleadoExpedienteViewmodel extends ChangeNotifier {
     createCustomHorario = Command1(_createCustomHorario);
     loadJefes = Command0(_loadJefes)..execute();
     assignJefe = Command1(_assignJefe);
+    capturarContrato = Command1(_capturarContrato);
   }
 
   final int empleadoId;
@@ -48,6 +50,22 @@ class EmpleadoExpedienteViewmodel extends ChangeNotifier {
   List<User> get jefes => _jefes;
 
   late final Command1<void, int> assignJefe;
+
+  /// Tipo de contrato y fecha de terminación (alta manual, una sola vez).
+  late final Command1<void, ({TipoContrato tipo, DateTime? fechaTerminacion})> capturarContrato;
+
+  Future<Result<void>> _capturarContrato(({TipoContrato tipo, DateTime? fechaTerminacion}) datos) async {
+    final result = await _empleadosRepository.capturarContrato(empleadoId, datos.tipo, datos.fechaTerminacion);
+    switch (result) {
+      case Error():
+        _log.warning('Failed to capture contrato', error: result.error);
+        return result;
+      case Ok():
+    }
+    // Se recarga para que quede bloqueado con lo que guardó el servidor.
+    await _load(empleadoId);
+    return const Result.ok(null);
+  }
 
   Future<Result<Empleado>> _load(int id) async {
     final result = await _empleadosRepository.getEmpleado(id);

@@ -18,6 +18,7 @@ import 'package:ri_rh_v2/domain/models/credenciales_generadas/credenciales_gener
 import 'package:ri_rh_v2/domain/models/departamento/departamento.dart';
 import 'package:ri_rh_v2/domain/models/dias_festivos/dia_festivo.dart';
 import 'package:ri_rh_v2/domain/models/empleados/empleado.dart';
+import 'package:ri_rh_v2/domain/models/empleados/tipo_contrato.dart';
 import 'package:ri_rh_v2/domain/models/horario/horario.dart';
 import 'package:ri_rh_v2/domain/models/practicante/practicante.dart';
 import 'package:ri_rh_v2/domain/models/puestos/puesto.dart';
@@ -62,6 +63,8 @@ class EmpleadoCreateParams {
     this.rol,
     this.fechaAlta,
     required this.fechaIngreso,
+    this.tipoContrato,
+    this.fechaTerminacionContrato,
     this.identificacionOficial,
     this.actaNacimiento,
     this.constanciaEstudio,
@@ -112,6 +115,9 @@ class EmpleadoCreateParams {
   /// Primer día que trabaja (no antes de [fechaAlta]). Antes de esa fecha
   /// el cálculo de asistencia no le marca faltas.
   final DateTime fechaIngreso;
+  final TipoContrato? tipoContrato;
+  /// Solo si el contrato vence.
+  final DateTime? fechaTerminacionContrato;
 
   final PlatformFile? identificacionOficial;
   final PlatformFile? actaNacimiento;
@@ -1106,6 +1112,9 @@ class ApiClient {
         if (params.rol != null) 'rol': params.rol,
         if (params.fechaAlta != null) 'fecha_alta': params.fechaAlta!.toShortIsoString(),
         'fecha_ingreso': params.fechaIngreso.toShortIsoString(),
+        if (params.tipoContrato != null) 'tipo_contrato': params.tipoContrato!.valor,
+        if (params.fechaTerminacionContrato != null)
+          'fecha_terminacion_contrato': params.fechaTerminacionContrato!.toShortIsoString(),
         'identificacion_oficial': toMultipart(params.identificacionOficial),
         'acta_nacimiento': toMultipart(params.actaNacimiento),
         'constancia_estudio': toMultipart(params.constanciaEstudio),
@@ -1497,6 +1506,28 @@ class ApiClient {
       final response = await dio.post('/api/rh/PracticantesResidentes/', data: formData);
       final result = PracticanteApiModel.fromJson(response.data);
       return Result.ok(result);
+    } on DioException catch (e) {
+      return Result.error(ApiException.fromDioException(e));
+    } on Exception catch (e) {
+      return Result.error(e);
+    } finally {
+      dio.close();
+    }
+  }
+
+  /// Captura el tipo de contrato y la fecha de terminación de un empleado
+  /// dado de alta con "Nuevo empleado" que no los tiene. El backend lo
+  /// rechaza si ya los tenía (solo se corrigen desde el admin), si viene de
+  /// Reclutamiento o si quien lo manda no es de RH.
+  Future<Result<void>> capturarContratoEmpleado(int id, TipoContrato tipo, DateTime? fechaTerminacion) async {
+    final dio = _dioFactory();
+    try {
+      _authHeader(dio);
+      await dio.patch('/api/rh/empleados/$id/', data: FormData.fromMap({
+        'tipo_contrato': tipo.valor,
+        if (fechaTerminacion != null) 'fecha_terminacion_contrato': fechaTerminacion.toShortIsoString(),
+      }));
+      return const Result.ok(null);
     } on DioException catch (e) {
       return Result.error(ApiException.fromDioException(e));
     } on Exception catch (e) {

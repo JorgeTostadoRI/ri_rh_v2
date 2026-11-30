@@ -3,6 +3,7 @@ import 'package:ri_rh_v2/data/services/api/api_client.dart';
 import 'package:ri_rh_v2/domain/models/credenciales_generadas/credenciales_generadas.dart';
 import 'package:ri_rh_v2/domain/models/departamento/departamento.dart';
 import 'package:ri_rh_v2/domain/models/empleados/empleado.dart';
+import 'package:ri_rh_v2/domain/models/empleados/tipo_contrato.dart';
 import 'package:ri_rh_v2/domain/models/puestos/puesto.dart';
 import 'package:ri_rh_v2/utils/result.dart';
 import 'package:ri_rh_v2/domain/models/baja_abandono/revision_abandono.dart';
@@ -32,6 +33,10 @@ abstract class EmpleadosRepository {
   /// automáticamente; si vino generado, el resultado trae
   /// `credencialesGeneradas` poblado (una sola vez).
   Future<Result<Empleado>> createEmpleado(EmpleadoCreateParams params);
+
+  /// Tipo de contrato y fecha de terminación de un empleado dado de alta con
+  /// "Nuevo empleado" que no los tiene. Se capturan una sola vez.
+  Future<Result<void>> capturarContrato(int empleadoId, TipoContrato tipo, DateTime? fechaTerminacion);
 
   /// Catálogo de puestos disponibles para el formulario de alta.
   Future<Result<List<Puesto>>> getPuestos();

@@ -18,6 +18,7 @@ class ExpedienteForm extends StatefulWidget {
     required this.jefeCandidates,
     required this.assignJefe,
     this.fechaTerminacion,
+    this.contrato,
   });
 
   final BaseEmpleado baseEmpleado;
@@ -28,6 +29,10 @@ class ExpedienteForm extends StatefulWidget {
   /// Campo que va debajo de "FECHA ALTA" en Datos Laborales -- solo lo pasa
   /// el expediente de practicantes; en empleados no se muestra nada.
   final Widget? fechaTerminacion;
+
+  /// Tipo de contrato y fecha de terminación, en un renglón de Datos
+  /// Laborales debajo de FECHA ALTA -- solo lo pasa el de empleados.
+  final List<Widget>? contrato;
 
   @override
   State<ExpedienteForm> createState() => _ExpedienteFormState();
@@ -196,6 +201,7 @@ class _ExpedienteFormState extends State<ExpedienteForm> {
                 // (En celular no se agrega: va solo a todo el ancho.)
                 if (!esNavegadorMovil) const SizedBox.shrink(),
               ]),
+            if (widget.contrato != null) _fila(widget.contrato!),
           ],
         ),
         IconCard(

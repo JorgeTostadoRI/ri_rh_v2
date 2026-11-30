@@ -5,6 +5,7 @@ import 'package:ri_rh_v2/data/services/logger/app_logger.dart';
 import 'package:ri_rh_v2/domain/models/credenciales_generadas/credenciales_generadas.dart';
 import 'package:ri_rh_v2/domain/models/departamento/departamento.dart';
 import 'package:ri_rh_v2/domain/models/empleados/empleado.dart';
+import 'package:ri_rh_v2/domain/models/empleados/tipo_contrato.dart';
 import 'package:ri_rh_v2/domain/models/puestos/puesto.dart';
 import 'package:ri_rh_v2/domain/models/user/user.dart';
 import 'package:ri_rh_v2/utils/result.dart';
@@ -138,6 +139,10 @@ class EmpleadosRepositoryRemote extends EmpleadosRepository {
     _cachedEmpleados = null;
     _cacheTime = DateTime(1970, 01, 01);
   }
+
+  @override
+  Future<Result<void>> capturarContrato(int empleadoId, TipoContrato tipo, DateTime? fechaTerminacion) =>
+      _apiClient.capturarContratoEmpleado(empleadoId, tipo, fechaTerminacion);
 
   @override
   Future<Result<Empleado>> createEmpleado(EmpleadoCreateParams params) async {
