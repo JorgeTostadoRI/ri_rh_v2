@@ -77,7 +77,7 @@ class _EvaluacionJefeScreenState extends State<EvaluacionJefeScreen> {
         content: Text(
           respuesta == EvaluacionRespuesta.renovar
               ? '¿Confirmas que se renueva el contrato? Se le pedirá de inmediato a los abogados el contrato nuevo.'
-              : '¿Confirmas que no se renueva el contrato? Se avisará de inmediato a los abogados y se iniciará el proceso de baja.',
+              : '¿Confirmas que no se renueva el contrato? Se le avisará a Recursos Humanos para iniciar el proceso de baja.',
         ),
         actions: [
           TextButton(
@@ -173,8 +173,8 @@ class _EvaluacionJefeScreenState extends State<EvaluacionJefeScreen> {
                       'decidiendo si continúa con la empresa de manera indefinida o no.\n\n'
                       'Si eliges "Sí, renovar", se le pedirá de inmediato a los abogados que preparen su contrato '
                       'definitivo (indeterminado) -- no hace falta que hagas nada más después. Si eliges "No '
-                      'renovar", se les avisará de inmediato y arrancará el proceso de baja; en ese caso cuéntanos '
-                      'el motivo para que quede documentado en su expediente.',
+                      'renovar", se le avisará a Recursos Humanos para iniciar el proceso de baja; en ese caso '
+                      'cuéntanos el motivo para que quede documentado en su expediente.',
                     ),
                     const Text(
                       '¿Se renueva el contrato de manera indeterminada?',

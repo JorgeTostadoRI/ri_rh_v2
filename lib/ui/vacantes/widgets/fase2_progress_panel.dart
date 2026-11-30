@@ -2,10 +2,12 @@ import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:ri_rh_v2/ui/core/themes/rh_colores.dart';
 import 'package:ri_rh_v2/data/repositories/empleados/empleados_repository.dart';
+import 'package:ri_rh_v2/ui/core/ui/snack_bar.dart';
 import 'package:ri_rh_v2/ui/core/ui/step_timeline.dart';
 import 'package:ri_rh_v2/ui/empleados/viewmodels/altas_imss_viewmodel.dart';
 import 'package:ri_rh_v2/utils/datetime_extensions.dart';
 import 'package:ri_rh_v2/utils/plataforma.dart';
+import 'package:ri_rh_v2/utils/result.dart';
 
 const _fase2StepLabelsIndeterminado = ['Solicitud enviada', 'Alta archivada'];
 
@@ -51,11 +53,15 @@ class Fase2ProgressPanel extends StatefulWidget {
     required this.item,
     required this.viewmodel,
     required this.mostrarAcciones,
+    this.onFormatoBajaSubido,
   });
 
   final AltaImssItem item;
   final AltasImssViewmodel viewmodel;
   final bool mostrarAcciones;
+
+  /// Para recargar la tarjeta después de subir el formato de baja.
+  final VoidCallback? onFormatoBajaSubido;
 
   @override
   State<Fase2ProgressPanel> createState() => _Fase2ProgressPanelState();
@@ -173,6 +179,8 @@ class _Fase2ProgressPanelState extends State<Fase2ProgressPanel> {
     Fase2Stage.evaluacionPendiente => 'Alta archivada, esperando que el jefe directo conteste la evaluación',
     Fase2Stage.evaluacionRespondida => 'Evaluación contestada, pendiente el contrato definitivo',
     Fase2Stage.contratoFirmado => 'Contrato definitivo firmado y archivado',
+    Fase2Stage.bajaIniciada when item.formatoBajaPendiente =>
+      'No se renueva -- falta subir el formato de baja para avisar a los abogados',
     Fase2Stage.bajaIniciada => 'No se renueva -- pasa a proceso de finiquito el día que vence su periodo',
   };
 
@@ -229,7 +237,20 @@ class _Fase2ProgressPanelState extends State<Fase2ProgressPanel> {
         return [_procesoCompletadoChip(context.rh)];
 
       case Fase2Stage.bajaIniciada:
-        return const [ChipSinLaborar('No se renueva')];
+        if (!item.formatoBajaPendiente) return const [ChipSinLaborar('No se renueva')];
+        return [
+          Text(
+            'El jefe decidió no renovar: ${item.evaluacionMotivoNoRenovacion}',
+            style: TextStyle(fontSize: 11, color: context.rh.etiqueta),
+          ),
+          if (widget.mostrarAcciones)
+            SubirFormatoBajaBoton(
+              empleadoId: item.id,
+              nombre: item.nombreCompleto,
+              viewmodel: widget.viewmodel,
+              onSubido: widget.onFormatoBajaSubido,
+            ),
+        ];
 
       case Fase2Stage.archivado:
         // Para "indeterminado" (2 pasos) este SÍ es el último paso -- no
@@ -255,7 +276,8 @@ class _Fase2ProgressPanelState extends State<Fase2ProgressPanel> {
       children: [
         StepTimeline(
           length: _fase2StepLabels(item.fase2TotalSteps, item.evaluacionRespuesta).length,
-          currentStep: _fase2CurrentStep(item.fase2Stage),
+          // Falta el formato de baja: la baja todavía no inicia.
+          currentStep: item.formatoBajaPendiente ? 2 : _fase2CurrentStep(item.fase2Stage),
           stepLabels: _fase2StepLabels(item.fase2TotalSteps, item.evaluacionRespuesta),
           color: Colors.blue,
         ),
@@ -314,12 +336,20 @@ class Fase2PasosSinLaborar extends StatelessWidget {
     required this.fase2Stage,
     required this.fase2TotalSteps,
     required this.noRenovado,
+    this.formatoBajaPendiente = false,
+    this.accion,
   });
 
   final String aviso;
   final String? fase2Stage;
   final int? fase2TotalSteps;
   final bool noRenovado;
+
+  /// Todavía falta subir su formato de baja (aunque ya no labore).
+  final bool formatoBajaPendiente;
+
+  /// "Subir formato de baja" -- solo para RH.
+  final Widget? accion;
 
   @override
   Widget build(BuildContext context) {
@@ -337,11 +367,17 @@ class Fase2PasosSinLaborar extends StatelessWidget {
       final etiquetas = _fase2StepLabels(total, respuesta);
       pasos = StepTimeline(
         length: etiquetas.length,
-        currentStep: _fase2CurrentStep(stage),
+        currentStep: formatoBajaPendiente ? 2 : _fase2CurrentStep(stage),
         stepLabels: etiquetas,
         color: Colors.blue,
       );
     }
+    final pendiente = formatoBajaPendiente
+        ? Text(
+            'Falta subir el formato de baja para avisar a los abogados',
+            style: TextStyle(fontSize: 11, color: context.rh.etiqueta),
+          )
+        : null;
 
     if (esNavegadorMovil) {
       // En celular el aviso completo no cabe junto a los pasos ni en un
@@ -354,6 +390,8 @@ class Fase2PasosSinLaborar extends StatelessWidget {
           ?pasos,
           ChipSinLaborar(motivo),
           Text(estatus, style: TextStyle(fontSize: 11, color: context.rh.etiqueta)),
+          ?pendiente,
+          ?accion,
         ],
       );
     }
@@ -361,7 +399,79 @@ class Fase2PasosSinLaborar extends StatelessWidget {
       spacing: 8,
       runSpacing: 4,
       crossAxisAlignment: .center,
-      children: [?pasos, ChipSinLaborar(aviso)],
+      children: [?pasos, ChipSinLaborar(aviso), ?pendiente, ?accion],
+    );
+  }
+}
+
+/// "Subir formato de baja": el jefe contestó "no renovar" y, al subir RH el
+/// PDF, se avisa a los abogados con el formato adjunto. Se usa tanto en el
+/// seguimiento del empleado activo como en la tarjeta de quien ya no labora.
+class SubirFormatoBajaBoton extends StatelessWidget {
+  const SubirFormatoBajaBoton({
+    super.key,
+    required this.empleadoId,
+    required this.nombre,
+    required this.viewmodel,
+    this.onSubido,
+  });
+
+  final int empleadoId;
+  final String nombre;
+  final AltasImssViewmodel viewmodel;
+  final VoidCallback? onSubido;
+
+  Future<void> _elegirYSubir(BuildContext context) async {
+    final result = await FilePicker.pickFiles(type: FileType.custom, withData: true, allowedExtensions: ['pdf']);
+    if (result == null || result.files.isEmpty) return;
+    final archivo = result.files.first;
+    if (!context.mounted) return;
+
+    final confirmado = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        // En celular la ventana usa casi todo el ancho de la pantalla.
+        insetPadding: esNavegadorMovil ? const EdgeInsets.symmetric(horizontal: 16, vertical: 24) : null,
+        title: const Text('Subir formato de baja'),
+        content: Text(
+          '¿Subir "${archivo.name}" como el formato de baja de $nombre? '
+          'Se enviará a los abogados el aviso de no renovación con este formato adjunto.',
+        ),
+        actions: [
+          TextButton(onPressed: () => Navigator.of(context).pop(false), child: const Text('Cancelar')),
+          ElevatedButton(onPressed: () => Navigator.of(context).pop(true), child: const Text('Subir y avisar')),
+        ],
+      ),
+    );
+    if (confirmado != true || !context.mounted) return;
+
+    // Al recargarse la lista este botón desaparece: se toma antes.
+    final messenger = ScaffoldMessenger.of(context);
+    final command = viewmodel.subirFormatoBaja;
+    await command.execute((empleadoId: empleadoId, archivo: archivo));
+    final resultado = command.result;
+    command.clearResult();
+    if (resultado case Error(:final error)) {
+      if (context.mounted) {
+        messenger.showSnackBar(errorSnackBar(context, 'No se pudo subir el formato de baja', error: error));
+      }
+      return;
+    }
+    messenger.showSnackBar(
+      const SnackBar(content: Text('Formato de baja subido, se avisó a los abogados')),
+    );
+    onSubido?.call();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return ListenableBuilder(
+      listenable: viewmodel.subirFormatoBaja,
+      builder: (context, _) => TextButton.icon(
+        onPressed: viewmodel.subirFormatoBaja.running ? null : () => _elegirYSubir(context),
+        icon: const Icon(Icons.upload_outlined, size: 16),
+        label: const Text('Subir formato de baja'),
+      ),
     );
   }
 }

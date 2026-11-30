@@ -39,6 +39,9 @@ abstract class Candidato with _$Candidato {
     /// Altas IMSS.
     @JsonKey(name: 'fase2_stage') String? fase2Stage,
     @JsonKey(name: 'fase2_total_steps') int? fase2TotalSteps,
+    /// No se renovó y RH todavía no sube el formato de baja (con eso se
+    /// avisa a los abogados) -- también si ya no labora.
+    @JsonKey(name: 'formato_baja_pendiente') @Default(false) bool formatoBajaPendiente,
   }) = _Candidato;
 
   factory Candidato.fromJson(Map<String, Object?> json) => _$CandidatoFromJson(json);

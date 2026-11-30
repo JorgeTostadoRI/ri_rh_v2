@@ -96,6 +96,9 @@ final _usuario = User(
 /// (aprueba solicitudes). Se asigna solo en esas pruebas.
 User? _usuarioSesion;
 
+/// El no renovado de Reclutamiento todavía no tiene su formato de baja.
+bool _formatoBajaPendiente = false;
+
 Departamento _depto(int id, String nombre) =>
     Departamento(id: id, nombre: nombre, descripcion: '', presupuesto: 0, divisa: Divisa.MXN);
 
@@ -293,6 +296,7 @@ class _Empleados implements EmpleadosRepository {
       evaluacionMotivoNoRenovacion: '',
       evaluacionRespondidaEn: DateTime(2026, 11, 5),
       evaluacionToken: 'abc',
+      formatoBajaPendiente: false,
     ),
     (
       id: 5,
@@ -307,6 +311,7 @@ class _Empleados implements EmpleadosRepository {
       evaluacionMotivoNoRenovacion: '',
       evaluacionRespondidaEn: null,
       evaluacionToken: '',
+      formatoBajaPendiente: false,
     ),
   ]);
   // Catálogos de la evaluación de practicante con sesión (RH puede editar puestos).
@@ -607,7 +612,7 @@ class _Vacantes implements VacantesRepository {
       cantidad: 1,
       estatus: EstatusVacante.aceptada,
       createdAt: DateTime(2026, 10, 13),
-      candidatos: const [
+      candidatos: [
         // Ya no labora: no viene en la lista de Altas IMSS.
         Candidato(
           id: 6,
@@ -619,6 +624,7 @@ class _Vacantes implements VacantesRepository {
           noRenovado: true,
           fase2Stage: 'baja_iniciada',
           fase2TotalSteps: 4,
+          formatoBajaPendiente: _formatoBajaPendiente,
         ),
       ],
     ),
@@ -1367,6 +1373,31 @@ void main() {
       expect(tester.getTopLeft(iniciar).dy, greaterThan(tester.getTopLeft(find.text('Julissa Lineth Rivera Díaz')).dy));
       await _cerrar(tester);
     }
+  });
+
+  testWidgets('no renovado sin formato de baja: RH ve "Subir formato de baja"; Dirección no', (tester) async {
+    _formatoBajaPendiente = true;
+    addTearDown(() => _formatoBajaPendiente = false);
+    for (final movil in [false, true]) {
+      await abrirReclutamiento(tester, movil: movil);
+      final boton = find.text('Subir formato de baja', skipOffstage: false);
+      expect(boton, findsOneWidget, reason: movil ? 'celular' : 'computadora');
+      expect(find.text('Falta subir el formato de baja para avisar a los abogados', skipOffstage: false), findsOneWidget);
+      // La baja todavía no inicia: se queda en la evaluación.
+      final pasos = find.descendant(of: find.byType(Fase2PasosSinLaborar), matching: find.byType(StepTimeline));
+      expect(tester.widget<StepTimeline>(pasos).currentStep, 2);
+      await tester.ensureVisible(boton);
+      await tester.pumpAndSettle();
+      expect(tester.takeException(), isNull);
+      await _cerrar(tester);
+    }
+
+    // Dirección ya la aprobó: la ve en su Historial, sin el botón.
+    await abrirReclutamiento(tester, movil: true, depto: 'Direccion');
+    await pestana(tester, 'Historial');
+    expect(find.text('Subir formato de baja', skipOffstage: false), findsNothing);
+    expect(find.text('Falta subir el formato de baja para avisar a los abogados', skipOffstage: false), findsOneWidget);
+    await _cerrar(tester);
   });
 
   testWidgets('celular: Reclutamiento de RH con pestañas en 2 renglones y candidatos con botones abajo',

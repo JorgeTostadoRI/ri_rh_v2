@@ -105,6 +105,10 @@ abstract class EmpleadosRepository {
   /// su periodo de prueba/capacitación).
   Future<Result<void>> subirContratoDefinitivo(int empleadoId, PlatformFile archivo);
 
+  /// El jefe contestó "no renovar": RH sube el formato de baja (PDF) y con
+  /// eso se avisa a los abogados, con el formato adjunto.
+  Future<Result<void>> subirFormatoBaja(int empleadoId, PlatformFile archivo);
+
   /// Actividad 15: cuántos empleados con contrato "determinado" están a 7
   /// días o menos de que venza su periodo de prueba/capacitación y todavía
   /// no contesta el jefe -- para el badge de "Reclutamiento" en el sidebar.
@@ -117,9 +121,9 @@ abstract class EmpleadosRepository {
   /// link del correo (ver ri_rh/evaluacion_sin_sesion.py en el backend).
   Future<Result<EvaluacionDetalle>> getEvaluacionDetalle(String token, {bool publica = false});
 
-  /// Actividad 16: el jefe contesta -- la respuesta ejecuta directo la
-  /// solicitud del contrato nuevo a los abogados, o el aviso de no
-  /// renovación (que también arranca el proceso de baja). `motivo` es
+  /// Actividad 16: el jefe contesta -- "renovar" le pide de inmediato el
+  /// contrato nuevo a los abogados; "no renovar" deja pendiente que RH suba
+  /// el formato de baja (con eso se les avisa). `motivo` es
   /// obligatorio cuando `respuesta` es `noRenovar`.
   Future<Result<void>> responderEvaluacion(String token, EvaluacionRespuesta respuesta, {String? motivo, bool publica = false});
 }
@@ -157,6 +161,8 @@ typedef AltaImssItem = ({
   String evaluacionMotivoNoRenovacion,
   DateTime? evaluacionRespondidaEn,
   String evaluacionToken,
+  /// No se renovó y RH todavía no sube el formato de baja.
+  bool formatoBajaPendiente,
 });
 
 typedef VistaPreviaAltaImss = ({String url, String nombreArchivo});

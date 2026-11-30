@@ -591,6 +591,7 @@ class _VacantesScreenState extends State<VacantesScreen> {
                                         onCancelar: () => _handleCancelarCandidato(candidato),
                                         altasImssViewmodel: widget.altasImssViewmodel,
                                         mostrarAccionesRH: widget.viewmodel.esRH,
+                                        onFormatoBajaSubido: widget.viewmodel.load.execute,
                                       ),
                                   ],
                                 ),
@@ -816,6 +817,7 @@ class _CandidatoRow extends StatelessWidget {
     required this.onCancelar,
     required this.altasImssViewmodel,
     required this.mostrarAccionesRH,
+    required this.onFormatoBajaSubido,
   });
 
   final Candidato candidato;
@@ -827,6 +829,9 @@ class _CandidatoRow extends StatelessWidget {
   /// "Revisar" y las acciones de Fase 2 son trabajo de RH -- Dirección solo
   /// ve el progreso.
   final bool mostrarAccionesRH;
+
+  /// Recarga las solicitudes (la tarjeta deja de pedir el formato de baja).
+  final VoidCallback onFormatoBajaSubido;
 
   bool get _fueraDeFlujo =>
       candidato.estado == CandidatoEstado.expirado || candidato.estado == CandidatoEstado.cancelado;
@@ -870,6 +875,15 @@ class _CandidatoRow extends StatelessWidget {
         fase2Stage: candidato.fase2Stage,
         fase2TotalSteps: candidato.fase2TotalSteps,
         noRenovado: candidato.noRenovado,
+        formatoBajaPendiente: candidato.formatoBajaPendiente,
+        accion: mostrarAccionesRH && candidato.formatoBajaPendiente && candidato.empleado != null
+            ? SubirFormatoBajaBoton(
+                empleadoId: candidato.empleado!,
+                nombre: candidato.nombre,
+                viewmodel: altasImssViewmodel,
+                onSubido: onFormatoBajaSubido,
+              )
+            : null,
       );
     }
     return ListenableBuilder(
@@ -887,6 +901,7 @@ class _CandidatoRow extends StatelessWidget {
           item: item,
           viewmodel: altasImssViewmodel,
           mostrarAcciones: mostrarAccionesRH,
+          onFormatoBajaSubido: onFormatoBajaSubido,
         );
       },
     );

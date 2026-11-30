@@ -1197,6 +1197,8 @@ class ApiClient {
             ? null
             : DateTime.parse(json['evaluacion_respondida_en'] as String),
         evaluacionToken: json['evaluacion_token'] as String,
+        // Un servidor viejo no lo manda: avisaba a los abogados solo.
+        formatoBajaPendiente: json['formato_baja_pendiente'] as bool? ?? false,
       );
       return Result.ok((response.data['empleados'] as List).map((e) => parseItem(e)).toList());
     } on DioException catch (e) {
@@ -1274,6 +1276,28 @@ class ApiClient {
         ),
       });
       await dio.post('/api/rh/empleados/$empleadoId/subir-contrato-definitivo/', data: formData);
+      return const Result.ok(null);
+    } on DioException catch (e) {
+      return Result.error(ApiException.fromDioException(e));
+    } on Exception catch (e) {
+      return Result.error(e);
+    } finally {
+      dio.close();
+    }
+  }
+
+  Future<Result<void>> subirFormatoBaja(int empleadoId, PlatformFile archivo) async {
+    final dio = _dioFactory();
+    try {
+      _authHeader(dio);
+      final formData = FormData.fromMap({
+        'formato_baja': MultipartFile.fromBytes(
+          archivo.bytes!,
+          filename: archivo.name,
+          contentType: getMediaTypeFromExtension(archivo.extension!),
+        ),
+      });
+      await dio.post('/api/rh/empleados/$empleadoId/subir-formato-baja/', data: formData);
       return const Result.ok(null);
     } on DioException catch (e) {
       return Result.error(ApiException.fromDioException(e));

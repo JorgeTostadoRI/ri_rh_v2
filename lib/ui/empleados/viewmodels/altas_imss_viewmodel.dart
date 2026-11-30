@@ -22,6 +22,7 @@ class AltasImssViewmodel extends ChangeNotifier {
     vistaPrevia = Command1(_vistaPrevia);
     subirAltaImss = Command1(_subirAltaImss);
     subirContratoDefinitivo = Command1(_subirContratoDefinitivo);
+    subirFormatoBaja = Command1(_subirFormatoBaja);
   }
 
   final AppLogger _log;
@@ -31,6 +32,9 @@ class AltasImssViewmodel extends ChangeNotifier {
   late final Command1<VistaPreviaAltaImss, int> vistaPrevia;
   late final Command1<void, ({int empleadoId, PlatformFile archivo})> subirAltaImss;
   late final Command1<void, ({int empleadoId, PlatformFile archivo})> subirContratoDefinitivo;
+
+  /// No se renovó: RH sube el formato de baja y con eso se avisa a los abogados.
+  late final Command1<void, ({int empleadoId, PlatformFile archivo})> subirFormatoBaja;
 
   List<AltaImssItem>? _items;
   List<AltaImssItem>? get items => _items;
@@ -72,6 +76,18 @@ class AltasImssViewmodel extends ChangeNotifier {
     switch (result) {
       case Error():
         _log.warning('Failed to subir contrato definitivo', error: result.error);
+        return result;
+      case Ok():
+    }
+    await load.execute();
+    return result;
+  }
+
+  Future<Result<void>> _subirFormatoBaja(({int empleadoId, PlatformFile archivo}) params) async {
+    final result = await _empleadosRepository.subirFormatoBaja(params.empleadoId, params.archivo);
+    switch (result) {
+      case Error():
+        _log.warning('Failed to subir formato de baja', error: result.error);
         return result;
       case Ok():
     }
