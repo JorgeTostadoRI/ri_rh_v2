@@ -1365,7 +1365,7 @@ void main() {
       // Con sus pasos azules completos, como antes de la baja.
       final pasos = find.descendant(of: find.byType(Fase2PasosSinLaborar), matching: find.byType(StepTimeline));
       expect(tester.widget<StepTimeline>(pasos).currentStep, 3);
-      expect(tester.widget<StepTimeline>(pasos).stepLabels!.last, 'Proceso de baja iniciado');
+      expect(tester.widget<StepTimeline>(pasos).stepLabels!.last, 'Formato de baja enviado');
       // Soltó su lugar: su solicitud (cantidad 1) también deja iniciar a otro
       // -- además de la de cantidad 5, que todavía tiene lugares.
       expect(find.text('Iniciar candidato', skipOffstage: false), findsNWidgets(2));

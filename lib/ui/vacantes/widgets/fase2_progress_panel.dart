@@ -15,7 +15,8 @@ List<String> _fase2StepLabels(int totalSteps, EvaluacionRespuesta? respuesta) {
   if (totalSteps != 4) return _fase2StepLabelsIndeterminado;
   final resultado = switch (respuesta) {
     EvaluacionRespuesta.renovar => 'Contrato definitivo firmado',
-    EvaluacionRespuesta.noRenovar => 'Proceso de baja iniciado',
+    // Igual que al renovar, el último paso es el documento que sube RH.
+    EvaluacionRespuesta.noRenovar => 'Formato de baja enviado',
     null => 'Resultado',
   };
   return ['Solicitud enviada', 'Alta archivada', 'Evaluación', resultado];
