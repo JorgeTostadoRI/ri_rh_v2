@@ -95,6 +95,7 @@ _CandidatoDetalle _$CandidatoDetalleFromJson(
   turnoSugerido: json['turno_sugerido'] == null
       ? null
       : TurnoSugerido.fromJson(json['turno_sugerido'] as Map<String, dynamic>),
+  formatoBajaEstado: json['formato_baja_estado'] as String?,
   apellidoPaterno: json['apellido_paterno'] as String? ?? '',
   apellidoMaterno: json['apellido_materno'] as String? ?? '',
   nombres: json['nombres'] as String? ?? '',
@@ -179,6 +180,7 @@ Map<String, dynamic> _$CandidatoDetalleToJson(
   'verificado_por_ia': instance.verificadoPorIa,
   'motivo_rechazo_rh': instance.motivoRechazoRh,
   'turno_sugerido': instance.turnoSugerido,
+  'formato_baja_estado': instance.formatoBajaEstado,
   'apellido_paterno': instance.apellidoPaterno,
   'apellido_materno': instance.apellidoMaterno,
   'nombres': instance.nombres,

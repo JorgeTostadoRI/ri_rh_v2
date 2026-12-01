@@ -27,6 +27,7 @@ import 'package:ri_rh_v2/domain/models/query/user/user_query.dart';
 import 'package:ri_rh_v2/domain/models/signature/signature.dart';
 import 'package:ri_rh_v2/domain/models/universidad/universidad.dart';
 import 'package:ri_rh_v2/domain/models/user/user.dart';
+import 'package:ri_rh_v2/domain/models/vacantes/formato_baja.dart';
 import 'package:ri_rh_v2/data/repositories/empleados/empleados_repository.dart';
 import 'package:ri_rh_v2/data/repositories/practicantes/practicantes_repository.dart';
 import 'package:ri_rh_v2/data/repositories/vacantes/vacantes_repository.dart';
@@ -1288,19 +1289,51 @@ class ApiClient {
     }
   }
 
-  Future<Result<void>> subirFormatoBaja(int empleadoId, PlatformFile archivo) async {
+  /// Formato de BAJAS de un candidato contratado al que su jefe no renovó:
+  /// GET lo trae, PUT lo guarda sin enviarlo.
+  Future<Result<FormatoBaja>> getFormatoBaja(int candidatoId) =>
+      _formatoBaja(candidatoId, (dio) => dio.get('/api/rh/candidatos/$candidatoId/formato-baja/'));
+
+  Future<Result<FormatoBaja>> guardarFormatoBaja(int candidatoId, FormatoBajaDatos datos) => _formatoBaja(
+    candidatoId,
+    (dio) => dio.put('/api/rh/candidatos/$candidatoId/formato-baja/', data: datos.toJson()),
+  );
+
+  /// Lo genera y se lo manda a las abogadas (o se los reenvía corregido).
+  Future<Result<FormatoBaja>> enviarFormatoBaja(int candidatoId, FormatoBajaDatos datos) => _formatoBaja(
+    candidatoId,
+    (dio) => dio.post('/api/rh/candidatos/$candidatoId/formato-baja/enviar/', data: datos.toJson()),
+  );
+
+  Future<Result<FormatoBaja>> _formatoBaja(int candidatoId, Future<Response<dynamic>> Function(Dio) peticion) async {
     final dio = _dioFactory();
     try {
       _authHeader(dio);
-      final formData = FormData.fromMap({
-        'formato_baja': MultipartFile.fromBytes(
-          archivo.bytes!,
-          filename: archivo.name,
-          contentType: getMediaTypeFromExtension(archivo.extension!),
-        ),
-      });
-      await dio.post('/api/rh/empleados/$empleadoId/subir-formato-baja/', data: formData);
-      return const Result.ok(null);
+      final response = await peticion(dio);
+      return Result.ok(FormatoBaja.fromJson((response.data as Map).cast<String, Object?>()));
+    } on DioException catch (e) {
+      return Result.error(ApiException.fromDioException(e));
+    } on Exception catch (e) {
+      return Result.error(e);
+    } finally {
+      dio.close();
+    }
+  }
+
+  /// El PDF con lo que está en pantalla, sin guardar ni mandar nada.
+  Future<Result<({String url, String nombreArchivo})>> vistaPreviaFormatoBaja(
+    int candidatoId,
+    FormatoBajaDatos datos,
+  ) async {
+    final dio = _dioFactory();
+    try {
+      _authHeader(dio);
+      final response = await dio.post(
+        '/api/rh/candidatos/$candidatoId/formato-baja/vista-previa/',
+        data: datos.toJson(),
+      );
+      final data = response.data as Map;
+      return Result.ok((url: data['url'] as String, nombreArchivo: data['nombre_archivo'] as String));
     } on DioException catch (e) {
       return Result.error(ApiException.fromDioException(e));
     } on Exception catch (e) {

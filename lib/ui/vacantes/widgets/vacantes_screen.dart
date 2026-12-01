@@ -591,7 +591,9 @@ class _VacantesScreenState extends State<VacantesScreen> {
                                         onCancelar: () => _handleCancelarCandidato(candidato),
                                         altasImssViewmodel: widget.altasImssViewmodel,
                                         mostrarAccionesRH: widget.viewmodel.esRH,
-                                        onFormatoBajaSubido: widget.viewmodel.load.execute,
+                                        onFormatoBaja: () => context.go(
+                                          Routes.revisionOfCandidato(candidato.id!, formatoBaja: true),
+                                        ),
                                       ),
                                   ],
                                 ),
@@ -817,7 +819,7 @@ class _CandidatoRow extends StatelessWidget {
     required this.onCancelar,
     required this.altasImssViewmodel,
     required this.mostrarAccionesRH,
-    required this.onFormatoBajaSubido,
+    required this.onFormatoBaja,
   });
 
   final Candidato candidato;
@@ -830,8 +832,8 @@ class _CandidatoRow extends StatelessWidget {
   /// ve el progreso.
   final bool mostrarAccionesRH;
 
-  /// Recarga las solicitudes (la tarjeta deja de pedir el formato de baja).
-  final VoidCallback onFormatoBajaSubido;
+  /// Abre Revisar en la tarjeta del formato de baja.
+  final VoidCallback onFormatoBaja;
 
   bool get _fueraDeFlujo =>
       candidato.estado == CandidatoEstado.expirado || candidato.estado == CandidatoEstado.cancelado;
@@ -879,15 +881,11 @@ class _CandidatoRow extends StatelessWidget {
         fase2TotalSteps: candidato.fase2TotalSteps,
         noRenovado: candidato.noRenovado,
         formatoBaja: formatoBaja,
+        motivo: candidato.motivoNoRenovacion,
         accion: switch (formatoBaja) {
-          FormatoBajaEstado.pendiente when mostrarAccionesRH && candidato.empleado != null => SubirFormatoBajaBoton(
-            empleadoId: candidato.empleado!,
-            nombre: candidato.nombre,
-            viewmodel: altasImssViewmodel,
-            onSubido: onFormatoBajaSubido,
-          ),
           FormatoBajaEstado.conContadores when candidato.formatoBajaLlenoUrl != null =>
             VerFormatoLlenoBoton(url: candidato.formatoBajaLlenoUrl!),
+          final estado? when mostrarAccionesRH => FormatoBajaBoton(estado: estado, onPressed: onFormatoBaja),
           _ => null,
         },
       );
@@ -907,7 +905,7 @@ class _CandidatoRow extends StatelessWidget {
           item: item,
           viewmodel: altasImssViewmodel,
           mostrarAcciones: mostrarAccionesRH,
-          onFormatoBajaSubido: onFormatoBajaSubido,
+          onFormatoBaja: onFormatoBaja,
         );
       },
     );

@@ -166,11 +166,6 @@ class EmpleadosRepositoryLocal extends EmpleadosRepository {
   }
 
   @override
-  Future<Result<void>> subirFormatoBaja(int empleadoId, PlatformFile archivo) async {
-    return const Result.ok(null);
-  }
-
-  @override
   Future<Result<EvaluacionDetalle>> getEvaluacionDetalle(String token, {bool publica = false}) async {
     return const Result.ok((
       nombreCompleto: 'Empleado de prueba',

@@ -382,6 +382,7 @@ GoRouter router(AuthRepository authRepository) => GoRouter(
                 }
 
                 return CandidatoRevisionScreen(
+                  irAFormatoBaja: state.uri.queryParameters['seccion'] == 'formato-baja',
                   viewmodel: CandidatoRevisionViewmodel(
                     candidatoId: candidatoId,
                     log: context.read(),

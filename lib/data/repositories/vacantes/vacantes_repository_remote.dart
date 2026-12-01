@@ -2,6 +2,7 @@ import 'package:file_picker/file_picker.dart';
 import 'package:ri_rh_v2/data/repositories/vacantes/vacantes_repository.dart';
 import 'package:ri_rh_v2/data/services/api/api_client.dart';
 import 'package:ri_rh_v2/domain/models/vacantes/candidato_detalle.dart';
+import 'package:ri_rh_v2/domain/models/vacantes/formato_baja.dart';
 import 'package:ri_rh_v2/domain/models/vacantes/solicitud_vacante.dart';
 import 'package:ri_rh_v2/utils/result.dart';
 
@@ -128,4 +129,19 @@ class VacantesRepositoryRemote extends VacantesRepository {
   Future<Result<AltaCompletada>> completarAltaCandidato(int id, CompletarAltaParams params) async {
     return _apiClient.completarAltaCandidato(id, params);
   }
+
+  @override
+  Future<Result<FormatoBaja>> getFormatoBaja(int id) => _apiClient.getFormatoBaja(id);
+
+  @override
+  Future<Result<FormatoBaja>> guardarFormatoBaja(int id, FormatoBajaDatos datos) =>
+      _apiClient.guardarFormatoBaja(id, datos);
+
+  @override
+  Future<Result<VistaPreviaDocumentos>> vistaPreviaFormatoBaja(int id, FormatoBajaDatos datos) =>
+      _apiClient.vistaPreviaFormatoBaja(id, datos);
+
+  @override
+  Future<Result<FormatoBaja>> enviarFormatoBaja(int id, FormatoBajaDatos datos) =>
+      _apiClient.enviarFormatoBaja(id, datos);
 }

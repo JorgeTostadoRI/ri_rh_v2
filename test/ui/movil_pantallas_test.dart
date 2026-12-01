@@ -629,6 +629,7 @@ class _Vacantes implements VacantesRepository {
           formatoBajaPendiente: _formatoBajaEstado == 'pendiente',
           formatoBajaEstado: _formatoBajaEstado,
           formatoBajaLlenoUrl: _formatoBajaEstado == 'con_contadores' ? 'http://x/formato_lleno.pdf' : null,
+          motivoNoRenovacion: _formatoBajaEstado == null ? null : 'No cumplió con las metas.',
         ),
       ],
     ),
@@ -1379,14 +1380,17 @@ void main() {
     }
   });
 
-  testWidgets('no renovado sin formato de baja: RH ve "Subir formato de baja"; Dirección no', (tester) async {
+  testWidgets('no renovado sin formato de baja: RH ve "Llenar formato de baja" y el motivo; Dirección no',
+      (tester) async {
     _formatoBajaEstado = 'pendiente';
     addTearDown(() => _formatoBajaEstado = null);
     for (final movil in [false, true]) {
       await abrirReclutamiento(tester, movil: movil);
-      final boton = find.text('Subir formato de baja', skipOffstage: false);
+      final boton = find.text('Llenar formato de baja', skipOffstage: false);
       expect(boton, findsOneWidget, reason: movil ? 'celular' : 'computadora');
-      expect(find.text('Falta subir el formato de baja para avisar a los abogados', skipOffstage: false), findsOneWidget);
+      expect(find.text('Falta llenar el formato de baja para avisar a las abogadas', skipOffstage: false), findsOneWidget);
+      // Estatus de la evaluación: el motivo del jefe.
+      expect(find.text('El jefe decidió no renovar: No cumplió con las metas.', skipOffstage: false), findsOneWidget);
       // La baja todavía no inicia: se queda en la evaluación.
       final pasos = find.descendant(of: find.byType(Fase2PasosSinLaborar), matching: find.byType(StepTimeline));
       expect(tester.widget<StepTimeline>(pasos).currentStep, 2);
@@ -1399,8 +1403,8 @@ void main() {
     // Dirección ya la aprobó: la ve en su Historial, sin el botón.
     await abrirReclutamiento(tester, movil: true, depto: 'Direccion');
     await pestana(tester, 'Historial');
-    expect(find.text('Subir formato de baja', skipOffstage: false), findsNothing);
-    expect(find.text('Falta subir el formato de baja para avisar a los abogados', skipOffstage: false), findsOneWidget);
+    expect(find.text('Llenar formato de baja', skipOffstage: false), findsNothing);
+    expect(find.text('Falta llenar el formato de baja para avisar a las abogadas', skipOffstage: false), findsOneWidget);
     await _cerrar(tester);
   });
 
@@ -1412,7 +1416,9 @@ void main() {
     _formatoBajaEstado = 'con_abogadas';
     await abrirReclutamiento(tester, movil: false);
     expect(find.text('Esperando que las abogadas suban el formato lleno', skipOffstage: false), findsOneWidget);
-    expect(find.text('Subir formato de baja', skipOffstage: false), findsNothing);
+    // Ya enviado: RH lo puede ver (y corregir) en Revisar.
+    expect(find.text('Llenar formato de baja', skipOffstage: false), findsNothing);
+    expect(find.text('Ver formato de baja', skipOffstage: false), findsOneWidget);
     expect(pasos().stepLabels, [
       'Solicitud enviada', 'Alta archivada', 'Evaluación', 'Formato de baja enviado', 'Enviado a contadores',
     ]);

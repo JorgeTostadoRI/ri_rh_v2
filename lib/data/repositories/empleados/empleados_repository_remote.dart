@@ -373,15 +373,6 @@ class EmpleadosRepositoryRemote extends EmpleadosRepository {
   }
 
   @override
-  Future<Result<void>> subirFormatoBaja(int empleadoId, PlatformFile archivo) async {
-    final result = await _apiClient.subirFormatoBaja(empleadoId, archivo);
-    if (result case Error()) {
-      _log.warning('Failed to subir formato de baja', error: result.error);
-    }
-    return result;
-  }
-
-  @override
   Future<Result<int>> getEvaluacionesPendientesCount() async {
     final result = await _apiClient.getEvaluacionesPendientesCount();
     if (result case Error()) {

@@ -105,10 +105,6 @@ abstract class EmpleadosRepository {
   /// su periodo de prueba/capacitación).
   Future<Result<void>> subirContratoDefinitivo(int empleadoId, PlatformFile archivo);
 
-  /// El jefe contestó "no renovar": RH sube el formato de baja (PDF) y con
-  /// eso se avisa a los abogados, con el formato adjunto.
-  Future<Result<void>> subirFormatoBaja(int empleadoId, PlatformFile archivo);
-
   /// Actividad 15: cuántos empleados con contrato "determinado" están a 7
   /// días o menos de que venza su periodo de prueba/capacitación y todavía
   /// no contesta el jefe -- para el badge de "Reclutamiento" en el sidebar.

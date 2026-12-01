@@ -12,6 +12,7 @@ import 'package:ri_rh_v2/ui/core/viewmodels/download_viewmodel.dart';
 import 'package:ri_rh_v2/ui/vacantes/viewmodels/candidato_revision_viewmodel.dart';
 import 'package:ri_rh_v2/ui/vacantes/widgets/completar_alta_card.dart';
 import 'package:ri_rh_v2/ui/vacantes/widgets/detalles_contratacion_card.dart';
+import 'package:ri_rh_v2/ui/vacantes/widgets/formato_baja_card.dart';
 import 'package:ri_rh_v2/utils/datetime_extensions.dart';
 import 'package:ri_rh_v2/utils/result.dart';
 import 'package:url_launcher/url_launcher.dart';
@@ -61,15 +62,22 @@ const _documentoSecciones = <(String, List<(String, String)>)>[
 ];
 
 class CandidatoRevisionScreen extends StatefulWidget {
-  const CandidatoRevisionScreen({super.key, required this.viewmodel});
+  const CandidatoRevisionScreen({super.key, required this.viewmodel, this.irAFormatoBaja = false});
 
   final CandidatoRevisionViewmodel viewmodel;
+
+  /// Se llegó desde "Llenar formato de baja" en Reclutamiento: al cargar, se
+  /// baja hasta la tarjeta del formato.
+  final bool irAFormatoBaja;
 
   @override
   State<CandidatoRevisionScreen> createState() => _CandidatoRevisionScreenState();
 }
 
 class _CandidatoRevisionScreenState extends State<CandidatoRevisionScreen> {
+  final _formatoBajaKey = GlobalKey();
+  bool _yaSeBajoAlFormato = false;
+
   @override
   void initState() {
     super.initState();
@@ -255,12 +263,60 @@ class _CandidatoRevisionScreenState extends State<CandidatoRevisionScreen> {
                         completarAlta: widget.viewmodel.completarAlta,
                       ),
                     ),
+                  if (candidato.formatoBajaEstado != null)
+                    SizedBox(key: _formatoBajaKey, width: double.infinity, child: _formatoBaja()),
                 ],
               );
             },
           ),
         ),
       ),
+    );
+  }
+}
+
+extension on _CandidatoRevisionScreenState {
+  /// Tarjeta del formato de baja (debajo de "Completar alta"), en cuanto se
+  /// carga.
+  Widget _formatoBaja() {
+    final vm = widget.viewmodel;
+    final formato = vm.formatoBaja;
+    if (formato == null) {
+      return IconCard(
+        icon: Icons.person_off_outlined,
+        title: 'Formato de baja',
+        children: [
+          ListenableBuilder(
+            listenable: vm.loadFormatoBaja,
+            builder: (context, _) => vm.loadFormatoBaja.error
+                ? Row(
+                    spacing: 12,
+                    children: [
+                      const Expanded(child: Text('No se pudo cargar el formato de baja')),
+                      TextButton(onPressed: vm.loadFormatoBaja.execute, child: const Text('Reintentar')),
+                    ],
+                  )
+                : const Center(child: CircularProgressIndicator()),
+          ),
+        ],
+      );
+    }
+    if (widget.irAFormatoBaja && !_yaSeBajoAlFormato) {
+      _yaSeBajoAlFormato = true;
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        final destino = _formatoBajaKey.currentContext;
+        if (destino != null) {
+          Scrollable.ensureVisible(destino, duration: const Duration(milliseconds: 400), curve: Curves.easeOut);
+        }
+      });
+    }
+    return FormatoBajaCard(
+      // Ya enviado, se vuelve a llenar con lo que quedó en el servidor.
+      key: ValueKey((formato.estado, formato.enviadoEn)),
+      formato: formato,
+      guardar: vm.guardarFormatoBaja,
+      vistaPrevia: vm.vistaPreviaFormatoBaja,
+      enviar: vm.enviarFormatoBaja,
     );
   }
 }
