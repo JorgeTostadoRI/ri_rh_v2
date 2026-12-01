@@ -3,6 +3,7 @@ import 'package:ri_rh_v2/data/repositories/vacantes/vacantes_repository.dart';
 import 'package:ri_rh_v2/domain/models/credenciales_generadas/credenciales_generadas.dart';
 import 'package:ri_rh_v2/domain/models/vacantes/candidato.dart';
 import 'package:ri_rh_v2/domain/models/vacantes/candidato_detalle.dart';
+import 'package:ri_rh_v2/domain/models/vacantes/formato_baja.dart';
 import 'package:ri_rh_v2/domain/models/vacantes/solicitud_vacante.dart';
 import 'package:ri_rh_v2/utils/result.dart';
 
@@ -10,6 +11,7 @@ class VacantesRepositoryLocal extends VacantesRepository {
   int _sequentialId = 0;
   final _solicitudes = List<SolicitudVacante>.empty(growable: true);
   final _candidatosDetalle = <int, CandidatoDetalle>{};
+  final _formatosBaja = <int, FormatoBaja>{};
 
   @override
   Future<Result<List<SolicitudVacante>>> getSolicitudes() async {
@@ -211,5 +213,28 @@ class VacantesRepositoryLocal extends VacantesRepository {
       nombreCompleto: actual.nombre,
       credenciales: const CredencialesGeneradas(username: 'FAKE.USUARIO', password: 'fake-password'),
     ));
+  }
+
+  @override
+  Future<Result<FormatoBaja>> getFormatoBaja(int id) async {
+    return Result.ok(_formatosBaja[id] ?? const FormatoBaja(estado: 'pendiente', datos: FormatoBajaDatos()));
+  }
+
+  @override
+  Future<Result<FormatoBaja>> guardarFormatoBaja(int id, FormatoBajaDatos datos) async {
+    final actual = _formatosBaja[id] ?? const FormatoBaja(estado: 'pendiente', datos: FormatoBajaDatos());
+    return Result.ok(_formatosBaja[id] = actual.copyWith(datos: datos));
+  }
+
+  @override
+  Future<Result<VistaPreviaDocumentos>> vistaPreviaFormatoBaja(int id, FormatoBajaDatos datos) async {
+    return Result.ok((url: 'https://example.com/formato_baja.pdf', nombreArchivo: 'formato_baja.pdf'));
+  }
+
+  @override
+  Future<Result<FormatoBaja>> enviarFormatoBaja(int id, FormatoBajaDatos datos) async {
+    return Result.ok(
+      _formatosBaja[id] = FormatoBaja(estado: 'con_abogadas', datos: datos, enviadoEn: DateTime.now()),
+    );
   }
 }

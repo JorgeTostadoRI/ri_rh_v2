@@ -18,6 +18,7 @@ import 'package:ri_rh_v2/domain/models/credenciales_generadas/credenciales_gener
 import 'package:ri_rh_v2/domain/models/departamento/departamento.dart';
 import 'package:ri_rh_v2/domain/models/dias_festivos/dia_festivo.dart';
 import 'package:ri_rh_v2/domain/models/empleados/empleado.dart';
+import 'package:ri_rh_v2/domain/models/empleados/tipo_contrato.dart';
 import 'package:ri_rh_v2/domain/models/horario/horario.dart';
 import 'package:ri_rh_v2/domain/models/practicante/practicante.dart';
 import 'package:ri_rh_v2/domain/models/puestos/puesto.dart';
@@ -26,6 +27,7 @@ import 'package:ri_rh_v2/domain/models/query/user/user_query.dart';
 import 'package:ri_rh_v2/domain/models/signature/signature.dart';
 import 'package:ri_rh_v2/domain/models/universidad/universidad.dart';
 import 'package:ri_rh_v2/domain/models/user/user.dart';
+import 'package:ri_rh_v2/domain/models/vacantes/formato_baja.dart';
 import 'package:ri_rh_v2/data/repositories/empleados/empleados_repository.dart';
 import 'package:ri_rh_v2/data/repositories/practicantes/practicantes_repository.dart';
 import 'package:ri_rh_v2/data/repositories/vacantes/vacantes_repository.dart';
@@ -62,6 +64,8 @@ class EmpleadoCreateParams {
     this.rol,
     this.fechaAlta,
     required this.fechaIngreso,
+    this.tipoContrato,
+    this.fechaTerminacionContrato,
     this.identificacionOficial,
     this.actaNacimiento,
     this.constanciaEstudio,
@@ -112,6 +116,9 @@ class EmpleadoCreateParams {
   /// Primer día que trabaja (no antes de [fechaAlta]). Antes de esa fecha
   /// el cálculo de asistencia no le marca faltas.
   final DateTime fechaIngreso;
+  final TipoContrato? tipoContrato;
+  /// Solo si el contrato vence.
+  final DateTime? fechaTerminacionContrato;
 
   final PlatformFile? identificacionOficial;
   final PlatformFile? actaNacimiento;
@@ -1106,6 +1113,9 @@ class ApiClient {
         if (params.rol != null) 'rol': params.rol,
         if (params.fechaAlta != null) 'fecha_alta': params.fechaAlta!.toShortIsoString(),
         'fecha_ingreso': params.fechaIngreso.toShortIsoString(),
+        if (params.tipoContrato != null) 'tipo_contrato': params.tipoContrato!.valor,
+        if (params.fechaTerminacionContrato != null)
+          'fecha_terminacion_contrato': params.fechaTerminacionContrato!.toShortIsoString(),
         'identificacion_oficial': toMultipart(params.identificacionOficial),
         'acta_nacimiento': toMultipart(params.actaNacimiento),
         'constancia_estudio': toMultipart(params.constanciaEstudio),
@@ -1188,6 +1198,11 @@ class ApiClient {
             ? null
             : DateTime.parse(json['evaluacion_respondida_en'] as String),
         evaluacionToken: json['evaluacion_token'] as String,
+        // Un servidor sin las abogadas en el flujo solo manda si está pendiente.
+        formatoBaja: FormatoBajaEstado.deValor(json['formato_baja_estado']) ??
+            (json['formato_baja_pendiente'] == true ? FormatoBajaEstado.pendiente : null),
+        formatoBajaLlenoUrl: json['formato_baja_lleno_url'] as String?,
+        finiquitoUrl: json['finiquito_url'] as String?,
       );
       return Result.ok((response.data['empleados'] as List).map((e) => parseItem(e)).toList());
     } on DioException catch (e) {
@@ -1266,6 +1281,60 @@ class ApiClient {
       });
       await dio.post('/api/rh/empleados/$empleadoId/subir-contrato-definitivo/', data: formData);
       return const Result.ok(null);
+    } on DioException catch (e) {
+      return Result.error(ApiException.fromDioException(e));
+    } on Exception catch (e) {
+      return Result.error(e);
+    } finally {
+      dio.close();
+    }
+  }
+
+  /// Formato de BAJAS de un candidato contratado al que su jefe no renovó:
+  /// GET lo trae, PUT lo guarda sin enviarlo.
+  Future<Result<FormatoBaja>> getFormatoBaja(int candidatoId) =>
+      _formatoBaja(candidatoId, (dio) => dio.get('/api/rh/candidatos/$candidatoId/formato-baja/'));
+
+  Future<Result<FormatoBaja>> guardarFormatoBaja(int candidatoId, FormatoBajaDatos datos) => _formatoBaja(
+    candidatoId,
+    (dio) => dio.put('/api/rh/candidatos/$candidatoId/formato-baja/', data: datos.toJson()),
+  );
+
+  /// Lo genera y se lo manda a las abogadas (o se los reenvía corregido).
+  Future<Result<FormatoBaja>> enviarFormatoBaja(int candidatoId, FormatoBajaDatos datos) => _formatoBaja(
+    candidatoId,
+    (dio) => dio.post('/api/rh/candidatos/$candidatoId/formato-baja/enviar/', data: datos.toJson()),
+  );
+
+  Future<Result<FormatoBaja>> _formatoBaja(int candidatoId, Future<Response<dynamic>> Function(Dio) peticion) async {
+    final dio = _dioFactory();
+    try {
+      _authHeader(dio);
+      final response = await peticion(dio);
+      return Result.ok(FormatoBaja.fromJson((response.data as Map).cast<String, Object?>()));
+    } on DioException catch (e) {
+      return Result.error(ApiException.fromDioException(e));
+    } on Exception catch (e) {
+      return Result.error(e);
+    } finally {
+      dio.close();
+    }
+  }
+
+  /// El PDF con lo que está en pantalla, sin guardar ni mandar nada.
+  Future<Result<({String url, String nombreArchivo})>> vistaPreviaFormatoBaja(
+    int candidatoId,
+    FormatoBajaDatos datos,
+  ) async {
+    final dio = _dioFactory();
+    try {
+      _authHeader(dio);
+      final response = await dio.post(
+        '/api/rh/candidatos/$candidatoId/formato-baja/vista-previa/',
+        data: datos.toJson(),
+      );
+      final data = response.data as Map;
+      return Result.ok((url: data['url'] as String, nombreArchivo: data['nombre_archivo'] as String));
     } on DioException catch (e) {
       return Result.error(ApiException.fromDioException(e));
     } on Exception catch (e) {
@@ -1497,6 +1566,28 @@ class ApiClient {
       final response = await dio.post('/api/rh/PracticantesResidentes/', data: formData);
       final result = PracticanteApiModel.fromJson(response.data);
       return Result.ok(result);
+    } on DioException catch (e) {
+      return Result.error(ApiException.fromDioException(e));
+    } on Exception catch (e) {
+      return Result.error(e);
+    } finally {
+      dio.close();
+    }
+  }
+
+  /// Captura el tipo de contrato y la fecha de terminación de un empleado
+  /// dado de alta con "Nuevo empleado" que no los tiene. El backend lo
+  /// rechaza si ya los tenía (solo se corrigen desde el admin), si viene de
+  /// Reclutamiento o si quien lo manda no es de RH.
+  Future<Result<void>> capturarContratoEmpleado(int id, TipoContrato tipo, DateTime? fechaTerminacion) async {
+    final dio = _dioFactory();
+    try {
+      _authHeader(dio);
+      await dio.patch('/api/rh/empleados/$id/', data: FormData.fromMap({
+        'tipo_contrato': tipo.valor,
+        if (fechaTerminacion != null) 'fecha_terminacion_contrato': fechaTerminacion.toShortIsoString(),
+      }));
+      return const Result.ok(null);
     } on DioException catch (e) {
       return Result.error(ApiException.fromDioException(e));
     } on Exception catch (e) {

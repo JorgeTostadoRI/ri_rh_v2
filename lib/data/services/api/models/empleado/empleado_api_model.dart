@@ -94,6 +94,16 @@ abstract class EmpleadoApiModel with _$EmpleadoApiModel {
     String? comprobanteFiniquitoUrl,
     @JsonKey(name: 'credenciales_generadas')
     CredencialesGeneradas? credencialesGeneradas,
+    // Contrato: lo que se ve en el expediente (de su candidato si viene de
+    // Reclutamiento; si no, lo que capturó RH). Un servidor viejo no los
+    // manda: quedan vacíos, como un empleado sin capturar.
+    @JsonKey(name: 'tipo_contrato_vigente')
+    String? tipoContratoVigente,
+    @JsonKey(name: 'fecha_terminacion_vigente')
+    DateTime? fechaTerminacionVigente,
+    /// RH todavía lo puede capturar (alta manual y sin capturar).
+    @JsonKey(name: 'contrato_editable')
+    @Default(false) bool contratoEditable,
   }) = _EmpleadoApiModel;
 
   factory EmpleadoApiModel.fromJson(Map<String, Object?> json) => _$EmpleadoApiModelFromJson(json);

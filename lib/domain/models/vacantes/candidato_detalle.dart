@@ -73,6 +73,10 @@ abstract class CandidatoDetalle with _$CandidatoDetalle {
     @JsonKey(name: 'verificado_por_ia') @Default(false) bool verificadoPorIa,
     @JsonKey(name: 'motivo_rechazo_rh') @Default('') String motivoRechazoRh,
     @JsonKey(name: 'turno_sugerido') TurnoSugerido? turnoSugerido,
+    /// Contratado al que su jefe no renovó: en qué va su formato de baja
+    /// ('pendiente', 'con_abogadas', 'con_contadores'). Con esto aparece la
+    /// tarjeta "Formato de baja" en Revisar; null si no aplica.
+    @JsonKey(name: 'formato_baja_estado') String? formatoBajaEstado,
 
     // --- Llenado por el candidato (solo lectura aquí) ---
     @JsonKey(name: 'apellido_paterno') @Default('') String apellidoPaterno,

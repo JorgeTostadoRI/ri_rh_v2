@@ -267,9 +267,7 @@ class _VacantesScreenState extends State<VacantesScreen> {
   }
 
   int _vacantesDisponibles(SolicitudVacante solicitud) {
-    final candidatosActivos = solicitud.candidatos
-        .where((c) => c.estado != CandidatoEstado.expirado && c.estado != CandidatoEstado.cancelado)
-        .length;
+    final candidatosActivos = solicitud.candidatos.where((c) => c.ocupaLugar).length;
     return solicitud.cantidad - candidatosActivos;
   }
 
@@ -593,6 +591,9 @@ class _VacantesScreenState extends State<VacantesScreen> {
                                         onCancelar: () => _handleCancelarCandidato(candidato),
                                         altasImssViewmodel: widget.altasImssViewmodel,
                                         mostrarAccionesRH: widget.viewmodel.esRH,
+                                        onFormatoBaja: () => context.go(
+                                          Routes.revisionOfCandidato(candidato.id!, formatoBaja: true),
+                                        ),
                                       ),
                                   ],
                                 ),
@@ -818,6 +819,7 @@ class _CandidatoRow extends StatelessWidget {
     required this.onCancelar,
     required this.altasImssViewmodel,
     required this.mostrarAccionesRH,
+    required this.onFormatoBaja,
   });
 
   final Candidato candidato;
@@ -829,6 +831,9 @@ class _CandidatoRow extends StatelessWidget {
   /// "Revisar" y las acciones de Fase 2 son trabajo de RH -- Dirección solo
   /// ve el progreso.
   final bool mostrarAccionesRH;
+
+  /// Abre Revisar en la tarjeta del formato de baja.
+  final VoidCallback onFormatoBaja;
 
   bool get _fueraDeFlujo =>
       candidato.estado == CandidatoEstado.expirado || candidato.estado == CandidatoEstado.cancelado;
@@ -863,6 +868,30 @@ class _CandidatoRow extends StatelessWidget {
 
   /// Fase 2 (alta IMSS, contrato definitivo) del candidato ya contratado.
   Widget _fase2Panel() {
+    // Ya no labora: su seguimiento ya no viene en la lista de Altas IMSS
+    // (solo trae activos), así que se avisa aquí en lugar de dejarlo vacío.
+    final avisoBaja = candidato.avisoBaja;
+    if (avisoBaja != null) {
+      // Un servidor sin las abogadas en el flujo solo manda si está pendiente.
+      final formatoBaja = FormatoBajaEstado.deValor(candidato.formatoBajaEstado) ??
+          (candidato.formatoBajaPendiente ? FormatoBajaEstado.pendiente : null);
+      return Fase2PasosSinLaborar(
+        aviso: avisoBaja,
+        fase2Stage: candidato.fase2Stage,
+        fase2TotalSteps: candidato.fase2TotalSteps,
+        noRenovado: candidato.noRenovado,
+        formatoBaja: formatoBaja,
+        motivo: candidato.motivoNoRenovacion,
+        accion: switch (formatoBaja) {
+          FormatoBajaEstado.finiquitoRecibido when candidato.finiquitoUrl != null =>
+            VerFiniquitoBoton(url: candidato.finiquitoUrl!),
+          FormatoBajaEstado.conContadores when candidato.formatoBajaLlenoUrl != null =>
+            VerFormatoLlenoBoton(url: candidato.formatoBajaLlenoUrl!),
+          final estado? when mostrarAccionesRH => FormatoBajaBoton(estado: estado, onPressed: onFormatoBaja),
+          _ => null,
+        },
+      );
+    }
     return ListenableBuilder(
       listenable: Listenable.merge([altasImssViewmodel, altasImssViewmodel.load]),
       builder: (context, _) {
@@ -878,6 +907,7 @@ class _CandidatoRow extends StatelessWidget {
           item: item,
           viewmodel: altasImssViewmodel,
           mostrarAcciones: mostrarAccionesRH,
+          onFormatoBaja: onFormatoBaja,
         );
       },
     );

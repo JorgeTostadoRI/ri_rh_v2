@@ -1,6 +1,10 @@
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 import 'package:ri_rh_v2/ui/core/themes/rh_colores.dart';
+import 'package:ri_rh_v2/ui/core/viewmodels/download_viewmodel.dart';
+import 'package:ri_rh_v2/ui/core/viewmodels/file_preview_viewmodel.dart';
+import 'package:ri_rh_v2/ui/expediente/widgets/document_viewer_dialog.dart';
 import 'package:ri_rh_v2/data/repositories/empleados/empleados_repository.dart';
 import 'package:ri_rh_v2/ui/core/ui/step_timeline.dart';
 import 'package:ri_rh_v2/ui/empleados/viewmodels/altas_imss_viewmodel.dart';
@@ -9,15 +13,34 @@ import 'package:ri_rh_v2/utils/plataforma.dart';
 
 const _fase2StepLabelsIndeterminado = ['Solicitud enviada', 'Alta archivada'];
 
-List<String> _fase2StepLabels(int totalSteps, EvaluacionRespuesta? respuesta) {
+List<String> _fase2StepLabels(int totalSteps, EvaluacionRespuesta? respuesta, {FormatoBajaEstado? formatoBaja}) {
   if (totalSteps != 4) return _fase2StepLabelsIndeterminado;
   final resultado = switch (respuesta) {
+    // Igual que al renovar, el paso que sigue es el documento que sube RH.
+    EvaluacionRespuesta.noRenovar => 'Formato de baja enviado',
     EvaluacionRespuesta.renovar => 'Contrato definitivo firmado',
-    EvaluacionRespuesta.noRenovar => 'Proceso de baja iniciado',
     null => 'Resultado',
   };
-  return ['Solicitud enviada', 'Alta archivada', 'Evaluación', resultado];
+  return [
+    'Solicitud enviada', 'Alta archivada', 'Evaluación', resultado,
+    // Las abogadas llenan el punto 3, se les pide el finiquito a los
+    // contadores y lo suben. Los avisados antes de que existiera el formato
+    // (sin estado) se quedan en 4 pasos.
+    if (respuesta == EvaluacionRespuesta.noRenovar && formatoBaja != null) ...[
+      'Finiquito solicitado',
+      'Finiquito recibido',
+    ],
+  ];
 }
+
+/// Paso actual de un no renovado según su formato de baja; null si no aplica.
+int? _pasoFormatoBaja(FormatoBajaEstado? formatoBaja) => switch (formatoBaja) {
+  FormatoBajaEstado.pendiente => 2,
+  FormatoBajaEstado.conAbogadas => 3,
+  FormatoBajaEstado.conContadores => 4,
+  FormatoBajaEstado.finiquitoRecibido => 5,
+  null => null,
+};
 
 int _fase2CurrentStep(Fase2Stage stage) => switch (stage) {
   Fase2Stage.pendienteEnvio => -1,
@@ -51,11 +74,15 @@ class Fase2ProgressPanel extends StatefulWidget {
     required this.item,
     required this.viewmodel,
     required this.mostrarAcciones,
+    this.onFormatoBaja,
   });
 
   final AltaImssItem item;
   final AltasImssViewmodel viewmodel;
   final bool mostrarAcciones;
+
+  /// Abre Revisar en la tarjeta del formato de baja.
+  final VoidCallback? onFormatoBaja;
 
   @override
   State<Fase2ProgressPanel> createState() => _Fase2ProgressPanelState();
@@ -173,6 +200,14 @@ class _Fase2ProgressPanelState extends State<Fase2ProgressPanel> {
     Fase2Stage.evaluacionPendiente => 'Alta archivada, esperando que el jefe directo conteste la evaluación',
     Fase2Stage.evaluacionRespondida => 'Evaluación contestada, pendiente el contrato definitivo',
     Fase2Stage.contratoFirmado => 'Contrato definitivo firmado y archivado',
+    Fase2Stage.bajaIniciada when item.formatoBaja == FormatoBajaEstado.pendiente =>
+      'No se renueva -- falta llenar el formato de baja para avisar a las abogadas',
+    Fase2Stage.bajaIniciada when item.formatoBaja == FormatoBajaEstado.conAbogadas =>
+      'No se renueva -- esperando que las abogadas suban el formato lleno',
+    Fase2Stage.bajaIniciada when item.formatoBaja == FormatoBajaEstado.conContadores =>
+      'No se renueva -- esperando que los contadores suban el finiquito',
+    Fase2Stage.bajaIniciada when item.formatoBaja == FormatoBajaEstado.finiquitoRecibido =>
+      'No se renueva -- finiquito recibido y enviado a las abogadas',
     Fase2Stage.bajaIniciada => 'No se renueva -- pasa a proceso de finiquito el día que vence su periodo',
   };
 
@@ -229,12 +264,22 @@ class _Fase2ProgressPanelState extends State<Fase2ProgressPanel> {
         return [_procesoCompletadoChip(context.rh)];
 
       case Fase2Stage.bajaIniciada:
+        // Los avisados antes del formato (sin estado) solo llevan el chip.
+        if (item.formatoBaja == null) return const [ChipSinLaborar('No se renueva')];
+        final onFormatoBaja = widget.onFormatoBaja;
         return [
-          Chip(
-            avatar: Icon(Icons.person_off_outlined, size: 16, color: context.rh.segun(claro: const Color(0xFF9A3412), oscuro: const Color(0xFFFF9254))),
-            label: const Text('No se renueva'),
-            backgroundColor: context.rh.acentoSuave,
-          ),
+          if (item.formatoBaja != FormatoBajaEstado.pendiente) const ChipSinLaborar('No se renueva'),
+          if (item.evaluacionMotivoNoRenovacion.isNotEmpty)
+            Text(
+              'El jefe decidió no renovar: ${item.evaluacionMotivoNoRenovacion}',
+              style: TextStyle(fontSize: 11, color: context.rh.etiqueta),
+            ),
+          if (item.formatoBaja == FormatoBajaEstado.finiquitoRecibido && item.finiquitoUrl != null)
+            VerFiniquitoBoton(url: item.finiquitoUrl!)
+          else if (item.formatoBaja == FormatoBajaEstado.conContadores && item.formatoBajaLlenoUrl != null)
+            VerFormatoLlenoBoton(url: item.formatoBajaLlenoUrl!)
+          else if (widget.mostrarAcciones && onFormatoBaja != null)
+            FormatoBajaBoton(estado: item.formatoBaja!, onPressed: onFormatoBaja),
         ];
 
       case Fase2Stage.archivado:
@@ -260,9 +305,9 @@ class _Fase2ProgressPanelState extends State<Fase2ProgressPanel> {
       crossAxisAlignment: .center,
       children: [
         StepTimeline(
-          length: _fase2StepLabels(item.fase2TotalSteps, item.evaluacionRespuesta).length,
-          currentStep: _fase2CurrentStep(item.fase2Stage),
-          stepLabels: _fase2StepLabels(item.fase2TotalSteps, item.evaluacionRespuesta),
+          length: _fase2StepLabels(item.fase2TotalSteps, item.evaluacionRespuesta, formatoBaja: item.formatoBaja).length,
+          currentStep: _pasoFormatoBaja(item.formatoBaja) ?? _fase2CurrentStep(item.fase2Stage),
+          stepLabels: _fase2StepLabels(item.fase2TotalSteps, item.evaluacionRespuesta, formatoBaja: item.formatoBaja),
           color: Colors.blue,
         ),
         Text(_estadoTexto(item), style: TextStyle(fontSize: 11, color: context.rh.etiqueta)),
@@ -276,6 +321,212 @@ class _Fase2ProgressPanelState extends State<Fase2ProgressPanel> {
           ),
         ..._accionInline(item),
       ],
+    );
+  }
+}
+
+/// Chip de empleado que deja de laborar: "No se renueva" en su seguimiento,
+/// y en la tarjeta de Reclutamiento una vez que ya no está activo (ver
+/// `CandidatoStageGetters.avisoBaja`).
+class ChipSinLaborar extends StatelessWidget {
+  const ChipSinLaborar(this.texto, {super.key});
+
+  final String texto;
+
+  @override
+  Widget build(BuildContext context) {
+    return Chip(
+      avatar: Icon(Icons.person_off_outlined, size: 16, color: context.rh.segun(claro: const Color(0xFF9A3412), oscuro: const Color(0xFFFF9254))),
+      label: Text(texto),
+      backgroundColor: context.rh.acentoSuave,
+    );
+  }
+}
+
+const _stagePorValor = {
+  'pendiente_envio': Fase2Stage.pendienteEnvio,
+  'enviado': Fase2Stage.enviado,
+  'archivado': Fase2Stage.archivado,
+  'evaluacion_pendiente': Fase2Stage.evaluacionPendiente,
+  'evaluacion_respondida': Fase2Stage.evaluacionRespondida,
+  'contrato_firmado': Fase2Stage.contratoFirmado,
+  'baja_iniciada': Fase2Stage.bajaIniciada,
+};
+
+/// Contratado que ya no labora: ya no viene en la lista de Altas IMSS (solo
+/// trae activos), así que sus pasos azules se arman con lo que trae el
+/// candidato -- en el paso donde se quedó -- y junto a ellos el aviso de
+/// baja (`aviso`, ej. "No se renovó · Proceso de finiquito"). Sin esos datos
+/// (servidor viejo) solo se muestra el aviso.
+class Fase2PasosSinLaborar extends StatelessWidget {
+  const Fase2PasosSinLaborar({
+    super.key,
+    required this.aviso,
+    required this.fase2Stage,
+    required this.fase2TotalSteps,
+    required this.noRenovado,
+    this.formatoBaja,
+    this.motivo,
+    this.accion,
+  });
+
+  final String aviso;
+  final String? fase2Stage;
+  final int? fase2TotalSteps;
+  final bool noRenovado;
+
+  /// En qué va su formato de baja (aunque ya no labore).
+  final FormatoBajaEstado? formatoBaja;
+
+  /// El motivo que dio el jefe al no renovar.
+  final String? motivo;
+
+  /// "Llenar formato de baja" (solo RH), "Ver formato lleno" o "Ver finiquito".
+  final Widget? accion;
+
+  @override
+  Widget build(BuildContext context) {
+    final stage = _stagePorValor[fase2Stage];
+    final total = fase2TotalSteps;
+    final Widget? pasos;
+    if (stage == null || total == null) {
+      pasos = null;
+    } else {
+      final respuesta = noRenovado
+          ? EvaluacionRespuesta.noRenovar
+          : (stage == Fase2Stage.evaluacionRespondida || stage == Fase2Stage.contratoFirmado)
+              ? EvaluacionRespuesta.renovar
+              : null;
+      final etiquetas = _fase2StepLabels(total, respuesta, formatoBaja: formatoBaja);
+      pasos = StepTimeline(
+        length: etiquetas.length,
+        currentStep: _pasoFormatoBaja(formatoBaja) ?? _fase2CurrentStep(stage),
+        stepLabels: etiquetas,
+        color: Colors.blue,
+      );
+    }
+    final textoFormato = switch (formatoBaja) {
+      FormatoBajaEstado.pendiente => 'Falta llenar el formato de baja para avisar a las abogadas',
+      FormatoBajaEstado.conAbogadas => 'Esperando que las abogadas suban el formato lleno',
+      FormatoBajaEstado.conContadores => 'Esperando que los contadores suban el finiquito',
+      FormatoBajaEstado.finiquitoRecibido => 'Finiquito recibido y enviado a las abogadas',
+      null => null,
+    };
+    final pendiente = textoFormato == null
+        ? null
+        : Text(textoFormato, style: TextStyle(fontSize: 11, color: context.rh.etiqueta));
+    final motivoTexto = (motivo == null || motivo!.isEmpty || formatoBaja == null)
+        ? null
+        : Text('El jefe decidió no renovar: $motivo', style: TextStyle(fontSize: 11, color: context.rh.etiqueta));
+
+    if (esNavegadorMovil) {
+      // En celular el aviso completo no cabe junto a los pasos ni en un
+      // renglón del chip: el estatus va abajo, en texto chico.
+      final [motivo, estatus] = aviso.split(' · ');
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        spacing: 4,
+        children: [
+          ?pasos,
+          ChipSinLaborar(motivo),
+          Text(estatus, style: TextStyle(fontSize: 11, color: context.rh.etiqueta)),
+          ?pendiente,
+          ?motivoTexto,
+          ?accion,
+        ],
+      );
+    }
+    return Wrap(
+      spacing: 8,
+      runSpacing: 4,
+      crossAxisAlignment: .center,
+      children: [?pasos, ChipSinLaborar(aviso), ?pendiente, ?motivoTexto, ?accion],
+    );
+  }
+}
+
+/// Lleva a Revisar, directo en la tarjeta del formato de baja: "Llenar
+/// formato de baja" mientras RH no lo envía a las abogadas, y "Ver formato de
+/// baja" después (ahí se puede corregir y reenviar).
+class FormatoBajaBoton extends StatelessWidget {
+  const FormatoBajaBoton({super.key, required this.estado, required this.onPressed});
+
+  final FormatoBajaEstado estado;
+  final VoidCallback onPressed;
+
+  @override
+  Widget build(BuildContext context) {
+    final pendiente = estado == FormatoBajaEstado.pendiente;
+    return TextButton.icon(
+      onPressed: onPressed,
+      icon: Icon(pendiente ? Icons.edit_note_outlined : Icons.description_outlined, size: 16),
+      label: Text(pendiente ? 'Llenar formato de baja' : 'Ver formato de baja'),
+    );
+  }
+}
+
+/// "Ver formato lleno": el formato de baja que llenaron las abogadas y se
+/// mandó a los contadores.
+class VerFormatoLlenoBoton extends StatelessWidget {
+  const VerFormatoLlenoBoton({super.key, required this.url});
+
+  final String url;
+
+  void _ver(BuildContext context) {
+    showDocumentViewer(
+      context,
+      name: 'Formato de baja lleno',
+      url: url,
+      viewmodel: FilePreviewViewmodel(log: context.read(), fileDownloadService: context.read()),
+      onDownload: () => context.read<DownloadViewmodel>().downloadFile.execute(
+        DownloadFileParams(filename: url.split('/').last, url: url),
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return TextButton.icon(
+      onPressed: () => _ver(context),
+      icon: const Icon(Icons.visibility_outlined, size: 16),
+      label: const Text('Ver formato lleno'),
+    );
+  }
+}
+
+/// "Ver finiquito": el que subieron los contadores. Si es PDF se abre en el
+/// visor; si es Excel se descarga.
+class VerFiniquitoBoton extends StatelessWidget {
+  const VerFiniquitoBoton({super.key, required this.url});
+
+  final String url;
+
+  void _ver(BuildContext context) {
+    if (Uri.parse(url).path.toLowerCase().endsWith('.pdf')) {
+      showDocumentViewer(
+        context,
+        name: 'Finiquito',
+        url: url,
+        viewmodel: FilePreviewViewmodel(log: context.read(), fileDownloadService: context.read()),
+        onDownload: () => _descargar(context),
+      );
+      return;
+    }
+    _descargar(context);
+  }
+
+  void _descargar(BuildContext context) {
+    context.read<DownloadViewmodel>().downloadFile.execute(
+      DownloadFileParams(filename: Uri.parse(url).pathSegments.last, url: url),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return TextButton.icon(
+      onPressed: () => _ver(context),
+      icon: const Icon(Icons.request_quote_outlined, size: 16),
+      label: const Text('Ver finiquito'),
     );
   }
 }

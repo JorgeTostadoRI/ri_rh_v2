@@ -3,6 +3,7 @@ import 'package:ri_rh_v2/data/services/api/api_client.dart';
 import 'package:ri_rh_v2/domain/models/credenciales_generadas/credenciales_generadas.dart';
 import 'package:ri_rh_v2/domain/models/departamento/departamento.dart';
 import 'package:ri_rh_v2/domain/models/empleados/empleado.dart';
+import 'package:ri_rh_v2/domain/models/empleados/tipo_contrato.dart';
 import 'package:ri_rh_v2/domain/models/puestos/puesto.dart';
 import 'package:ri_rh_v2/utils/result.dart';
 import 'package:ri_rh_v2/domain/models/baja_abandono/revision_abandono.dart';
@@ -32,6 +33,10 @@ abstract class EmpleadosRepository {
   /// automáticamente; si vino generado, el resultado trae
   /// `credencialesGeneradas` poblado (una sola vez).
   Future<Result<Empleado>> createEmpleado(EmpleadoCreateParams params);
+
+  /// Tipo de contrato y fecha de terminación de un empleado dado de alta con
+  /// "Nuevo empleado" que no los tiene. Se capturan una sola vez.
+  Future<Result<void>> capturarContrato(int empleadoId, TipoContrato tipo, DateTime? fechaTerminacion);
 
   /// Catálogo de puestos disponibles para el formulario de alta.
   Future<Result<List<Puesto>>> getPuestos();
@@ -112,9 +117,9 @@ abstract class EmpleadosRepository {
   /// link del correo (ver ri_rh/evaluacion_sin_sesion.py en el backend).
   Future<Result<EvaluacionDetalle>> getEvaluacionDetalle(String token, {bool publica = false});
 
-  /// Actividad 16: el jefe contesta -- la respuesta ejecuta directo la
-  /// solicitud del contrato nuevo a los abogados, o el aviso de no
-  /// renovación (que también arranca el proceso de baja). `motivo` es
+  /// Actividad 16: el jefe contesta -- "renovar" le pide de inmediato el
+  /// contrato nuevo a los abogados; "no renovar" deja pendiente que RH suba
+  /// el formato de baja (con eso se les avisa). `motivo` es
   /// obligatorio cuando `respuesta` es `noRenovar`.
   Future<Result<void>> responderEvaluacion(String token, EvaluacionRespuesta respuesta, {String? motivo, bool publica = false});
 }
@@ -139,6 +144,30 @@ enum Fase2Stage {
 /// que está por vencer -- null mientras no haya contestado.
 enum EvaluacionRespuesta { renovar, noRenovar }
 
+/// En qué va el formato de baja de un no renovado: RH lo tiene que subir,
+/// las abogadas lo tienen que llenar (desde el link de su correo), o ya se
+/// mandó lleno a los contadores. null si no aplica o si se avisó a las
+/// abogadas antes de que existiera el formato.
+enum FormatoBajaEstado {
+  pendiente('pendiente'),
+  conAbogadas('con_abogadas'),
+  /// Ya con el punto 3: se les pidió el finiquito a los contadores.
+  conContadores('con_contadores'),
+  /// Los contadores subieron el finiquito y se mandó a las abogadas.
+  finiquitoRecibido('finiquito_recibido');
+
+  const FormatoBajaEstado(this.valor);
+
+  final String valor;
+
+  static FormatoBajaEstado? deValor(Object? valor) {
+    for (final estado in values) {
+      if (estado.valor == valor) return estado;
+    }
+    return null;
+  }
+}
+
 typedef AltaImssItem = ({
   int id,
   String nombreCompleto,
@@ -152,6 +181,11 @@ typedef AltaImssItem = ({
   String evaluacionMotivoNoRenovacion,
   DateTime? evaluacionRespondidaEn,
   String evaluacionToken,
+  FormatoBajaEstado? formatoBaja,
+  /// El formato lleno que se mandó a los contadores.
+  String? formatoBajaLlenoUrl,
+  /// El finiquito que subieron los contadores (PDF o Excel).
+  String? finiquitoUrl,
 });
 
 typedef VistaPreviaAltaImss = ({String url, String nombreArchivo});

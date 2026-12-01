@@ -4,6 +4,7 @@ import 'package:ri_rh_v2/data/repositories/vacantes/vacantes_repository.dart';
 import 'package:ri_rh_v2/data/services/logger/app_logger.dart';
 import 'package:ri_rh_v2/domain/models/vacantes/candidato.dart';
 import 'package:ri_rh_v2/domain/models/vacantes/candidato_detalle.dart';
+import 'package:ri_rh_v2/domain/models/vacantes/formato_baja.dart';
 import 'package:ri_rh_v2/utils/command.dart';
 import 'package:ri_rh_v2/utils/result.dart';
 
@@ -22,6 +23,10 @@ class CandidatoRevisionViewmodel extends ChangeNotifier {
     rechazarDocumentacion = Command1(_rechazarDocumentacion);
     vistaPreviaDocumentos = Command1(_vistaPreviaDocumentos);
     completarAlta = Command1(_completarAlta);
+    loadFormatoBaja = Command0(_loadFormatoBaja);
+    guardarFormatoBaja = Command1(_guardarFormatoBaja);
+    vistaPreviaFormatoBaja = Command1(_vistaPreviaFormatoBaja);
+    enviarFormatoBaja = Command1(_enviarFormatoBaja);
   }
 
   final int candidatoId;
@@ -42,6 +47,15 @@ class CandidatoRevisionViewmodel extends ChangeNotifier {
   late final Command1<VistaPreviaDocumentos, DetalleContratacionParams> vistaPreviaDocumentos;
   late final Command1<AltaCompletada, CompletarAltaParams> completarAlta;
 
+  /// Formato de BAJAS: solo si el jefe no le renovó (ver
+  /// `CandidatoDetalle.formatoBajaEstado`); se carga junto con el candidato.
+  late final Command0<FormatoBaja> loadFormatoBaja;
+  late final Command1<FormatoBaja, FormatoBajaDatos> guardarFormatoBaja;
+  late final Command1<VistaPreviaDocumentos, FormatoBajaDatos> vistaPreviaFormatoBaja;
+  late final Command1<FormatoBaja, FormatoBajaDatos> enviarFormatoBaja;
+  FormatoBaja? _formatoBaja;
+  FormatoBaja? get formatoBaja => _formatoBaja;
+
   Future<Result<CandidatoDetalle>> _load(int id) async {
     final result = await _vacantesRepository.getCandidatoDetalle(id);
     switch (result) {
@@ -49,6 +63,7 @@ class CandidatoRevisionViewmodel extends ChangeNotifier {
         _log.warning('Failed to load candidato detalle', error: result.error);
       case Ok():
         _candidato = result.value;
+        if (result.value.formatoBajaEstado != null) loadFormatoBaja.execute();
     }
     notifyListeners();
     return result;
@@ -121,6 +136,51 @@ class CandidatoRevisionViewmodel extends ChangeNotifier {
         // EmpleadosRepository.createEmpleado -- hay que invalidar su cache
         // para que el expediente/la lista lo vean sin esperar a que expire.
         _empleadosRepository.invalidateCache();
+    }
+    notifyListeners();
+    return result;
+  }
+
+  Future<Result<FormatoBaja>> _loadFormatoBaja() async {
+    final result = await _vacantesRepository.getFormatoBaja(candidatoId);
+    switch (result) {
+      case Error():
+        _log.warning('Failed to load formato de baja', error: result.error);
+      case Ok():
+        _formatoBaja = result.value;
+    }
+    notifyListeners();
+    return result;
+  }
+
+  Future<Result<FormatoBaja>> _guardarFormatoBaja(FormatoBajaDatos datos) async {
+    final result = await _vacantesRepository.guardarFormatoBaja(candidatoId, datos);
+    switch (result) {
+      case Error():
+        _log.warning('Failed to guardar formato de baja', error: result.error);
+      case Ok():
+        _formatoBaja = result.value;
+    }
+    notifyListeners();
+    return result;
+  }
+
+  Future<Result<VistaPreviaDocumentos>> _vistaPreviaFormatoBaja(FormatoBajaDatos datos) async {
+    final result = await _vacantesRepository.vistaPreviaFormatoBaja(candidatoId, datos);
+    if (result case Error()) {
+      _log.warning('Failed to obtener vista previa del formato de baja', error: result.error);
+    }
+    return result;
+  }
+
+  Future<Result<FormatoBaja>> _enviarFormatoBaja(FormatoBajaDatos datos) async {
+    final result = await _vacantesRepository.enviarFormatoBaja(candidatoId, datos);
+    switch (result) {
+      case Error():
+        _log.warning('Failed to enviar formato de baja', error: result.error);
+      case Ok():
+        _formatoBaja = result.value;
+        _candidato = _candidato?.copyWith(formatoBajaEstado: result.value.estado);
     }
     notifyListeners();
     return result;

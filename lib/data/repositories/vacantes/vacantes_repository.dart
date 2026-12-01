@@ -1,6 +1,7 @@
 import 'package:file_picker/file_picker.dart';
 import 'package:ri_rh_v2/domain/models/credenciales_generadas/credenciales_generadas.dart';
 import 'package:ri_rh_v2/domain/models/vacantes/candidato_detalle.dart';
+import 'package:ri_rh_v2/domain/models/vacantes/formato_baja.dart';
 import 'package:ri_rh_v2/domain/models/vacantes/solicitud_vacante.dart';
 import 'package:ri_rh_v2/utils/result.dart';
 
@@ -128,6 +129,21 @@ abstract class VacantesRepository {
   /// Rol y departamento(s) no se piden aquí, el backend los resuelve solo
   /// desde la solicitud/puesto. Solo se puede hacer una vez por candidato.
   Future<Result<AltaCompletada>> completarAltaCandidato(int id, CompletarAltaParams params);
+
+  /// Formato de BAJAS de un contratado al que su jefe no renovó: con lo que
+  /// RH ya guardó o, la primera vez, lo que ya tiene el sistema.
+  Future<Result<FormatoBaja>> getFormatoBaja(int id);
+
+  /// Guarda lo que lleva RH del formato, sin enviarlo.
+  Future<Result<FormatoBaja>> guardarFormatoBaja(int id, FormatoBajaDatos datos);
+
+  /// Genera el PDF con estos datos para revisarlo; no guarda ni manda nada.
+  Future<Result<VistaPreviaDocumentos>> vistaPreviaFormatoBaja(int id, FormatoBajaDatos datos);
+
+  /// Genera el formato (punto 3 en blanco) y se lo manda a las abogadas. Si
+  /// ya se les había mandado, se reenvía corregido y el link anterior deja
+  /// de servir.
+  Future<Result<FormatoBaja>> enviarFormatoBaja(int id, FormatoBajaDatos datos);
 }
 
 typedef VistaPreviaDocumentos = ({String url, String nombreArchivo});

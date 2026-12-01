@@ -24,6 +24,15 @@ _Candidato _$CandidatoFromJson(Map<String, dynamic> json) => _Candidato(
       : DateTime.parse(json['contrato_solicitado_en'] as String),
   empleado: (json['empleado'] as num?)?.toInt(),
   evaluacionTokenJefe: json['evaluacion_token_jefe'] as String?,
+  empleadoEstatus: json['empleado_estatus'] as String?,
+  noRenovado: json['no_renovado'] as bool? ?? false,
+  fase2Stage: json['fase2_stage'] as String?,
+  fase2TotalSteps: (json['fase2_total_steps'] as num?)?.toInt(),
+  formatoBajaPendiente: json['formato_baja_pendiente'] as bool? ?? false,
+  formatoBajaEstado: json['formato_baja_estado'] as String?,
+  formatoBajaLlenoUrl: json['formato_baja_lleno_url'] as String?,
+  motivoNoRenovacion: json['motivo_no_renovacion'] as String?,
+  finiquitoUrl: json['finiquito_url'] as String?,
 );
 
 Map<String, dynamic> _$CandidatoToJson(
@@ -38,6 +47,15 @@ Map<String, dynamic> _$CandidatoToJson(
   'contrato_solicitado_en': instance.contratoSolicitadoEn?.toIso8601String(),
   'empleado': instance.empleado,
   'evaluacion_token_jefe': instance.evaluacionTokenJefe,
+  'empleado_estatus': instance.empleadoEstatus,
+  'no_renovado': instance.noRenovado,
+  'fase2_stage': instance.fase2Stage,
+  'fase2_total_steps': instance.fase2TotalSteps,
+  'formato_baja_pendiente': instance.formatoBajaPendiente,
+  'formato_baja_estado': instance.formatoBajaEstado,
+  'formato_baja_lleno_url': instance.formatoBajaLlenoUrl,
+  'motivo_no_renovacion': instance.motivoNoRenovacion,
+  'finiquito_url': instance.finiquitoUrl,
 };
 
 const _$CandidatoEstadoEnumMap = {

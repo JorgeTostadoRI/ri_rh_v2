@@ -15,6 +15,7 @@ import 'package:ri_rh_v2/ui/core/ui/snack_bar.dart';
 import 'package:ri_rh_v2/ui/empleados/viewmodels/nuevo_empleado_viewmodel.dart';
 import 'package:ri_rh_v2/ui/puestos/widgets/puesto_form_dialog.dart';
 import 'package:ri_rh_v2/utils/result.dart';
+import 'package:ri_rh_v2/domain/models/empleados/tipo_contrato.dart';
 import 'package:ri_rh_v2/utils/plataforma.dart';
 
 const _documentSections = [
@@ -96,6 +97,8 @@ class _NuevoEmpleadoScreenState extends State<NuevoEmpleadoScreen> {
   // Sin valor por defecto: RH debe elegir el primer día de trabajo, o el
   // cálculo de asistencia le marca faltas desde que existe el usuario.
   DateTime? _fechaIngreso;
+  TipoContrato? _tipoContrato;
+  DateTime? _fechaTerminacionContrato;
   Puesto? _puesto;
   Escolaridad? _escolaridad;
   final Set<int> _departamentosSeleccionados = {};
@@ -306,6 +309,26 @@ class _NuevoEmpleadoScreenState extends State<NuevoEmpleadoScreen> {
       );
       return;
     }
+    if (_tipoContrato == null) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Selecciona el tipo de contrato')),
+      );
+      return;
+    }
+    if (_tipoContrato!.vence) {
+      if (_fechaTerminacionContrato == null) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('Ingresa la fecha de terminación del contrato')),
+        );
+        return;
+      }
+      if (!_fechaTerminacionContrato!.isAfter(_fechaIngreso!)) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('La fecha de terminación debe ser posterior a la fecha de ingreso')),
+        );
+        return;
+      }
+    }
     if (_departamentosSeleccionados.isEmpty || _rol == null) {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(content: Text('Selecciona al menos un departamento y el rol del usuario')),
@@ -341,6 +364,8 @@ class _NuevoEmpleadoScreenState extends State<NuevoEmpleadoScreen> {
       rol: _rol,
       fechaAlta: _fechaAlta,
       fechaIngreso: _fechaIngreso!,
+      tipoContrato: _tipoContrato,
+      fechaTerminacionContrato: _tipoContrato!.vence ? _fechaTerminacionContrato : null,
       identificacionOficial: _files['identificacionOficial'],
       actaNacimiento: _files['actaNacimiento'],
       constanciaEstudio: _files['constanciaEstudio'],
@@ -572,6 +597,35 @@ class _NuevoEmpleadoScreenState extends State<NuevoEmpleadoScreen> {
                       lastDate: DateTime.now().add(const Duration(days: 365)),
                       onDateSaved: (value) => _fechaIngreso = value,
                     ),
+                  ]),
+                  // Se copian del contrato laboral; después ya no se pueden
+                  // cambiar desde la app (ver el expediente).
+                  _fila([
+                    DropdownButtonFormField<TipoContrato>(
+                      initialValue: _tipoContrato,
+                      isExpanded: true,
+                      decoration: InputDecoration(labelText: 'TIPO DE CONTRATO'),
+                      items: [
+                        for (final tipo in TipoContrato.values)
+                          DropdownMenuItem(value: tipo, child: Text(tipo.etiqueta, overflow: TextOverflow.ellipsis)),
+                      ],
+                      onChanged: (value) => setState(() => _tipoContrato = value),
+                      validator: (value) => value == null ? 'Selecciona el tipo de contrato' : null,
+                    ),
+                    if (_tipoContrato?.vence ?? false)
+                      DateFormField(
+                        key: const ValueKey('fecha-terminacion-contrato'),
+                        decoration: InputDecoration(labelText: 'FECHA DE TERMINACIÓN'),
+                        required: true,
+                        fourDigitYear: true,
+                        firstDate: DateTime(2000),
+                        lastDate: DateTime.now().add(const Duration(days: 365 * 5)),
+                        onDateSaved: (value) => _fechaTerminacionContrato = value,
+                      )
+                    else if (!esNavegadorMovil)
+                      // Indeterminado no vence: el renglón conserva su
+                      // acomodo (en celular va solo, a todo el ancho).
+                      const SizedBox.shrink(),
                   ]),
                   _fila([
                     DropdownButtonFormField<Escolaridad>(

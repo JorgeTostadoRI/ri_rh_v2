@@ -35,7 +35,9 @@ abstract final class Routes {
   static String huellasOfEmpleado(Empleado empleado) => '$empleados/${empleado.base.id}/$huellas';
   static String expedienteOfPracticante(Practicante practicante) => '$practicantes/${practicante.base.id}';
   static String huellasOfPracticante(Practicante practicante) => '$practicantes/${practicante.base.id}/$huellas';
-  static String revisionOfCandidato(int candidatoId) => '$reclutamiento/candidatos/$candidatoId';
+  /// `formatoBaja`: abre Revisar directo en la tarjeta del formato de baja.
+  static String revisionOfCandidato(int candidatoId, {bool formatoBaja = false}) =>
+      '$reclutamiento/candidatos/$candidatoId${formatoBaja ? '?seccion=formato-baja' : ''}';
   static String evaluacionOfToken(String token) => '$evaluacion/$token';
   static String evaluacionPracticanteOfToken(String token) => '$evaluacionPracticante/$token';
 }

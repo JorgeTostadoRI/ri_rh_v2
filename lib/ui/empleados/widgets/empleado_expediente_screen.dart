@@ -10,6 +10,7 @@ import 'package:ri_rh_v2/ui/empleados/viewmodels/empleado_expediente_viewmodel.d
 import 'package:ri_rh_v2/ui/expediente/widgets/expediente_files.dart';
 import 'package:ri_rh_v2/ui/expediente/widgets/expediente_form.dart';
 import 'package:ri_rh_v2/ui/expediente/widgets/horario_card.dart';
+import 'package:ri_rh_v2/ui/empleados/widgets/contrato_empleado_campos.dart';
 import 'package:ri_rh_v2/utils/plataforma.dart';
 
 class EmpleadoExpedienteScreen extends StatefulWidget {
@@ -61,6 +62,7 @@ class _EmpleadoExpedienteScreenState extends State<EmpleadoExpedienteScreen> {
               readOnly: true,
               jefeCandidates: widget.viewmodel.jefes,
               assignJefe: widget.viewmodel.assignJefe,
+              contrato: camposContratoEmpleado(widget.viewmodel),
             );
             final lateral = [
               ExpedienteFiles(

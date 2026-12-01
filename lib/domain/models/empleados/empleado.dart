@@ -3,6 +3,7 @@ import 'package:freezed_annotation/freezed_annotation.dart';
 import 'package:ri_rh_v2/data/services/api/models/empleado/empleado_api_model.dart';
 import 'package:ri_rh_v2/domain/models/base_empleado/base_empleado.dart';
 import 'package:ri_rh_v2/domain/models/credenciales_generadas/credenciales_generadas.dart';
+import 'package:ri_rh_v2/domain/models/empleados/tipo_contrato.dart';
 import 'package:ri_rh_v2/domain/models/puestos/puesto.dart';
 import 'package:ri_rh_v2/domain/models/user/user.dart';
 import 'package:ri_rh_v2/utils/model_exception.dart';
@@ -38,6 +39,12 @@ abstract class Empleado with _$Empleado {
     CredencialesGeneradas? credencialesGeneradas,
     /// Finiquitado con "Forzar baja por abandono" (sin documentos de separación).
     @Default(false) bool bajaPorAbandono,
+    /// null si todavía no se captura (empleados dados de alta antes).
+    TipoContrato? tipoContrato,
+    /// Solo si el contrato vence; ya renovado (indeterminado) no tiene.
+    DateTime? fechaTerminacionContrato,
+    /// RH todavía lo puede capturar: se captura una sola vez.
+    @Default(false) bool contratoEditable,
   }) = _Empleado;
 
   factory Empleado.fromApiModel({
@@ -132,6 +139,9 @@ abstract class Empleado with _$Empleado {
       ),
       credencialesGeneradas: model.credencialesGeneradas,
       bajaPorAbandono: model.bajaPorAbandono,
+      tipoContrato: TipoContrato.deValor(model.tipoContratoVigente),
+      fechaTerminacionContrato: model.fechaTerminacionVigente,
+      contratoEditable: model.contratoEditable,
     );
   }
 }

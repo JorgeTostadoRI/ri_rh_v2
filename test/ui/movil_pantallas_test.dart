@@ -2,6 +2,8 @@ import 'dart:async';
 import 'package:camera_platform_interface/camera_platform_interface.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:ri_rh_v2/domain/models/empleados/tipo_contrato.dart';
+import 'package:ri_rh_v2/ui/vacantes/widgets/fase2_progress_panel.dart';
 import 'package:go_router/go_router.dart';
 import 'package:ri_rh_v2/domain/models/vacantes/candidato_detalle.dart';
 import 'package:ri_rh_v2/ui/core/ui/field_switcher.dart';
@@ -93,6 +95,9 @@ final _usuario = User(
 /// Para Reclutamiento: líder de RH (todas las pestañas) o de Dirección
 /// (aprueba solicitudes). Se asigna solo en esas pruebas.
 User? _usuarioSesion;
+
+/// En qué va el formato de baja del no renovado de Reclutamiento.
+String? _formatoBajaEstado;
 
 Departamento _depto(int id, String nombre) =>
     Departamento(id: id, nombre: nombre, descripcion: '', presupuesto: 0, divisa: Divisa.MXN);
@@ -234,6 +239,9 @@ BaseEmpleado _base(int id, String nombre, {required bool firma}) => BaseEmpleado
   files: const BaseEmpleadoFiles(),
 );
 
+/// Lo último que se mandó a capturar desde el expediente.
+({int empleadoId, TipoContrato tipo, DateTime? fecha})? _contratoCapturado;
+
 class _Empleados implements EmpleadosRepository {
   // Lista de empleados: uno en proceso de finiquito (estatus largo) y uno
   // activo sin firma (con el aviso "!").
@@ -242,6 +250,7 @@ class _Empleados implements EmpleadosRepository {
       Result.ok((await getEmpleados() as Ok<List<Empleado>>).value.firstWhere((e) => e.base.id == id));
   @override
   Future<Result<List<Empleado>>> getEmpleados() async => Result.ok([
+    // Contrato ya capturado: bloqueado.
     Empleado(
       base: _base(1, 'José Francisco Domínguez Arellano', firma: true),
       escolaridad: Escolaridad.preparatoria,
@@ -249,16 +258,25 @@ class _Empleados implements EmpleadosRepository {
       estatus: EmpleadoEstatus.procesoFiniquito,
       alta: const AltaEmpleo(),
       baja: const BajaEmpleo(),
+      tipoContrato: TipoContrato.determinado,
+      fechaTerminacionContrato: DateTime(2027, 1, 30),
     ),
+    // Dado de alta antes de que existiera: sin capturar, RH lo puede capturar.
     Empleado(
       base: _base(2, 'María Guadalupe Hernández Villaseñor', firma: false),
       escolaridad: Escolaridad.universidad,
       montoRetencionInfonavit: 0,
       estatus: EmpleadoEstatus.activo,
-      alta: const AltaEmpleo(),
+      alta: const AltaEmpleo(contratoLaboralUrl: 'http://x/contrato.pdf'),
       baja: const BajaEmpleo(),
+      contratoEditable: true,
     ),
   ]);
+  @override
+  Future<Result<void>> capturarContrato(int empleadoId, TipoContrato tipo, DateTime? fechaTerminacion) async {
+    _contratoCapturado = (empleadoId: empleadoId, tipo: tipo, fecha: fechaTerminacion);
+    return const Result.ok(null);
+  }
   @override
   Future<Result<int>> getEvaluacionesPendientesCount() async => Result.ok(0);
   // Pestaña Altas IMSS: uno pendiente de envío y el contratado de la
@@ -278,6 +296,9 @@ class _Empleados implements EmpleadosRepository {
       evaluacionMotivoNoRenovacion: '',
       evaluacionRespondidaEn: DateTime(2026, 11, 5),
       evaluacionToken: 'abc',
+      formatoBaja: null,
+      formatoBajaLlenoUrl: null,
+      finiquitoUrl: null,
     ),
     (
       id: 5,
@@ -292,6 +313,9 @@ class _Empleados implements EmpleadosRepository {
       evaluacionMotivoNoRenovacion: '',
       evaluacionRespondidaEn: null,
       evaluacionToken: '',
+      formatoBaja: null,
+      formatoBajaLlenoUrl: null,
+      finiquitoUrl: null,
     ),
   ]);
   // Catálogos de la evaluación de practicante con sesión (RH puede editar puestos).
@@ -581,6 +605,36 @@ class _Vacantes implements VacantesRepository {
       practicanteNombre: 'Ana Sofía Ramírez Castañeda',
       justificacion: 'Buen desempeño durante sus prácticas.',
       createdAt: DateTime(2026, 11, 1),
+    ),
+    // Su único contratado no pasó el periodo de prueba: soltó su lugar, así
+    // que la solicitud sigue en Pendientes con "Iniciar candidato".
+    SolicitudVacante(
+      id: 4,
+      puesto: 3,
+      puestoNombre: 'Auxiliar de Recursos Humanos',
+      rol: 'OPERADOR',
+      cantidad: 1,
+      estatus: EstatusVacante.aceptada,
+      createdAt: DateTime(2026, 10, 13),
+      candidatos: [
+        // Ya no labora: no viene en la lista de Altas IMSS.
+        Candidato(
+          id: 6,
+          nombre: 'Julissa Lineth Rivera Díaz',
+          correo: 'a@b.c',
+          estado: CandidatoEstado.contratado,
+          empleado: 9,
+          empleadoEstatus: 'proceso_finiquito',
+          noRenovado: true,
+          fase2Stage: 'baja_iniciada',
+          fase2TotalSteps: 4,
+          formatoBajaPendiente: _formatoBajaEstado == 'pendiente',
+          formatoBajaEstado: _formatoBajaEstado,
+          formatoBajaLlenoUrl: _formatoBajaEstado == 'con_contadores' ? 'http://x/formato_lleno.pdf' : null,
+          finiquitoUrl: _formatoBajaEstado == 'finiquito_recibido' ? 'http://x/finiquito.xlsx' : null,
+          motivoNoRenovacion: _formatoBajaEstado == null ? null : 'No cumplió con las metas.',
+        ),
+      ],
     ),
   ]);
   @override
@@ -973,6 +1027,68 @@ void main() {
     });
   }
 
+  testWidgets('expediente: el contrato sin capturar se captura una vez desde el expediente', (tester) async {
+    _contratoCapturado = null;
+    addTearDown(() => _contratoCapturado = null);
+    await _abrir(tester, '${Routes.empleados}/2', movil: false, size: _computadora, conSesion: true);
+    final tipo = find.widgetWithText(TextFormField, 'TIPO DE CONTRATO');
+    expect(find.descendant(of: tipo, matching: find.text('Sin capturar')), findsOneWidget);
+
+    await tester.tap(find.widgetWithText(TextButton, 'Capturar'));
+    await tester.pumpAndSettle();
+    expect(find.text('Ver contrato'), findsOneWidget);
+    final capturar = find.widgetWithText(ElevatedButton, 'Capturar');
+    expect(tester.widget<ElevatedButton>(capturar).onPressed, isNull); // falta el tipo
+
+    await tester.tap(find.byType(DropdownButtonFormField<TipoContrato>));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Determinado').last);
+    await tester.pumpAndSettle();
+    // Vence: pide la fecha de terminación.
+    expect(tester.widget<ElevatedButton>(capturar).onPressed, isNull);
+    await tester.enterText(find.descendant(of: find.byType(AlertDialog), matching: find.byType(TextField)).last, '30/01/2027');
+    await tester.pumpAndSettle();
+    await tester.tap(capturar);
+    await tester.pumpAndSettle();
+    expect(find.textContaining('Ya no se podrá cambiar'), findsOneWidget);
+    await tester.tap(find.text('Confirmar'));
+    await tester.pumpAndSettle();
+
+    expect(_contratoCapturado, (empleadoId: 2, tipo: TipoContrato.determinado, fecha: DateTime(2027, 1, 30)));
+    expect(find.byType(AlertDialog), findsNothing);
+    await _cerrar(tester);
+  });
+
+  testWidgets('nuevo empleado: pide el tipo de contrato y la fecha solo si vence', (tester) async {
+    await _abrir(tester, '${Routes.empleados}/${Routes.newEmpleado}', movil: false, size: _computadora, conSesion: true);
+    final tipo = find.byType(DropdownButtonFormField<TipoContrato>);
+    await tester.ensureVisible(tipo);
+    await tester.pumpAndSettle();
+    expect(find.text('FECHA DE TERMINACIÓN'), findsNothing);
+
+    Future<void> elegir(String etiqueta) async {
+      await tester.tap(tipo);
+      await tester.pumpAndSettle();
+      await tester.tap(find.text(etiqueta).last);
+      await tester.pumpAndSettle();
+    }
+
+    await elegir('Periodo a prueba (hasta 30 días)');
+    expect(find.text('FECHA DE TERMINACIÓN'), findsOneWidget);
+    await elegir('Indeterminado');
+    expect(find.text('FECHA DE TERMINACIÓN'), findsNothing);
+    await _cerrar(tester);
+  });
+
+  testWidgets('expediente: el contrato ya capturado se ve bloqueado', (tester) async {
+    await _abrir(tester, '${Routes.empleados}/1', movil: false, size: _computadora, conSesion: true);
+    final tipo = find.widgetWithText(TextFormField, 'TIPO DE CONTRATO');
+    expect(find.descendant(of: tipo, matching: find.text('Determinado')), findsOneWidget);
+    expect(find.widgetWithText(TextFormField, '30/01/27'), findsOneWidget);
+    expect(find.widgetWithText(TextButton, 'Capturar'), findsNothing);
+    await _cerrar(tester);
+  });
+
   testWidgets('celular: la ventana de horario personalizado por día cabe', (tester) async {
     await _abrir(tester, '${Routes.empleados}/2', movil: true, size: _celular, conSesion: true);
     final asignar = find.widgetWithText(ElevatedButton, 'Asignar');
@@ -1242,6 +1358,97 @@ void main() {
     await tester.tap(find.descendant(of: find.byType(FieldSwitcher), matching: find.text(nombre)));
     await tester.pumpAndSettle();
   }
+
+  testWidgets('el contratado que ya no labora muestra el aviso en lugar de quedarse solo con "Contratado"',
+      (tester) async {
+    for (final movil in [false, true]) {
+      await abrirReclutamiento(tester, movil: movil);
+      final aviso = find.widgetWithText(ChipSinLaborar, movil ? 'No se renovó' : 'No se renovó · Proceso de finiquito');
+      expect(aviso, findsOneWidget, reason: movil ? 'celular' : 'computadora');
+      await tester.ensureVisible(aviso);
+      await tester.pumpAndSettle();
+      // Abajo de su nombre.
+      expect(tester.getTopLeft(aviso).dy, greaterThan(tester.getBottomLeft(find.text('Julissa Lineth Rivera Díaz')).dy));
+      if (movil) expect(find.text('Proceso de finiquito'), findsOneWidget);
+      // Con sus pasos azules completos, como antes de la baja.
+      final pasos = find.descendant(of: find.byType(Fase2PasosSinLaborar), matching: find.byType(StepTimeline));
+      expect(tester.widget<StepTimeline>(pasos).currentStep, 3);
+      expect(tester.widget<StepTimeline>(pasos).stepLabels!.last, 'Formato de baja enviado');
+      // Soltó su lugar: su solicitud (cantidad 1) también deja iniciar a otro
+      // -- además de la de cantidad 5, que todavía tiene lugares.
+      expect(find.text('Iniciar candidato', skipOffstage: false), findsNWidgets(2));
+      final iniciar = find.text('Iniciar candidato', skipOffstage: false).last;
+      expect(tester.getTopLeft(iniciar).dy, greaterThan(tester.getTopLeft(find.text('Julissa Lineth Rivera Díaz')).dy));
+      await _cerrar(tester);
+    }
+  });
+
+  testWidgets('no renovado sin formato de baja: RH ve "Llenar formato de baja" y el motivo; Dirección no',
+      (tester) async {
+    _formatoBajaEstado = 'pendiente';
+    addTearDown(() => _formatoBajaEstado = null);
+    for (final movil in [false, true]) {
+      await abrirReclutamiento(tester, movil: movil);
+      final boton = find.text('Llenar formato de baja', skipOffstage: false);
+      expect(boton, findsOneWidget, reason: movil ? 'celular' : 'computadora');
+      expect(find.text('Falta llenar el formato de baja para avisar a las abogadas', skipOffstage: false), findsOneWidget);
+      // Estatus de la evaluación: el motivo del jefe.
+      expect(find.text('El jefe decidió no renovar: No cumplió con las metas.', skipOffstage: false), findsOneWidget);
+      // La baja todavía no inicia: se queda en la evaluación.
+      final pasos = find.descendant(of: find.byType(Fase2PasosSinLaborar), matching: find.byType(StepTimeline));
+      expect(tester.widget<StepTimeline>(pasos).currentStep, 2);
+      await tester.ensureVisible(boton);
+      await tester.pumpAndSettle();
+      expect(tester.takeException(), isNull);
+      await _cerrar(tester);
+    }
+
+    // Dirección ya la aprobó: la ve en su Historial, sin el botón.
+    await abrirReclutamiento(tester, movil: true, depto: 'Direccion');
+    await pestana(tester, 'Historial');
+    expect(find.text('Llenar formato de baja', skipOffstage: false), findsNothing);
+    expect(find.text('Falta llenar el formato de baja para avisar a las abogadas', skipOffstage: false), findsOneWidget);
+    await _cerrar(tester);
+  });
+
+  testWidgets('no renovado: abogadas -> contadores -> finiquito (6 pasos)', (tester) async {
+    addTearDown(() => _formatoBajaEstado = null);
+    StepTimeline pasos() => tester.widget<StepTimeline>(
+        find.descendant(of: find.byType(Fase2PasosSinLaborar), matching: find.byType(StepTimeline)));
+
+    _formatoBajaEstado = 'con_abogadas';
+    await abrirReclutamiento(tester, movil: false);
+    expect(find.text('Esperando que las abogadas suban el formato lleno', skipOffstage: false), findsOneWidget);
+    // Ya enviado: RH lo puede ver (y corregir) en Revisar.
+    expect(find.text('Llenar formato de baja', skipOffstage: false), findsNothing);
+    expect(find.text('Ver formato de baja', skipOffstage: false), findsOneWidget);
+    expect(pasos().stepLabels, [
+      'Solicitud enviada', 'Alta archivada', 'Evaluación', 'Formato de baja enviado', 'Finiquito solicitado',
+      'Finiquito recibido',
+    ]);
+    expect(pasos().currentStep, 3);
+    await _cerrar(tester);
+
+    _formatoBajaEstado = 'con_contadores';
+    for (final movil in [false, true]) {
+      await abrirReclutamiento(tester, movil: movil);
+      expect(find.text('Esperando que los contadores suban el finiquito', skipOffstage: false), findsOneWidget);
+      expect(find.text('Ver formato lleno', skipOffstage: false), findsOneWidget);
+      expect(pasos().currentStep, 4);
+      expect(tester.takeException(), isNull);
+      await _cerrar(tester);
+    }
+
+    _formatoBajaEstado = 'finiquito_recibido';
+    for (final movil in [false, true]) {
+      await abrirReclutamiento(tester, movil: movil);
+      expect(find.text('Finiquito recibido y enviado a las abogadas', skipOffstage: false), findsOneWidget);
+      expect(find.text('Ver finiquito', skipOffstage: false), findsOneWidget);
+      expect(pasos().currentStep, 5);
+      expect(tester.takeException(), isNull);
+      await _cerrar(tester);
+    }
+  });
 
   testWidgets('celular: Reclutamiento de RH con pestañas en 2 renglones y candidatos con botones abajo',
       (tester) async {
