@@ -1202,6 +1202,7 @@ class ApiClient {
         formatoBaja: FormatoBajaEstado.deValor(json['formato_baja_estado']) ??
             (json['formato_baja_pendiente'] == true ? FormatoBajaEstado.pendiente : null),
         formatoBajaLlenoUrl: json['formato_baja_lleno_url'] as String?,
+        finiquitoUrl: json['finiquito_url'] as String?,
       );
       return Result.ok((response.data['empleados'] as List).map((e) => parseItem(e)).toList());
     } on DioException catch (e) {

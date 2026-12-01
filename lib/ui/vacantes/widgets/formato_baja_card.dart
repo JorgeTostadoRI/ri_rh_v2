@@ -8,6 +8,7 @@ import 'package:ri_rh_v2/ui/core/ui/snack_bar.dart';
 import 'package:ri_rh_v2/ui/core/viewmodels/download_viewmodel.dart';
 import 'package:ri_rh_v2/ui/core/viewmodels/file_preview_viewmodel.dart';
 import 'package:ri_rh_v2/ui/expediente/widgets/document_viewer_dialog.dart';
+import 'package:ri_rh_v2/ui/vacantes/widgets/fase2_progress_panel.dart';
 import 'package:ri_rh_v2/utils/command.dart';
 import 'package:ri_rh_v2/utils/datetime_extensions.dart';
 import 'package:ri_rh_v2/utils/plataforma.dart';
@@ -96,7 +97,8 @@ class _FormatoBajaCardState extends State<FormatoBajaCard> {
   }
 
   bool get _conAbogadas => widget.formato.estado == 'con_abogadas';
-  bool get _terminado => widget.formato.estado == 'con_contadores';
+  /// Las abogadas ya subieron el punto 3: ya no se cambia.
+  bool get _terminado => const {'con_contadores', 'finiquito_recibido'}.contains(widget.formato.estado);
 
   FormatoBajaDatos _datos() => FormatoBajaDatos(
     nombre: _nombre.text.trim(),
@@ -206,11 +208,20 @@ class _FormatoBajaCardState extends State<FormatoBajaCard> {
                   'Falta que suban el formato con el punto 3 lleno. Si corriges algo, vuelve a enviarlo: '
                   'el botón del correo anterior dejará de servir.',
             ),
-          if (_terminado)
+          if (formato.estado == 'con_contadores')
             _Aviso(
               color: c.exitoSuave,
               colorTexto: c.exitoFuerte,
-              texto: 'Las abogadas subieron el formato con el punto 3 lleno y se envió a los contadores.',
+              texto: 'Las abogadas subieron el formato con el punto 3 lleno y se les pidió el finiquito a los '
+                  'contadores. Falta que lo suban.',
+            ),
+          if (formato.estado == 'finiquito_recibido')
+            _Aviso(
+              color: c.exitoSuave,
+              colorTexto: c.exitoFuerte,
+              texto: 'Los contadores subieron el finiquito'
+                  '${formato.finiquitoEnviadoEn == null ? '' : ' el ${formato.finiquitoEnviadoEn!.toLocal().toShortIsoString()}'}'
+                  ' y se envió a las abogadas.',
             ),
           AbsorbPointer(
             absorbing: _terminado,
@@ -227,6 +238,7 @@ class _FormatoBajaCardState extends State<FormatoBajaCard> {
                   icon: const Icon(Icons.visibility_outlined),
                   label: const Text('Ver formato lleno'),
                 ),
+              if (formato.finiquitoUrl != null) VerFiniquitoBoton(url: formato.finiquitoUrl!),
               if (!_terminado) ...[
                 ListenableBuilder(
                   listenable: widget.guardar,

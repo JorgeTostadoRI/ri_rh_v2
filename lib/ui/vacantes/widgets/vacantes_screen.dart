@@ -883,6 +883,8 @@ class _CandidatoRow extends StatelessWidget {
         formatoBaja: formatoBaja,
         motivo: candidato.motivoNoRenovacion,
         accion: switch (formatoBaja) {
+          FormatoBajaEstado.finiquitoRecibido when candidato.finiquitoUrl != null =>
+            VerFiniquitoBoton(url: candidato.finiquitoUrl!),
           FormatoBajaEstado.conContadores when candidato.formatoBajaLlenoUrl != null =>
             VerFormatoLlenoBoton(url: candidato.formatoBajaLlenoUrl!),
           final estado? when mostrarAccionesRH => FormatoBajaBoton(estado: estado, onPressed: onFormatoBaja),

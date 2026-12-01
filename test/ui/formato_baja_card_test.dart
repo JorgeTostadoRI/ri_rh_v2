@@ -119,10 +119,27 @@ void main() {
       tester,
       FormatoBaja(estado: 'con_contadores', datos: _datos, formatoLlenoUrl: 'http://x/formato_lleno.pdf'),
     );
-    expect(find.textContaining('se envió a los contadores'), findsOneWidget);
+    expect(find.textContaining('se les pidió el finiquito a los contadores'), findsOneWidget);
     expect(find.text('Ver formato lleno'), findsOneWidget);
     expect(find.text('Guardar'), findsNothing);
     expect(find.text('Enviar a abogadas'), findsNothing);
     expect(find.text('Reenviar a abogadas'), findsNothing);
+  });
+
+  testWidgets('con el finiquito recibido muestra "Ver finiquito"', (tester) async {
+    await abrir(
+      tester,
+      FormatoBaja(
+        estado: 'finiquito_recibido',
+        datos: _datos,
+        formatoLlenoUrl: 'http://x/formato_lleno.pdf',
+        finiquitoUrl: 'http://x/finiquito.xlsx',
+        finiquitoEnviadoEn: DateTime(2026, 12, 2, 10),
+      ),
+    );
+    expect(find.text('Los contadores subieron el finiquito el 2026-12-02 y se envió a las abogadas.'), findsOneWidget);
+    expect(find.text('Ver formato lleno'), findsOneWidget);
+    expect(find.text('Ver finiquito'), findsOneWidget);
+    expect(find.text('Guardar'), findsNothing);
   });
 }

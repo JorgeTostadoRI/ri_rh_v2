@@ -23,9 +23,13 @@ List<String> _fase2StepLabels(int totalSteps, EvaluacionRespuesta? respuesta, {F
   };
   return [
     'Solicitud enviada', 'Alta archivada', 'Evaluación', resultado,
-    // Las abogadas lo llenan y se manda a los contadores. Los avisados antes
-    // de que existiera el formato (sin estado) se quedan en 4 pasos.
-    if (respuesta == EvaluacionRespuesta.noRenovar && formatoBaja != null) 'Enviado a contadores',
+    // Las abogadas llenan el punto 3, se les pide el finiquito a los
+    // contadores y lo suben. Los avisados antes de que existiera el formato
+    // (sin estado) se quedan en 4 pasos.
+    if (respuesta == EvaluacionRespuesta.noRenovar && formatoBaja != null) ...[
+      'Finiquito solicitado',
+      'Finiquito recibido',
+    ],
   ];
 }
 
@@ -34,6 +38,7 @@ int? _pasoFormatoBaja(FormatoBajaEstado? formatoBaja) => switch (formatoBaja) {
   FormatoBajaEstado.pendiente => 2,
   FormatoBajaEstado.conAbogadas => 3,
   FormatoBajaEstado.conContadores => 4,
+  FormatoBajaEstado.finiquitoRecibido => 5,
   null => null,
 };
 
@@ -200,7 +205,9 @@ class _Fase2ProgressPanelState extends State<Fase2ProgressPanel> {
     Fase2Stage.bajaIniciada when item.formatoBaja == FormatoBajaEstado.conAbogadas =>
       'No se renueva -- esperando que las abogadas suban el formato lleno',
     Fase2Stage.bajaIniciada when item.formatoBaja == FormatoBajaEstado.conContadores =>
-      'No se renueva -- formato de baja lleno enviado a los contadores',
+      'No se renueva -- esperando que los contadores suban el finiquito',
+    Fase2Stage.bajaIniciada when item.formatoBaja == FormatoBajaEstado.finiquitoRecibido =>
+      'No se renueva -- finiquito recibido y enviado a las abogadas',
     Fase2Stage.bajaIniciada => 'No se renueva -- pasa a proceso de finiquito el día que vence su periodo',
   };
 
@@ -267,7 +274,9 @@ class _Fase2ProgressPanelState extends State<Fase2ProgressPanel> {
               'El jefe decidió no renovar: ${item.evaluacionMotivoNoRenovacion}',
               style: TextStyle(fontSize: 11, color: context.rh.etiqueta),
             ),
-          if (item.formatoBaja == FormatoBajaEstado.conContadores && item.formatoBajaLlenoUrl != null)
+          if (item.formatoBaja == FormatoBajaEstado.finiquitoRecibido && item.finiquitoUrl != null)
+            VerFiniquitoBoton(url: item.finiquitoUrl!)
+          else if (item.formatoBaja == FormatoBajaEstado.conContadores && item.formatoBajaLlenoUrl != null)
             VerFormatoLlenoBoton(url: item.formatoBajaLlenoUrl!)
           else if (widget.mostrarAcciones && onFormatoBaja != null)
             FormatoBajaBoton(estado: item.formatoBaja!, onPressed: onFormatoBaja),
@@ -372,7 +381,7 @@ class Fase2PasosSinLaborar extends StatelessWidget {
   /// El motivo que dio el jefe al no renovar.
   final String? motivo;
 
-  /// "Llenar formato de baja" (solo RH) o "Ver formato lleno".
+  /// "Llenar formato de baja" (solo RH), "Ver formato lleno" o "Ver finiquito".
   final Widget? accion;
 
   @override
@@ -399,7 +408,8 @@ class Fase2PasosSinLaborar extends StatelessWidget {
     final textoFormato = switch (formatoBaja) {
       FormatoBajaEstado.pendiente => 'Falta llenar el formato de baja para avisar a las abogadas',
       FormatoBajaEstado.conAbogadas => 'Esperando que las abogadas suban el formato lleno',
-      FormatoBajaEstado.conContadores => 'Formato de baja lleno enviado a los contadores',
+      FormatoBajaEstado.conContadores => 'Esperando que los contadores suban el finiquito',
+      FormatoBajaEstado.finiquitoRecibido => 'Finiquito recibido y enviado a las abogadas',
       null => null,
     };
     final pendiente = textoFormato == null
@@ -480,6 +490,43 @@ class VerFormatoLlenoBoton extends StatelessWidget {
       onPressed: () => _ver(context),
       icon: const Icon(Icons.visibility_outlined, size: 16),
       label: const Text('Ver formato lleno'),
+    );
+  }
+}
+
+/// "Ver finiquito": el que subieron los contadores. Si es PDF se abre en el
+/// visor; si es Excel se descarga.
+class VerFiniquitoBoton extends StatelessWidget {
+  const VerFiniquitoBoton({super.key, required this.url});
+
+  final String url;
+
+  void _ver(BuildContext context) {
+    if (Uri.parse(url).path.toLowerCase().endsWith('.pdf')) {
+      showDocumentViewer(
+        context,
+        name: 'Finiquito',
+        url: url,
+        viewmodel: FilePreviewViewmodel(log: context.read(), fileDownloadService: context.read()),
+        onDownload: () => _descargar(context),
+      );
+      return;
+    }
+    _descargar(context);
+  }
+
+  void _descargar(BuildContext context) {
+    context.read<DownloadViewmodel>().downloadFile.execute(
+      DownloadFileParams(filename: Uri.parse(url).pathSegments.last, url: url),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return TextButton.icon(
+      onPressed: () => _ver(context),
+      icon: const Icon(Icons.request_quote_outlined, size: 16),
+      label: const Text('Ver finiquito'),
     );
   }
 }

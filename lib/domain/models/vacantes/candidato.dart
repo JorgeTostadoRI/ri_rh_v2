@@ -43,12 +43,14 @@ abstract class Candidato with _$Candidato {
     /// -- también si ya no labora.
     @JsonKey(name: 'formato_baja_pendiente') @Default(false) bool formatoBajaPendiente,
     /// En qué va el formato de baja ('pendiente', 'con_abogadas',
-    /// 'con_contadores'), tal como lo manda el servidor.
+    /// 'con_contadores', 'finiquito_recibido'), tal como lo manda el servidor.
     @JsonKey(name: 'formato_baja_estado') String? formatoBajaEstado,
     /// El formato lleno que se mandó a los contadores.
     @JsonKey(name: 'formato_baja_lleno_url') String? formatoBajaLlenoUrl,
     /// El motivo que dio el jefe al no renovar (estatus de la evaluación).
     @JsonKey(name: 'motivo_no_renovacion') String? motivoNoRenovacion,
+    /// El finiquito que subieron los contadores (PDF o Excel).
+    @JsonKey(name: 'finiquito_url') String? finiquitoUrl,
   }) = _Candidato;
 
   factory Candidato.fromJson(Map<String, Object?> json) => _$CandidatoFromJson(json);

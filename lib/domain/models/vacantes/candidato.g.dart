@@ -32,6 +32,7 @@ _Candidato _$CandidatoFromJson(Map<String, dynamic> json) => _Candidato(
   formatoBajaEstado: json['formato_baja_estado'] as String?,
   formatoBajaLlenoUrl: json['formato_baja_lleno_url'] as String?,
   motivoNoRenovacion: json['motivo_no_renovacion'] as String?,
+  finiquitoUrl: json['finiquito_url'] as String?,
 );
 
 Map<String, dynamic> _$CandidatoToJson(
@@ -54,6 +55,7 @@ Map<String, dynamic> _$CandidatoToJson(
   'formato_baja_estado': instance.formatoBajaEstado,
   'formato_baja_lleno_url': instance.formatoBajaLlenoUrl,
   'motivo_no_renovacion': instance.motivoNoRenovacion,
+  'finiquito_url': instance.finiquitoUrl,
 };
 
 const _$CandidatoEstadoEnumMap = {

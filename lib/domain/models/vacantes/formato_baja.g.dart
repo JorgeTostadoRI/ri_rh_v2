@@ -67,6 +67,10 @@ _FormatoBaja _$FormatoBajaFromJson(Map<String, dynamic> json) => _FormatoBaja(
       : DateTime.parse(json['enviado_en'] as String),
   formatoUrl: json['formato_url'] as String?,
   formatoLlenoUrl: json['formato_lleno_url'] as String?,
+  finiquitoUrl: json['finiquito_url'] as String?,
+  finiquitoEnviadoEn: json['finiquito_enviado_en'] == null
+      ? null
+      : DateTime.parse(json['finiquito_enviado_en'] as String),
 );
 
 Map<String, dynamic> _$FormatoBajaToJson(_FormatoBaja instance) =>
@@ -78,4 +82,6 @@ Map<String, dynamic> _$FormatoBajaToJson(_FormatoBaja instance) =>
       'enviado_en': instance.enviadoEn?.toIso8601String(),
       'formato_url': instance.formatoUrl,
       'formato_lleno_url': instance.formatoLlenoUrl,
+      'finiquito_url': instance.finiquitoUrl,
+      'finiquito_enviado_en': instance.finiquitoEnviadoEn?.toIso8601String(),
     };

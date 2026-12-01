@@ -151,7 +151,10 @@ enum EvaluacionRespuesta { renovar, noRenovar }
 enum FormatoBajaEstado {
   pendiente('pendiente'),
   conAbogadas('con_abogadas'),
-  conContadores('con_contadores');
+  /// Ya con el punto 3: se les pidió el finiquito a los contadores.
+  conContadores('con_contadores'),
+  /// Los contadores subieron el finiquito y se mandó a las abogadas.
+  finiquitoRecibido('finiquito_recibido');
 
   const FormatoBajaEstado(this.valor);
 
@@ -181,6 +184,8 @@ typedef AltaImssItem = ({
   FormatoBajaEstado? formatoBaja,
   /// El formato lleno que se mandó a los contadores.
   String? formatoBajaLlenoUrl,
+  /// El finiquito que subieron los contadores (PDF o Excel).
+  String? finiquitoUrl,
 });
 
 typedef VistaPreviaAltaImss = ({String url, String nombreArchivo});

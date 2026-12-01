@@ -68,7 +68,9 @@ abstract class FormatoBajaDatos with _$FormatoBajaDatos {
 abstract class FormatoBaja with _$FormatoBaja {
   const factory FormatoBaja({
     /// 'pendiente' (RH no lo envía), 'con_abogadas' (falta que suban el punto
-    /// 3) o 'con_contadores' (ya lo subieron y se mandó).
+    /// 3), 'con_contadores' (ya lo subieron y se pidió el finiquito) o
+    /// 'finiquito_recibido' (los contadores lo subieron y se mandó a las
+    /// abogadas).
     required String estado,
     required FormatoBajaDatos datos,
     /// Campos obligatorios que faltan para poder enviarlo.
@@ -79,6 +81,9 @@ abstract class FormatoBaja with _$FormatoBaja {
     @JsonKey(name: 'formato_url') String? formatoUrl,
     /// El que subieron las abogadas con el punto 3 lleno.
     @JsonKey(name: 'formato_lleno_url') String? formatoLlenoUrl,
+    /// El finiquito que subieron los contadores (PDF o Excel).
+    @JsonKey(name: 'finiquito_url') String? finiquitoUrl,
+    @JsonKey(name: 'finiquito_enviado_en') DateTime? finiquitoEnviadoEn,
   }) = _FormatoBaja;
 
   factory FormatoBaja.fromJson(Map<String, Object?> json) => _$FormatoBajaFromJson(json);

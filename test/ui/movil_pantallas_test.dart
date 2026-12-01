@@ -298,6 +298,7 @@ class _Empleados implements EmpleadosRepository {
       evaluacionToken: 'abc',
       formatoBaja: null,
       formatoBajaLlenoUrl: null,
+      finiquitoUrl: null,
     ),
     (
       id: 5,
@@ -314,6 +315,7 @@ class _Empleados implements EmpleadosRepository {
       evaluacionToken: '',
       formatoBaja: null,
       formatoBajaLlenoUrl: null,
+      finiquitoUrl: null,
     ),
   ]);
   // Catálogos de la evaluación de practicante con sesión (RH puede editar puestos).
@@ -629,6 +631,7 @@ class _Vacantes implements VacantesRepository {
           formatoBajaPendiente: _formatoBajaEstado == 'pendiente',
           formatoBajaEstado: _formatoBajaEstado,
           formatoBajaLlenoUrl: _formatoBajaEstado == 'con_contadores' ? 'http://x/formato_lleno.pdf' : null,
+          finiquitoUrl: _formatoBajaEstado == 'finiquito_recibido' ? 'http://x/finiquito.xlsx' : null,
           motivoNoRenovacion: _formatoBajaEstado == null ? null : 'No cumplió con las metas.',
         ),
       ],
@@ -1408,7 +1411,7 @@ void main() {
     await _cerrar(tester);
   });
 
-  testWidgets('no renovado: las abogadas llenan el formato y se manda a los contadores (5 pasos)', (tester) async {
+  testWidgets('no renovado: abogadas -> contadores -> finiquito (6 pasos)', (tester) async {
     addTearDown(() => _formatoBajaEstado = null);
     StepTimeline pasos() => tester.widget<StepTimeline>(
         find.descendant(of: find.byType(Fase2PasosSinLaborar), matching: find.byType(StepTimeline)));
@@ -1420,7 +1423,8 @@ void main() {
     expect(find.text('Llenar formato de baja', skipOffstage: false), findsNothing);
     expect(find.text('Ver formato de baja', skipOffstage: false), findsOneWidget);
     expect(pasos().stepLabels, [
-      'Solicitud enviada', 'Alta archivada', 'Evaluación', 'Formato de baja enviado', 'Enviado a contadores',
+      'Solicitud enviada', 'Alta archivada', 'Evaluación', 'Formato de baja enviado', 'Finiquito solicitado',
+      'Finiquito recibido',
     ]);
     expect(pasos().currentStep, 3);
     await _cerrar(tester);
@@ -1428,9 +1432,19 @@ void main() {
     _formatoBajaEstado = 'con_contadores';
     for (final movil in [false, true]) {
       await abrirReclutamiento(tester, movil: movil);
-      expect(find.text('Formato de baja lleno enviado a los contadores', skipOffstage: false), findsOneWidget);
+      expect(find.text('Esperando que los contadores suban el finiquito', skipOffstage: false), findsOneWidget);
       expect(find.text('Ver formato lleno', skipOffstage: false), findsOneWidget);
       expect(pasos().currentStep, 4);
+      expect(tester.takeException(), isNull);
+      await _cerrar(tester);
+    }
+
+    _formatoBajaEstado = 'finiquito_recibido';
+    for (final movil in [false, true]) {
+      await abrirReclutamiento(tester, movil: movil);
+      expect(find.text('Finiquito recibido y enviado a las abogadas', skipOffstage: false), findsOneWidget);
+      expect(find.text('Ver finiquito', skipOffstage: false), findsOneWidget);
+      expect(pasos().currentStep, 5);
       expect(tester.takeException(), isNull);
       await _cerrar(tester);
     }
