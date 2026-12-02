@@ -279,6 +279,28 @@ class _Empleados implements EmpleadosRepository {
   }
   @override
   Future<Result<int>> getEvaluacionesPendientesCount() async => Result.ok(0);
+  // Pestaña "Contratos por vencer": uno por cada etapa.
+  @override
+  Future<Result<List<ContratoPorVencerItem>>> getContratosPorVencer() async => Result.ok([
+    (
+      id: 30, nombreCompleto: 'Luis Alberto Hernández Ochoa', puesto: 'Auxiliar de almacén',
+      tipoContrato: TipoContrato.prueba, fechaTerminacion: DateTime(2026, 12, 4), jefe: 'Jorge Tostado',
+      etapa: EtapaContratoPorVencer.evaluacionPendiente, evaluacionNotificadaEn: DateTime(2026, 11, 27),
+      evaluacionMotivo: '', evaluacionRespondidaEn: null,
+    ),
+    (
+      id: 31, nombreCompleto: 'Karla Daniela Fuentes Rivera', puesto: 'Recepcionista',
+      tipoContrato: TipoContrato.capacitacion, fechaTerminacion: DateTime(2026, 12, 6), jefe: 'Jorge Tostado',
+      etapa: EtapaContratoPorVencer.noRenovar, evaluacionNotificadaEn: DateTime(2026, 11, 29),
+      evaluacionMotivo: 'No cumplió con las metas del periodo', evaluacionRespondidaEn: DateTime(2026, 11, 30),
+    ),
+    (
+      id: 32, nombreCompleto: 'Mario Iván Castro Lugo', puesto: 'Soldador',
+      tipoContrato: TipoContrato.determinado, fechaTerminacion: DateTime(2027, 2, 15), jefe: '',
+      etapa: EtapaContratoPorVencer.enCurso, evaluacionNotificadaEn: null,
+      evaluacionMotivo: '', evaluacionRespondidaEn: null,
+    ),
+  ]);
   // Pestaña Altas IMSS: uno pendiente de envío y el contratado de la
   // solicitud 2 (con su progreso de Fase 2).
   @override
@@ -331,6 +353,7 @@ class _Empleados implements EmpleadosRepository {
     evaluacionRespuesta: null,
     evaluacionMotivoNoRenovacion: '',
     evaluacionRespondidaEn: null,
+    vieneDeReclutamiento: true,
   ));
   @override
   dynamic noSuchMethod(Invocation invocation) => throw UnimplementedError();
@@ -1477,6 +1500,27 @@ void main() {
     await pestana(tester, 'Historial');
     expect(find.text('Todavía no hay solicitudes terminadas'), findsOneWidget);
     await _cerrar(tester);
+  });
+
+  testWidgets('pestaña Contratos por vencer: estado, motivo y fechas en computadora y celular', (tester) async {
+    for (final movil in [false, true]) {
+      await abrirReclutamiento(tester, movil: movil);
+      await pestana(tester, 'Contratos por vencer');
+      expect(find.text('Evaluación pendiente'), findsOneWidget);
+      expect(find.text('Se le avisó a su jefe el 27/11/2026'), findsOneWidget);
+      expect(find.text('No renovar'), findsOneWidget);
+      expect(find.textContaining('Motivo: No cumplió con las metas del periodo'), findsOneWidget);
+      expect(find.text('En curso'), findsOneWidget);
+      expect(find.text('Sin jefe directo'), findsOneWidget);
+      expect(find.text('Vence el 04/12/2026'), findsOneWidget);
+      if (movil) {
+        // Los bloques uno debajo de otro, como en Practicantes.
+        expect(tester.getTopLeft(find.text('Vence el 04/12/2026')).dy,
+            greaterThan(tester.getBottomLeft(find.text('Luis Alberto Hernández Ochoa')).dy));
+      }
+      expect(tester.takeException(), isNull);
+      await _cerrar(tester);
+    }
   });
 
   testWidgets('celular: Reclutamiento de Dirección cabe', (tester) async {

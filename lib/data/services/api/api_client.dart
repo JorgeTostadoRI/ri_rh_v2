@@ -1230,6 +1230,41 @@ class ApiClient {
     }
   }
 
+  Future<Result<List<ContratoPorVencerItem>>> getContratosPorVencer() async {
+    final dio = _dioFactory();
+    try {
+      _authHeader(dio);
+      final response = await dio.get('/api/rh/empleados/contratos-por-vencer/');
+      const etapaByValue = {
+        'en_curso': EtapaContratoPorVencer.enCurso,
+        'evaluacion_pendiente': EtapaContratoPorVencer.evaluacionPendiente,
+        'renovar': EtapaContratoPorVencer.renovar,
+        'no_renovar': EtapaContratoPorVencer.noRenovar,
+      };
+      DateTime? fechaHora(Object? valor) => valor == null ? null : DateTime.parse(valor as String).toLocal();
+      ContratoPorVencerItem parseItem(Map<String, dynamic> json) => (
+        id: json['id'] as int,
+        nombreCompleto: json['nombre_completo'] as String,
+        puesto: json['puesto'] as String? ?? '',
+        tipoContrato: TipoContrato.deValor(json['tipo_contrato'] as String?),
+        fechaTerminacion: DateTime.parse(json['fecha_terminacion'] as String),
+        jefe: json['jefe'] as String? ?? '',
+        // Un valor que esta versión no conoce se muestra como "En curso".
+        etapa: etapaByValue[json['etapa']] ?? EtapaContratoPorVencer.enCurso,
+        evaluacionNotificadaEn: fechaHora(json['evaluacion_notificada_en']),
+        evaluacionMotivo: json['evaluacion_motivo'] as String? ?? '',
+        evaluacionRespondidaEn: fechaHora(json['evaluacion_respondida_en']),
+      );
+      return Result.ok((response.data['empleados'] as List).map((e) => parseItem(e)).toList());
+    } on DioException catch (e) {
+      return Result.error(ApiException.fromDioException(e));
+    } on Exception catch (e) {
+      return Result.error(e);
+    } finally {
+      dio.close();
+    }
+  }
+
   Future<Result<VistaPreviaAltaImss>> obtenerVistaPreviaAltaImss(int empleadoId) async {
     final dio = _dioFactory();
     try {
@@ -1366,6 +1401,8 @@ class ApiClient {
         evaluacionRespondidaEn: data['evaluacion_respondida_en'] == null
             ? null
             : DateTime.parse(data['evaluacion_respondida_en'] as String),
+        // Un servidor anterior no lo manda: ahí todos venían de Reclutamiento.
+        vieneDeReclutamiento: data['viene_de_reclutamiento'] as bool? ?? true,
       ));
     } on DioException catch (e) {
       return Result.error(ApiException.fromDioException(e));

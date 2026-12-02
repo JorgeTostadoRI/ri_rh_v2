@@ -161,6 +161,11 @@ class EmpleadosRepositoryLocal extends EmpleadosRepository {
   }
 
   @override
+  Future<Result<List<ContratoPorVencerItem>>> getContratosPorVencer() async {
+    return const Result.ok([]);
+  }
+
+  @override
   Future<Result<void>> subirContratoDefinitivo(int empleadoId, PlatformFile archivo) async {
     return const Result.ok(null);
   }
@@ -174,6 +179,7 @@ class EmpleadosRepositoryLocal extends EmpleadosRepository {
       evaluacionRespuesta: null,
       evaluacionMotivoNoRenovacion: '',
       evaluacionRespondidaEn: null,
+      vieneDeReclutamiento: true,
     ));
   }
 

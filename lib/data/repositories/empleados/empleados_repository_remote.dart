@@ -382,6 +382,15 @@ class EmpleadosRepositoryRemote extends EmpleadosRepository {
   }
 
   @override
+  Future<Result<List<ContratoPorVencerItem>>> getContratosPorVencer() async {
+    final result = await _apiClient.getContratosPorVencer();
+    if (result case Error()) {
+      _log.warning('Failed to get contratos por vencer', error: result.error);
+    }
+    return result;
+  }
+
+  @override
   Future<Result<EvaluacionDetalle>> getEvaluacionDetalle(String token, {bool publica = false}) async {
     final result = await _apiClient.getEvaluacionDetalle(token, publica: publica);
     if (result case Error()) {

@@ -110,6 +110,11 @@ abstract class EmpleadosRepository {
   /// no contesta el jefe -- para el badge de "Reclutamiento" en el sidebar.
   Future<Result<int>> getEvaluacionesPendientesCount();
 
+  /// Pestaña "Contratos por vencer" de Reclutamiento (solo líder de RH): los
+  /// empleados de alta manual con contrato que vence, el más próximo
+  /// primero, en qué va su evaluación y qué contestó el jefe.
+  Future<Result<List<ContratoPorVencerItem>>> getContratosPorVencer();
+
   /// Actividad 16: el jefe directo consulta, desde su propia pantalla,
   /// los datos de la evaluación pendiente de un empleado (por el token que
   /// le llegó por correo o por el botón "Evaluación pendiente" del panel
@@ -196,5 +201,26 @@ typedef EvaluacionDetalle = ({
   DateTime? fechaVencimientoPeriodo,
   EvaluacionRespuesta? evaluacionRespuesta,
   String evaluacionMotivoNoRenovacion,
+  DateTime? evaluacionRespondidaEn,
+  // False si se dio de alta a mano: "renovar" no le pide el contrato a las
+  // abogadas de inmediato, RH completa sus datos antes.
+  bool vieneDeReclutamiento,
+});
+
+/// En qué va un empleado de alta manual con contrato que vence: todavía
+/// lejos de vencer (`enCurso`), a 7 días o menos sin respuesta del jefe
+/// (`evaluacionPendiente`), o ya con su respuesta.
+enum EtapaContratoPorVencer { enCurso, evaluacionPendiente, renovar, noRenovar }
+
+typedef ContratoPorVencerItem = ({
+  int id,
+  String nombreCompleto,
+  String puesto,
+  TipoContrato? tipoContrato,
+  DateTime fechaTerminacion,
+  String jefe,
+  EtapaContratoPorVencer etapa,
+  DateTime? evaluacionNotificadaEn,
+  String evaluacionMotivo,
   DateTime? evaluacionRespondidaEn,
 });

@@ -76,7 +76,9 @@ class _EvaluacionJefeScreenState extends State<EvaluacionJefeScreen> {
         title: const Text('Confirmar respuesta'),
         content: Text(
           respuesta == EvaluacionRespuesta.renovar
-              ? '¿Confirmas que se renueva el contrato? Se le pedirá de inmediato a los abogados el contrato nuevo.'
+              ? (widget.viewmodel.detalle?.vieneDeReclutamiento ?? true)
+                    ? '¿Confirmas que se renueva el contrato? Se le pedirá de inmediato a los abogados el contrato nuevo.'
+                    : '¿Confirmas que se renueva el contrato? Recursos Humanos completará sus datos y pedirá el contrato nuevo.'
               : '¿Confirmas que no se renueva el contrato? Se le avisará a Recursos Humanos para iniciar el proceso de baja.',
         ),
         actions: [
@@ -138,6 +140,11 @@ class _EvaluacionJefeScreenState extends State<EvaluacionJefeScreen> {
                 }
 
                 final detalle = widget.viewmodel.detalle!;
+                // Al de alta manual, RH le completa los datos antes de pedir
+                // el contrato (no sale de inmediato a las abogadas).
+                final siRenueva = detalle.vieneDeReclutamiento
+                    ? 'se le pedirá de inmediato a los abogados que preparen su contrato definitivo (indeterminado)'
+                    : 'Recursos Humanos completará sus datos y pedirá su contrato definitivo (indeterminado)';
                 if (detalle.evaluacionRespondidaEn != null) {
                   return Column(
                     crossAxisAlignment: .start,
@@ -171,8 +178,7 @@ class _EvaluacionJefeScreenState extends State<EvaluacionJefeScreen> {
                       '${detalle.fechaVencimientoPeriodo != null ? ', que vence el ${detalle.fechaVencimientoPeriodo!.toShortIsoString()}' : ''}. '
                       'Como su jefe directo, nos ayudarías evaluando su desempeño durante este periodo y '
                       'decidiendo si continúa con la empresa de manera indefinida o no.\n\n'
-                      'Si eliges "Sí, renovar", se le pedirá de inmediato a los abogados que preparen su contrato '
-                      'definitivo (indeterminado) -- no hace falta que hagas nada más después. Si eliges "No '
+                      'Si eliges "Sí, renovar", $siRenueva -- no hace falta que hagas nada más después. Si eliges "No '
                       'renovar", se le avisará a Recursos Humanos para iniciar el proceso de baja; en ese caso '
                       'cuéntanos el motivo para que quede documentado en su expediente.',
                     ),

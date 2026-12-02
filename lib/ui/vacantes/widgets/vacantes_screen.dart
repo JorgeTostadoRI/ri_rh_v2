@@ -15,12 +15,14 @@ import 'package:ri_rh_v2/ui/core/ui/snack_bar.dart';
 import 'package:ri_rh_v2/ui/core/ui/step_timeline.dart';
 import 'package:ri_rh_v2/ui/empleados/viewmodels/altas_imss_viewmodel.dart';
 import 'package:ri_rh_v2/ui/puestos/widgets/puesto_form_dialog.dart';
+import 'package:ri_rh_v2/ui/vacantes/viewmodels/contratos_por_vencer_viewmodel.dart';
 import 'package:ri_rh_v2/ui/vacantes/viewmodels/seguimiento_practicantes_viewmodel.dart';
 import 'package:ri_rh_v2/ui/vacantes/viewmodels/vacantes_viewmodel.dart';
 import 'package:ri_rh_v2/ui/vacantes/widgets/fase2_altas_imss_section.dart';
 import 'package:ri_rh_v2/ui/vacantes/widgets/fase2_progress_panel.dart';
 import 'package:ri_rh_v2/ui/vacantes/widgets/iniciar_candidato_dialog.dart';
 import 'package:ri_rh_v2/ui/vacantes/widgets/iniciar_contratacion_practicante_dialog.dart';
+import 'package:ri_rh_v2/ui/vacantes/widgets/contratos_por_vencer_section.dart';
 import 'package:ri_rh_v2/ui/vacantes/widgets/practicantes_seguimiento_section.dart';
 import 'package:ri_rh_v2/ui/vacantes/widgets/retroalimentacion_dialog.dart';
 import 'package:ri_rh_v2/ui/vacantes/widgets/solicitud_vacante_edit_dialog.dart';
@@ -34,11 +36,13 @@ class VacantesScreen extends StatefulWidget {
     required this.viewmodel,
     required this.altasImssViewmodel,
     required this.seguimientoPracticantesViewmodel,
+    required this.contratosPorVencerViewmodel,
   });
 
   final VacantesViewmodel viewmodel;
   final AltasImssViewmodel altasImssViewmodel;
   final SeguimientoPracticantesViewmodel seguimientoPracticantesViewmodel;
+  final ContratosPorVencerViewmodel contratosPorVencerViewmodel;
 
   @override
   State<VacantesScreen> createState() => _VacantesScreenState();
@@ -50,7 +54,7 @@ class _VacantesScreenState extends State<VacantesScreen> {
   /// RH ve todas las pestañas; Dirección solo Pendientes e Historial.
   List<_Tab> get _tabs => [
     _Tab.pendientes,
-    if (widget.viewmodel.esRH) ...[_Tab.altasImss, _Tab.practicantes],
+    if (widget.viewmodel.esRH) ...[_Tab.altasImss, _Tab.practicantes, _Tab.contratos],
     if (widget.viewmodel.esRH || widget.viewmodel.esDireccion) _Tab.historial,
   ];
 
@@ -429,6 +433,8 @@ class _VacantesScreenState extends State<VacantesScreen> {
                 Fase2AltasImssSection(viewmodel: widget.altasImssViewmodel)
               else if (_tab == _Tab.practicantes)
                 PracticantesSeguimientoSection(viewmodel: widget.seguimientoPracticantesViewmodel)
+              else if (_tab == _Tab.contratos)
+                ContratosPorVencerSection(viewmodel: widget.contratosPorVencerViewmodel)
               else ...[
               if (_tab == _Tab.pendientes)
                 _PracticantesPorEvaluar(viewmodel: widget.seguimientoPracticantesViewmodel),
@@ -803,6 +809,9 @@ enum _Tab {
   pendientes('Pendientes'),
   altasImss('Altas IMSS'),
   practicantes('Practicantes'),
+  // Empleados de alta manual con contrato que vence (los de una vacante
+  // ya se ven en "Altas IMSS").
+  contratos('Contratos por vencer'),
   // Solicitudes que ya no tienen nada en proceso (ver SolicitudVacante.enHistorial).
   historial('Historial');
 
