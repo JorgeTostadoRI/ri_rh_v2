@@ -51,6 +51,8 @@ import 'package:ri_rh_v2/ui/vacantes/viewmodels/evaluacion_jefe_viewmodel.dart';
 import 'package:ri_rh_v2/ui/vacantes/viewmodels/contratos_por_vencer_viewmodel.dart';
 import 'package:ri_rh_v2/ui/vacantes/viewmodels/datos_contrato_viewmodel.dart';
 import 'package:ri_rh_v2/ui/vacantes/widgets/datos_contrato_screen.dart';
+import 'package:ri_rh_v2/ui/vacantes/viewmodels/formato_baja_empleado_viewmodel.dart';
+import 'package:ri_rh_v2/ui/vacantes/widgets/formato_baja_empleado_screen.dart';
 import 'package:ri_rh_v2/ui/vacantes/viewmodels/seguimiento_practicantes_viewmodel.dart';
 import 'package:ri_rh_v2/ui/practicantes/viewmodels/evaluacion_practicante_viewmodel.dart';
 import 'package:ri_rh_v2/ui/practicantes/widgets/evaluacion_practicante_screen.dart';
@@ -390,6 +392,22 @@ GoRouter router(AuthRepository authRepository) => GoRouter(
                 }
                 return DatosContratoScreen(
                   viewmodel: DatosContratoViewmodel(
+                    empleadoId: empleadoId,
+                    log: context.read(),
+                    empleadosRepository: context.read(),
+                  ),
+                );
+              },
+            ),
+            GoRoute(
+              path: Routes.formatoBajaEmpleado,
+              builder: (context, state) {
+                final empleadoId = int.tryParse(state.pathParameters['empleadoId']!);
+                if (empleadoId == null) {
+                  return const NotFoundScreen(message: 'Empleado no encontrado');
+                }
+                return FormatoBajaEmpleadoScreen(
+                  viewmodel: FormatoBajaEmpleadoViewmodel(
                     empleadoId: empleadoId,
                     log: context.read(),
                     empleadosRepository: context.read(),

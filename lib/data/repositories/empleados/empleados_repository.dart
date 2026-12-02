@@ -6,6 +6,7 @@ import 'package:ri_rh_v2/domain/models/empleados/datos_contrato.dart';
 import 'package:ri_rh_v2/domain/models/empleados/empleado.dart';
 import 'package:ri_rh_v2/domain/models/empleados/tipo_contrato.dart';
 import 'package:ri_rh_v2/domain/models/puestos/puesto.dart';
+import 'package:ri_rh_v2/domain/models/vacantes/formato_baja.dart';
 import 'package:ri_rh_v2/utils/result.dart';
 import 'package:ri_rh_v2/domain/models/baja_abandono/revision_abandono.dart';
 
@@ -129,6 +130,19 @@ abstract class EmpleadosRepository {
   /// Manda a las abogadas la solicitud del contrato nuevo (indeterminado).
   Future<Result<DatosContratoEmpleado>> solicitarContratoManual(int empleadoId);
 
+  /// Formato de baja de un empleado de alta manual al que su jefe no
+  /// renovó -- mismo flujo que el de un candidato contratado.
+  Future<Result<FormatoBaja>> getFormatoBaja(int empleadoId);
+
+  /// Lo guarda sin enviarlo.
+  Future<Result<FormatoBaja>> guardarFormatoBaja(int empleadoId, FormatoBajaDatos datos);
+
+  /// El PDF con lo que está en pantalla, sin guardar ni mandar nada.
+  Future<Result<VistaPreviaAltaImss>> vistaPreviaFormatoBaja(int empleadoId, FormatoBajaDatos datos);
+
+  /// Lo genera y se lo manda a las abogadas (o se los reenvía corregido).
+  Future<Result<FormatoBaja>> enviarFormatoBaja(int empleadoId, FormatoBajaDatos datos);
+
   /// Actividad 16: el jefe directo consulta, desde su propia pantalla,
   /// los datos de la evaluación pendiente de un empleado (por el token que
   /// le llegó por correo o por el botón "Evaluación pendiente" del panel
@@ -240,4 +254,13 @@ typedef ContratoPorVencerItem = ({
   /// "Renovar": cuándo se le mandó a las abogadas la solicitud del contrato
   /// nuevo; null mientras RH no complete sus datos del contrato.
   DateTime? contratoSolicitadoEn,
+  /// "No renovar": en qué va su formato de baja.
+  FormatoBajaEstado? formatoBaja,
+  /// El formato lleno por las abogadas que se mandó a los contadores.
+  String? formatoBajaLlenoUrl,
+  /// El finiquito que subieron los contadores.
+  String? finiquitoUrl,
+  /// No renovado que ya pasó a proceso de finiquito (sigue en la lista
+  /// hasta que se le da de baja).
+  bool enProcesoFiniquito,
 });

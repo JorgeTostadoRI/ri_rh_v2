@@ -4,6 +4,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ri_rh_v2/domain/models/empleados/datos_contrato.dart';
 import 'package:ri_rh_v2/domain/models/empleados/tipo_contrato.dart';
+import 'package:ri_rh_v2/domain/models/vacantes/formato_baja.dart';
+import 'package:ri_rh_v2/ui/vacantes/widgets/formato_baja_card.dart';
 import 'package:ri_rh_v2/ui/vacantes/widgets/fase2_progress_panel.dart';
 import 'package:go_router/go_router.dart';
 import 'package:ri_rh_v2/domain/models/vacantes/candidato_detalle.dart';
@@ -288,6 +290,7 @@ class _Empleados implements EmpleadosRepository {
       tipoContrato: TipoContrato.prueba, fechaTerminacion: DateTime(2026, 12, 4), jefe: 'Jorge Tostado',
       etapa: EtapaContratoPorVencer.evaluacionPendiente, evaluacionNotificadaEn: DateTime(2026, 11, 27),
       evaluacionMotivo: '', evaluacionRespondidaEn: null, contratoSolicitadoEn: null,
+      formatoBaja: null, formatoBajaLlenoUrl: null, finiquitoUrl: null, enProcesoFiniquito: false,
     ),
     (
       id: 31, nombreCompleto: 'Karla Daniela Fuentes Rivera', puesto: 'Recepcionista',
@@ -295,6 +298,18 @@ class _Empleados implements EmpleadosRepository {
       etapa: EtapaContratoPorVencer.noRenovar, evaluacionNotificadaEn: DateTime(2026, 11, 29),
       evaluacionMotivo: 'No cumplió con las metas del periodo', evaluacionRespondidaEn: DateTime(2026, 11, 30),
       contratoSolicitadoEn: null,
+      formatoBaja: FormatoBajaEstado.pendiente, formatoBajaLlenoUrl: null, finiquitoUrl: null,
+      enProcesoFiniquito: false,
+    ),
+    // No renovado que ya pasó a proceso de finiquito: esperan el finiquito.
+    (
+      id: 35, nombreCompleto: 'Rosa Elena Vargas Núñez', puesto: 'Almacenista',
+      tipoContrato: TipoContrato.prueba, fechaTerminacion: DateTime(2026, 11, 28), jefe: 'Jorge Tostado',
+      etapa: EtapaContratoPorVencer.noRenovar, evaluacionNotificadaEn: DateTime(2026, 11, 21),
+      evaluacionMotivo: 'Faltas constantes', evaluacionRespondidaEn: DateTime(2026, 11, 24),
+      contratoSolicitadoEn: null,
+      formatoBaja: FormatoBajaEstado.conContadores, formatoBajaLlenoUrl: 'https://x/lleno.pdf', finiquitoUrl: null,
+      enProcesoFiniquito: true,
     ),
     // Continúa: uno sin sus datos del contrato y otro ya pedido a las abogadas.
     (
@@ -302,6 +317,7 @@ class _Empleados implements EmpleadosRepository {
       tipoContrato: TipoContrato.prueba, fechaTerminacion: DateTime(2026, 12, 8), jefe: 'Jorge Tostado',
       etapa: EtapaContratoPorVencer.renovar, evaluacionNotificadaEn: DateTime(2026, 12, 1),
       evaluacionMotivo: '', evaluacionRespondidaEn: DateTime(2026, 12, 2), contratoSolicitadoEn: null,
+      formatoBaja: null, formatoBajaLlenoUrl: null, finiquitoUrl: null, enProcesoFiniquito: false,
     ),
     (
       id: 34, nombreCompleto: 'Pedro Ramírez Soto', puesto: 'Chofer',
@@ -309,12 +325,14 @@ class _Empleados implements EmpleadosRepository {
       etapa: EtapaContratoPorVencer.renovar, evaluacionNotificadaEn: DateTime(2026, 12, 1),
       evaluacionMotivo: '', evaluacionRespondidaEn: DateTime(2026, 12, 1),
       contratoSolicitadoEn: DateTime(2026, 12, 2, 10),
+      formatoBaja: null, formatoBajaLlenoUrl: null, finiquitoUrl: null, enProcesoFiniquito: false,
     ),
     (
       id: 32, nombreCompleto: 'Mario Iván Castro Lugo', puesto: 'Soldador',
       tipoContrato: TipoContrato.determinado, fechaTerminacion: DateTime(2027, 2, 15), jefe: '',
       etapa: EtapaContratoPorVencer.enCurso, evaluacionNotificadaEn: null,
       evaluacionMotivo: '', evaluacionRespondidaEn: null, contratoSolicitadoEn: null,
+      formatoBaja: null, formatoBajaLlenoUrl: null, finiquitoUrl: null, enProcesoFiniquito: false,
     ),
   ]);
   // "Datos del contrato" de un alta manual que continúa: lo del expediente,
@@ -347,6 +365,19 @@ class _Empleados implements EmpleadosRepository {
       faltantes: const ['Sexo', 'Estado civil', 'Forma de pago', 'Modalidad de pago'],
     ),
   );
+  // Formato de baja de la no renovada (31), como sale del sistema.
+  @override
+  Future<Result<FormatoBaja>> getFormatoBaja(int empleadoId) async => Result.ok(FormatoBaja(
+    estado: 'pendiente',
+    datos: FormatoBajaDatos(
+      nombre: 'Karla Daniela Fuentes Rivera', puesto: 'Recepcionista', empresa: 'RNTV',
+      fechaIngreso: DateTime(2026, 9, 7), ultimoDia: DateTime(2026, 12, 6), fechaBaja: DateTime(2026, 12, 6),
+      causa: 'terminacion', descripcion: 'No cumplió con las metas del periodo', responsable: 'Kenia',
+      fechaAutorizacion: DateTime(2026, 12, 2),
+    ),
+    faltantes: const [],
+    motivoJefe: 'No cumplió con las metas del periodo',
+  ));
   @override
   Future<Result<DatosContratoEmpleado>> guardarDatosContrato(int empleadoId, DatosContratoCaptura captura) async {
     capturaGuardada = captura;
@@ -1563,7 +1594,7 @@ void main() {
       await pestana(tester, 'Contratos por vencer');
       expect(find.text('Evaluación pendiente'), findsOneWidget);
       expect(find.text('Se le avisó a su jefe el 27/11/2026'), findsOneWidget);
-      expect(find.text('No renovar'), findsOneWidget);
+      expect(find.text('No renovar'), findsNWidgets(2));
       expect(find.textContaining('Motivo: No cumplió con las metas del periodo'), findsOneWidget);
       expect(find.text('En curso'), findsOneWidget);
       expect(find.text('Sin jefe directo'), findsOneWidget);
@@ -1574,6 +1605,13 @@ void main() {
       expect(find.textContaining('Solicitud de contrato enviada a las abogadas el 02/12/2026'), findsOneWidget);
       expect(find.text('Ver datos'), findsOneWidget);
       expect(find.text('Subir contrato firmado'), findsOneWidget);
+      // No renovados: falta el formato, o ya en proceso de finiquito
+      // esperando a los contadores.
+      expect(find.textContaining('Falta llenar el formato de baja para avisar a las abogadas'), findsOneWidget);
+      expect(find.text('Llenar formato de baja'), findsOneWidget);
+      expect(find.textContaining('Esperando que los contadores suban el finiquito'), findsOneWidget);
+      expect(find.text('Proceso de finiquito'), findsOneWidget);
+      expect(find.byType(VerFormatoLlenoBoton), findsOneWidget);
       if (movil) {
         // Los bloques uno debajo de otro, como en Practicantes.
         expect(tester.getTopLeft(find.text('Vence el 04/12/2026')).dy,
@@ -1591,6 +1629,21 @@ void main() {
         movil: false, size: _computadora, conSesion: true);
     expect(find.textContaining('Faltan sus datos del contrato'), findsOneWidget);
     await _cerrar(tester);
+  });
+
+  testWidgets('Formato de baja de un alta manual no renovada: sale lleno con lo del sistema', (tester) async {
+    for (final movil in [false, true]) {
+      _usuarioSesion = _usuario.copyWith(departamento: _depto(9, 'Recursos Humanos'));
+      addTearDown(() => _usuarioSesion = null);
+      await _abrir(tester, Routes.formatoBajaOfEmpleado(31),
+          movil: movil, size: movil ? _celular : _computadora, conSesion: true);
+      expect(find.text('Karla Daniela Fuentes Rivera · Recepcionista'), findsOneWidget);
+      expect(find.byType(FormatoBajaCard), findsOneWidget);
+      expect(find.widgetWithText(TextFormField, 'Karla Daniela Fuentes Rivera'), findsOneWidget);
+      expect(find.text('Enviar a abogadas'), findsOneWidget);
+      expect(tester.takeException(), isNull);
+      await _cerrar(tester);
+    }
   });
 
   testWidgets('Datos del contrato de un alta manual: expediente, horario sugerido y guardar', (tester) async {

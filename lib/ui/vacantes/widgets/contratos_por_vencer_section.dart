@@ -7,6 +7,7 @@ import 'package:ri_rh_v2/routing/routes.dart';
 import 'package:ri_rh_v2/ui/core/themes/app_theme_provider.dart';
 import 'package:ri_rh_v2/ui/core/ui/snack_bar.dart';
 import 'package:ri_rh_v2/ui/vacantes/viewmodels/contratos_por_vencer_viewmodel.dart';
+import 'package:ri_rh_v2/ui/vacantes/widgets/fase2_progress_panel.dart';
 import 'package:ri_rh_v2/utils/plataforma.dart';
 
 /// Pestaña "Contratos por vencer" de Reclutamiento: los empleados dados de
@@ -56,6 +57,11 @@ class _ContratosPorVencerSectionState extends State<ContratosPorVencerSection> {
   Future<void> _abrirDatosContrato(ContratoPorVencerItem item) async {
     await context.push(Routes.datosContratoOfEmpleado(item.id));
     // Al regresar puede haber cambiado (por ejemplo, ya se envió la solicitud).
+    if (mounted) widget.viewmodel.load.execute();
+  }
+
+  Future<void> _abrirFormatoBaja(ContratoPorVencerItem item) async {
+    await context.push(Routes.formatoBajaOfEmpleado(item.id));
     if (mounted) widget.viewmodel.load.execute();
   }
 
@@ -129,6 +135,7 @@ class _ContratosPorVencerSectionState extends State<ContratosPorVencerSection> {
               _ContratoRow(
                 item: item,
                 onDatosContrato: () => _abrirDatosContrato(item),
+                onFormatoBaja: () => _abrirFormatoBaja(item),
                 onSubirContratoFirmado: () => _subirContratoFirmado(item),
                 subiendo: widget.viewmodel.subirContratoFirmado.running,
               ),
@@ -143,6 +150,7 @@ class _ContratoRow extends StatelessWidget {
   const _ContratoRow({
     required this.item,
     required this.onDatosContrato,
+    required this.onFormatoBaja,
     required this.onSubirContratoFirmado,
     required this.subiendo,
   });
@@ -151,6 +159,7 @@ class _ContratoRow extends StatelessWidget {
 
   final ContratoPorVencerItem item;
   final VoidCallback onDatosContrato;
+  final VoidCallback onFormatoBaja;
   final VoidCallback onSubirContratoFirmado;
   final bool subiendo;
 
@@ -179,9 +188,16 @@ class _ContratoRow extends StatelessWidget {
           ? 'El jefe contestó$respondida que continúa laborando. Faltan sus datos del contrato para pedirlo a las abogadas.'
           : 'Solicitud de contrato enviada a las abogadas el ${_fecha.format(item.contratoSolicitadoEn!)}. '
                 'Cuando regrese firmado, súbelo aquí.',
-      EtapaContratoPorVencer.noRenovar =>
-        'El jefe contestó$respondida -- pasa a proceso de finiquito el día que vence su contrato. '
-            'Motivo: ${item.evaluacionMotivo}',
+      EtapaContratoPorVencer.noRenovar => [
+        'El jefe contestó$respondida que no se renueva. Motivo: ${item.evaluacionMotivo}',
+        switch (item.formatoBaja) {
+          FormatoBajaEstado.pendiente || null => 'Falta llenar el formato de baja para avisar a las abogadas',
+          FormatoBajaEstado.conAbogadas => 'Esperando que las abogadas suban el formato lleno',
+          FormatoBajaEstado.conContadores => 'Esperando que los contadores suban el finiquito',
+          FormatoBajaEstado.finiquitoRecibido => 'Finiquito recibido y enviado a las abogadas',
+        },
+        if (!item.enProcesoFiniquito) 'Pasa a proceso de finiquito el día que vence su contrato',
+      ].join('. '),
     };
 
     final secundario = TextStyle(fontSize: 12, color: context.rh.etiqueta);
@@ -224,7 +240,17 @@ class _ContratoRow extends StatelessWidget {
               decoration: BoxDecoration(color: fondo, borderRadius: BorderRadius.circular(12)),
               child: Text(etiqueta, style: TextStyle(fontSize: 12, color: color, fontWeight: FontWeight.w600)),
             ),
+            if (item.etapa == EtapaContratoPorVencer.noRenovar && item.enProcesoFiniquito)
+              const ChipSinLaborar('Proceso de finiquito'),
             if (detalle != null) Text(detalle, style: secundario),
+            if (item.etapa == EtapaContratoPorVencer.noRenovar)
+              switch (item.formatoBaja) {
+                FormatoBajaEstado.finiquitoRecibido when item.finiquitoUrl != null =>
+                  VerFiniquitoBoton(url: item.finiquitoUrl!),
+                FormatoBajaEstado.conContadores when item.formatoBajaLlenoUrl != null =>
+                  VerFormatoLlenoBoton(url: item.formatoBajaLlenoUrl!),
+                final estado => FormatoBajaBoton(estado: estado ?? FormatoBajaEstado.pendiente, onPressed: onFormatoBaja),
+              },
             if (item.etapa == EtapaContratoPorVencer.renovar)
               Wrap(
                 spacing: 8,

@@ -1256,6 +1256,10 @@ class ApiClient {
         evaluacionMotivo: json['evaluacion_motivo'] as String? ?? '',
         evaluacionRespondidaEn: fechaHora(json['evaluacion_respondida_en']),
         contratoSolicitadoEn: fechaHora(json['contrato_solicitado_en']),
+        formatoBaja: FormatoBajaEstado.deValor(json['formato_baja']),
+        formatoBajaLlenoUrl: json['formato_baja_lleno_url'] as String?,
+        finiquitoUrl: json['finiquito_url'] as String?,
+        enProcesoFiniquito: json['en_proceso_finiquito'] as bool? ?? false,
       );
       return Result.ok((response.data['empleados'] as List).map((e) => parseItem(e)).toList());
     } on DioException catch (e) {
@@ -1371,20 +1375,23 @@ class ApiClient {
   }
 
   /// Formato de BAJAS de un candidato contratado al que su jefe no renovó:
-  /// GET lo trae, PUT lo guarda sin enviarlo.
-  Future<Result<FormatoBaja>> getFormatoBaja(int candidatoId) =>
-      _formatoBaja(candidatoId, (dio) => dio.get('/api/rh/candidatos/$candidatoId/formato-baja/'));
+  /// GET lo trae, PUT lo guarda sin enviarlo. `empleado`: `id` es de un
+  /// empleado de alta manual (pestaña "Contratos por vencer"), mismo flujo.
+  Future<Result<FormatoBaja>> getFormatoBaja(int candidatoId, {bool empleado = false}) =>
+      _formatoBaja(candidatoId, (dio) => dio.get(_rutaFormatoBaja(candidatoId, empleado)));
 
-  Future<Result<FormatoBaja>> guardarFormatoBaja(int candidatoId, FormatoBajaDatos datos) => _formatoBaja(
-    candidatoId,
-    (dio) => dio.put('/api/rh/candidatos/$candidatoId/formato-baja/', data: datos.toJson()),
-  );
+  Future<Result<FormatoBaja>> guardarFormatoBaja(int candidatoId, FormatoBajaDatos datos, {bool empleado = false}) =>
+      _formatoBaja(candidatoId, (dio) => dio.put(_rutaFormatoBaja(candidatoId, empleado), data: datos.toJson()));
 
   /// Lo genera y se lo manda a las abogadas (o se los reenvía corregido).
-  Future<Result<FormatoBaja>> enviarFormatoBaja(int candidatoId, FormatoBajaDatos datos) => _formatoBaja(
-    candidatoId,
-    (dio) => dio.post('/api/rh/candidatos/$candidatoId/formato-baja/enviar/', data: datos.toJson()),
-  );
+  Future<Result<FormatoBaja>> enviarFormatoBaja(int candidatoId, FormatoBajaDatos datos, {bool empleado = false}) =>
+      _formatoBaja(
+        candidatoId,
+        (dio) => dio.post('${_rutaFormatoBaja(candidatoId, empleado)}enviar/', data: datos.toJson()),
+      );
+
+  String _rutaFormatoBaja(int id, bool empleado) =>
+      '/api/rh/${empleado ? 'empleados' : 'candidatos'}/$id/formato-baja/';
 
   Future<Result<FormatoBaja>> _formatoBaja(int candidatoId, Future<Response<dynamic>> Function(Dio) peticion) async {
     final dio = _dioFactory();
@@ -1404,13 +1411,14 @@ class ApiClient {
   /// El PDF con lo que está en pantalla, sin guardar ni mandar nada.
   Future<Result<({String url, String nombreArchivo})>> vistaPreviaFormatoBaja(
     int candidatoId,
-    FormatoBajaDatos datos,
-  ) async {
+    FormatoBajaDatos datos, {
+    bool empleado = false,
+  }) async {
     final dio = _dioFactory();
     try {
       _authHeader(dio);
       final response = await dio.post(
-        '/api/rh/candidatos/$candidatoId/formato-baja/vista-previa/',
+        '${_rutaFormatoBaja(candidatoId, empleado)}vista-previa/',
         data: datos.toJson(),
       );
       final data = response.data as Map;

@@ -8,6 +8,7 @@ import 'package:ri_rh_v2/domain/models/departamento/departamento.dart';
 import 'package:ri_rh_v2/domain/models/empleados/datos_contrato.dart';
 import 'package:ri_rh_v2/domain/models/empleados/empleado.dart';
 import 'package:ri_rh_v2/domain/models/puestos/puesto.dart';
+import 'package:ri_rh_v2/domain/models/vacantes/formato_baja.dart';
 import 'package:ri_rh_v2/utils/result.dart';
 import 'package:ri_rh_v2/domain/models/baja_abandono/revision_abandono.dart';
 
@@ -182,6 +183,23 @@ class EmpleadosRepositoryLocal extends EmpleadosRepository {
   Future<Result<VistaPreviaAltaImss>> vistaPreviaDatosContrato(int empleadoId) async {
     return Result.error(Exception('Vista previa no disponible en modo local'));
   }
+
+  static const _formatoBaja = FormatoBaja(estado: 'pendiente', datos: FormatoBajaDatos(nombre: 'Empleado de prueba'));
+
+  @override
+  Future<Result<FormatoBaja>> getFormatoBaja(int empleadoId) async => const Result.ok(_formatoBaja);
+
+  @override
+  Future<Result<FormatoBaja>> guardarFormatoBaja(int empleadoId, FormatoBajaDatos datos) async =>
+      Result.ok(_formatoBaja.copyWith(datos: datos));
+
+  @override
+  Future<Result<VistaPreviaAltaImss>> vistaPreviaFormatoBaja(int empleadoId, FormatoBajaDatos datos) async =>
+      Result.error(Exception('Vista previa no disponible en modo local'));
+
+  @override
+  Future<Result<FormatoBaja>> enviarFormatoBaja(int empleadoId, FormatoBajaDatos datos) async =>
+      Result.ok(_formatoBaja.copyWith(estado: 'con_abogadas', datos: datos, enviadoEn: DateTime.now()));
 
   @override
   Future<Result<DatosContratoEmpleado>> solicitarContratoManual(int empleadoId) async {
