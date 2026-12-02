@@ -2,9 +2,11 @@ import 'package:file_picker/file_picker.dart';
 import 'package:ri_rh_v2/data/services/api/api_client.dart';
 import 'package:ri_rh_v2/domain/models/credenciales_generadas/credenciales_generadas.dart';
 import 'package:ri_rh_v2/domain/models/departamento/departamento.dart';
+import 'package:ri_rh_v2/domain/models/empleados/datos_contrato.dart';
 import 'package:ri_rh_v2/domain/models/empleados/empleado.dart';
 import 'package:ri_rh_v2/domain/models/empleados/tipo_contrato.dart';
 import 'package:ri_rh_v2/domain/models/puestos/puesto.dart';
+import 'package:ri_rh_v2/domain/models/vacantes/formato_baja.dart';
 import 'package:ri_rh_v2/utils/result.dart';
 import 'package:ri_rh_v2/domain/models/baja_abandono/revision_abandono.dart';
 
@@ -110,6 +112,41 @@ abstract class EmpleadosRepository {
   /// no contesta el jefe -- para el badge de "Reclutamiento" en el sidebar.
   Future<Result<int>> getEvaluacionesPendientesCount();
 
+  /// Pestaña "Contratos por vencer" de Reclutamiento (solo líder de RH): los
+  /// empleados de alta manual con contrato que vence, el más próximo
+  /// primero, en qué va su evaluación y qué contestó el jefe.
+  Future<Result<List<ContratoPorVencerItem>>> getContratosPorVencer();
+
+  /// Pendientes de Reclutamiento: los empleados de alta manual de los que el
+  /// usuario en sesión es jefe directo y que esperan su evaluación.
+  Future<Result<List<EmpleadoPorEvaluarItem>>> getMisEvaluacionesPendientes();
+
+  /// "Datos del contrato" de un empleado de alta manual al que su jefe le
+  /// contestó "renovar": lo que RH captura + lo que ya trae el expediente.
+  Future<Result<DatosContratoEmpleado>> getDatosContrato(int empleadoId);
+
+  /// Guarda lo capturado (aunque falten datos) sin mandar nada.
+  Future<Result<DatosContratoEmpleado>> guardarDatosContrato(int empleadoId, DatosContratoCaptura captura);
+
+  /// El Word que se mandaría a las abogadas, con lo ya guardado.
+  Future<Result<VistaPreviaAltaImss>> vistaPreviaDatosContrato(int empleadoId);
+
+  /// Manda a las abogadas la solicitud del contrato nuevo (indeterminado).
+  Future<Result<DatosContratoEmpleado>> solicitarContratoManual(int empleadoId);
+
+  /// Formato de baja de un empleado de alta manual al que su jefe no
+  /// renovó -- mismo flujo que el de un candidato contratado.
+  Future<Result<FormatoBaja>> getFormatoBaja(int empleadoId);
+
+  /// Lo guarda sin enviarlo.
+  Future<Result<FormatoBaja>> guardarFormatoBaja(int empleadoId, FormatoBajaDatos datos);
+
+  /// El PDF con lo que está en pantalla, sin guardar ni mandar nada.
+  Future<Result<VistaPreviaAltaImss>> vistaPreviaFormatoBaja(int empleadoId, FormatoBajaDatos datos);
+
+  /// Lo genera y se lo manda a las abogadas (o se los reenvía corregido).
+  Future<Result<FormatoBaja>> enviarFormatoBaja(int empleadoId, FormatoBajaDatos datos);
+
   /// Actividad 16: el jefe directo consulta, desde su propia pantalla,
   /// los datos de la evaluación pendiente de un empleado (por el token que
   /// le llegó por correo o por el botón "Evaluación pendiente" del panel
@@ -197,4 +234,60 @@ typedef EvaluacionDetalle = ({
   EvaluacionRespuesta? evaluacionRespuesta,
   String evaluacionMotivoNoRenovacion,
   DateTime? evaluacionRespondidaEn,
+  // False si se dio de alta a mano: "renovar" no le pide el contrato a las
+  // abogadas de inmediato, RH completa sus datos antes.
+  bool vieneDeReclutamiento,
+});
+
+/// En qué va un empleado de alta manual con contrato que vence: todavía
+/// lejos de vencer (`enCurso`), a 7 días o menos sin respuesta del jefe
+/// (`evaluacionPendiente`), o ya con su respuesta.
+enum EtapaContratoPorVencer { enCurso, evaluacionPendiente, renovar, noRenovar }
+
+typedef ContratoPorVencerItem = ({
+  int id,
+  String nombreCompleto,
+  String puesto,
+  TipoContrato? tipoContrato,
+  DateTime fechaTerminacion,
+  String jefe,
+  EtapaContratoPorVencer etapa,
+  DateTime? evaluacionNotificadaEn,
+  String evaluacionMotivo,
+  DateTime? evaluacionRespondidaEn,
+  /// "Renovar": cuándo se le mandó a las abogadas la solicitud del contrato
+  /// nuevo; null mientras RH no complete sus datos del contrato.
+  DateTime? contratoSolicitadoEn,
+  /// "No renovar": en qué va su formato de baja.
+  FormatoBajaEstado? formatoBaja,
+  /// El formato lleno por las abogadas que se mandó a los contadores.
+  String? formatoBajaLlenoUrl,
+  /// El finiquito que subieron los contadores.
+  String? finiquitoUrl,
+  /// No renovado que ya pasó a proceso de finiquito (sigue en la lista
+  /// hasta que se le da de baja).
+  bool enProcesoFiniquito,
+  /// Solo para su jefe directo y mientras la evaluación esté pendiente:
+  /// el chip "Evaluación pendiente" para contestarla.
+  String? evaluacionTokenJefe,
+  /// Su fecha de alta en el sistema y el turno (Horario) que tiene
+  /// asignado -- el encabezado de su tarjeta en Pendientes.
+  DateTime? fechaAlta,
+  int? turno,
+});
+
+/// Empleado de alta manual que espera la evaluación del usuario en sesión
+/// (su jefe directo); en Pendientes se dibuja como la tarjeta de una
+/// solicitud con su candidato.
+typedef EmpleadoPorEvaluarItem = ({
+  int id,
+  String nombreCompleto,
+  String puesto,
+  TipoContrato? tipoContrato,
+  DateTime? fechaTerminacion,
+  String evaluacionToken,
+  /// Su fecha de alta en el sistema y el turno (Horario) que tiene
+  /// asignado -- van en el encabezado, como en una solicitud.
+  DateTime? fechaAlta,
+  int? turno,
 });

@@ -23,6 +23,12 @@ abstract final class Routes {
   static const diasFestivos = '/dias-festivos';
   static const reclutamiento = '/reclutamiento';
   static const revisionCandidato = 'candidatos/:candidatoId';
+  // Empleado de alta manual que renueva: RH captura sus datos del contrato.
+  static const datosContrato = 'contratos/:empleadoId/datos';
+  // Empleado de alta manual no renovado: su formato de baja.
+  static const formatoBajaEmpleado = 'contratos/:empleadoId/formato-baja';
+  // Abre Reclutamiento en la pestaña "Contratos por vencer" (link del correo a RH).
+  static const pestanaContratos = 'contratos';
   static const evaluacion = '/evaluacion';
   static const evaluacionToken = ':token';
   static const evaluacionPracticante = '/evaluacion-practicante';
@@ -38,6 +44,8 @@ abstract final class Routes {
   /// `formatoBaja`: abre Revisar directo en la tarjeta del formato de baja.
   static String revisionOfCandidato(int candidatoId, {bool formatoBaja = false}) =>
       '$reclutamiento/candidatos/$candidatoId${formatoBaja ? '?seccion=formato-baja' : ''}';
+  static String datosContratoOfEmpleado(int empleadoId) => '$reclutamiento/contratos/$empleadoId/datos';
+  static String formatoBajaOfEmpleado(int empleadoId) => '$reclutamiento/contratos/$empleadoId/formato-baja';
   static String evaluacionOfToken(String token) => '$evaluacion/$token';
   static String evaluacionPracticanteOfToken(String token) => '$evaluacionPracticante/$token';
 }

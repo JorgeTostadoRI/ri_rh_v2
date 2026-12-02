@@ -4,9 +4,11 @@ import 'package:ri_rh_v2/data/services/api/api_client.dart';
 import 'package:ri_rh_v2/data/services/logger/app_logger.dart';
 import 'package:ri_rh_v2/domain/models/credenciales_generadas/credenciales_generadas.dart';
 import 'package:ri_rh_v2/domain/models/departamento/departamento.dart';
+import 'package:ri_rh_v2/domain/models/empleados/datos_contrato.dart';
 import 'package:ri_rh_v2/domain/models/empleados/empleado.dart';
 import 'package:ri_rh_v2/domain/models/empleados/tipo_contrato.dart';
 import 'package:ri_rh_v2/domain/models/puestos/puesto.dart';
+import 'package:ri_rh_v2/domain/models/vacantes/formato_baja.dart';
 import 'package:ri_rh_v2/domain/models/user/user.dart';
 import 'package:ri_rh_v2/utils/result.dart';
 import 'package:ri_rh_v2/domain/models/baja_abandono/revision_abandono.dart';
@@ -377,6 +379,86 @@ class EmpleadosRepositoryRemote extends EmpleadosRepository {
     final result = await _apiClient.getEvaluacionesPendientesCount();
     if (result case Error()) {
       _log.warning('Failed to get evaluaciones pendientes count', error: result.error);
+    }
+    return result;
+  }
+
+  @override
+  Future<Result<List<ContratoPorVencerItem>>> getContratosPorVencer() async {
+    final result = await _apiClient.getContratosPorVencer();
+    if (result case Error()) {
+      _log.warning('Failed to get contratos por vencer', error: result.error);
+    }
+    return result;
+  }
+
+  @override
+  Future<Result<List<EmpleadoPorEvaluarItem>>> getMisEvaluacionesPendientes() async {
+    final result = await _apiClient.getMisEvaluacionesPendientes();
+    if (result case Error()) _log.warning('Failed to get mis evaluaciones pendientes', error: result.error);
+    return result;
+  }
+
+  @override
+  Future<Result<DatosContratoEmpleado>> getDatosContrato(int empleadoId) async {
+    final result = await _apiClient.getDatosContrato(empleadoId);
+    if (result case Error()) {
+      _log.warning('Failed to get datos del contrato', error: result.error);
+    }
+    return result;
+  }
+
+  @override
+  Future<Result<DatosContratoEmpleado>> guardarDatosContrato(int empleadoId, DatosContratoCaptura captura) async {
+    final result = await _apiClient.guardarDatosContrato(empleadoId, captura);
+    if (result case Error()) {
+      _log.warning('Failed to guardar datos del contrato', error: result.error);
+    }
+    return result;
+  }
+
+  @override
+  Future<Result<VistaPreviaAltaImss>> vistaPreviaDatosContrato(int empleadoId) async {
+    final result = await _apiClient.vistaPreviaDatosContrato(empleadoId);
+    if (result case Error()) {
+      _log.warning('Failed to generar vista previa del contrato', error: result.error);
+    }
+    return result;
+  }
+
+  @override
+  Future<Result<FormatoBaja>> getFormatoBaja(int empleadoId) async {
+    final result = await _apiClient.getFormatoBaja(empleadoId, empleado: true);
+    if (result case Error()) _log.warning('Failed to get formato de baja', error: result.error);
+    return result;
+  }
+
+  @override
+  Future<Result<FormatoBaja>> guardarFormatoBaja(int empleadoId, FormatoBajaDatos datos) async {
+    final result = await _apiClient.guardarFormatoBaja(empleadoId, datos, empleado: true);
+    if (result case Error()) _log.warning('Failed to guardar formato de baja', error: result.error);
+    return result;
+  }
+
+  @override
+  Future<Result<VistaPreviaAltaImss>> vistaPreviaFormatoBaja(int empleadoId, FormatoBajaDatos datos) async {
+    final result = await _apiClient.vistaPreviaFormatoBaja(empleadoId, datos, empleado: true);
+    if (result case Error()) _log.warning('Failed to vista previa formato de baja', error: result.error);
+    return result;
+  }
+
+  @override
+  Future<Result<FormatoBaja>> enviarFormatoBaja(int empleadoId, FormatoBajaDatos datos) async {
+    final result = await _apiClient.enviarFormatoBaja(empleadoId, datos, empleado: true);
+    if (result case Error()) _log.warning('Failed to enviar formato de baja', error: result.error);
+    return result;
+  }
+
+  @override
+  Future<Result<DatosContratoEmpleado>> solicitarContratoManual(int empleadoId) async {
+    final result = await _apiClient.solicitarContratoManual(empleadoId);
+    if (result case Error()) {
+      _log.warning('Failed to solicitar contrato', error: result.error);
     }
     return result;
   }

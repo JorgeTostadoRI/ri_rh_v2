@@ -9,11 +9,17 @@ import 'package:ri_rh_v2/utils/plataforma.dart';
 /// practicantes en alta con fecha de terminación, si su jefe ya contestó la
 /// evaluación y qué contestó. A los que el jefe decidió contratar, muestra en
 /// qué va su contratación; esa se maneja en Pendientes, como cualquier
-/// solicitud (Dirección la aprueba y RH la inicia desde ahí).
+/// solicitud (Dirección la aprueba y RH la inicia desde ahí), y el renglón
+/// lleva a ella.
 class PracticantesSeguimientoSection extends StatefulWidget {
-  const PracticantesSeguimientoSection({super.key, required this.viewmodel});
+  const PracticantesSeguimientoSection({super.key, required this.viewmodel, required this.destino});
 
   final SeguimientoPracticantesViewmodel viewmodel;
+
+  /// A dónde lleva el renglón de un practicante (la tarjeta de su
+  /// contratación, o su evaluación pendiente si el usuario es su jefe):
+  /// la pestaña donde está y cómo llegar. null si no tiene nada.
+  final ({String pestana, VoidCallback ir})? Function(int practicanteId) destino;
 
   @override
   State<PracticantesSeguimientoSection> createState() => _PracticantesSeguimientoSectionState();
@@ -59,7 +65,7 @@ class _PracticantesSeguimientoSectionState extends State<PracticantesSeguimiento
         }
 
         return Column(
-          children: [for (final item in items) _PracticanteRow(item: item)],
+          children: [for (final item in items) _PracticanteRow(item: item, destino: widget.destino(item.id))],
         );
       },
     );
@@ -67,11 +73,14 @@ class _PracticantesSeguimientoSectionState extends State<PracticantesSeguimiento
 }
 
 class _PracticanteRow extends StatelessWidget {
-  const _PracticanteRow({required this.item});
+  const _PracticanteRow({required this.item, this.destino});
 
   static final _fecha = DateFormat('dd/MM/yyyy');
 
   final SeguimientoPracticanteItem item;
+
+  /// null: no tiene nada en otra pestaña (el renglón no se puede tocar).
+  final ({String pestana, VoidCallback ir})? destino;
 
   /// En qué va la contratación de alguien que el jefe decidió contratar.
   String _detalleContratacion() {
@@ -167,24 +176,42 @@ class _PracticanteRow extends StatelessWidget {
       ),
     ];
 
-    return Container(
-      padding: const EdgeInsets.symmetric(vertical: 12),
-      decoration: BoxDecoration(
-        border: Border(bottom: BorderSide(color: context.rh.superficie, width: 1)),
+    final ver = destino == null ? null : 'Ver en ${destino!.pestana}';
+
+    return InkWell(
+      onTap: destino?.ir,
+      child: Container(
+        padding: const EdgeInsets.symmetric(vertical: 12),
+        decoration: BoxDecoration(
+          border: Border(bottom: BorderSide(color: context.rh.superficie, width: 1)),
+        ),
+        // Navegador de celular: los 3 bloques uno debajo de otro (en columnas
+        // quedaban de ~90, 60 y 120 px, casi todo cortado).
+        child: esNavegadorMovil
+            ? Column(
+                crossAxisAlignment: .stretch,
+                spacing: 8,
+                children: [
+                  for (final Expanded(:child) in columnas) child,
+                  if (ver != null)
+                    Align(
+                      alignment: Alignment.centerRight,
+                      child: Text('$ver ›', style: const TextStyle(color: primaryColor)),
+                    ),
+                ],
+              )
+            : Row(
+                spacing: 16,
+                crossAxisAlignment: .start,
+                children: [
+                  ...columnas,
+                  if (ver != null)
+                    Tooltip(message: ver, child: Icon(Icons.chevron_right, color: context.rh.etiqueta))
+                  else
+                    const SizedBox(width: 24),
+                ],
+              ),
       ),
-      // Navegador de celular: los 3 bloques uno debajo de otro (en columnas
-      // quedaban de ~90, 60 y 120 px, casi todo cortado).
-      child: esNavegadorMovil
-          ? Column(
-              crossAxisAlignment: .stretch,
-              spacing: 8,
-              children: [for (final Expanded(:child) in columnas) child],
-            )
-          : Row(
-              spacing: 16,
-              crossAxisAlignment: .start,
-              children: columnas,
-            ),
     );
   }
 }

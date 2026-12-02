@@ -17,6 +17,7 @@ import 'package:ri_rh_v2/domain/models/baja_abandono/revision_abandono.dart';
 import 'package:ri_rh_v2/domain/models/credenciales_generadas/credenciales_generadas.dart';
 import 'package:ri_rh_v2/domain/models/departamento/departamento.dart';
 import 'package:ri_rh_v2/domain/models/dias_festivos/dia_festivo.dart';
+import 'package:ri_rh_v2/domain/models/empleados/datos_contrato.dart';
 import 'package:ri_rh_v2/domain/models/empleados/empleado.dart';
 import 'package:ri_rh_v2/domain/models/empleados/tipo_contrato.dart';
 import 'package:ri_rh_v2/domain/models/horario/horario.dart';
@@ -1230,6 +1231,117 @@ class ApiClient {
     }
   }
 
+  Future<Result<List<ContratoPorVencerItem>>> getContratosPorVencer() async {
+    final dio = _dioFactory();
+    try {
+      _authHeader(dio);
+      final response = await dio.get('/api/rh/empleados/contratos-por-vencer/');
+      const etapaByValue = {
+        'en_curso': EtapaContratoPorVencer.enCurso,
+        'evaluacion_pendiente': EtapaContratoPorVencer.evaluacionPendiente,
+        'renovar': EtapaContratoPorVencer.renovar,
+        'no_renovar': EtapaContratoPorVencer.noRenovar,
+      };
+      DateTime? fechaHora(Object? valor) => valor == null ? null : DateTime.parse(valor as String).toLocal();
+      ContratoPorVencerItem parseItem(Map<String, dynamic> json) => (
+        id: json['id'] as int,
+        nombreCompleto: json['nombre_completo'] as String,
+        puesto: json['puesto'] as String? ?? '',
+        tipoContrato: TipoContrato.deValor(json['tipo_contrato'] as String?),
+        fechaTerminacion: DateTime.parse(json['fecha_terminacion'] as String),
+        jefe: json['jefe'] as String? ?? '',
+        // Un valor que esta versión no conoce se muestra como "En curso".
+        etapa: etapaByValue[json['etapa']] ?? EtapaContratoPorVencer.enCurso,
+        evaluacionNotificadaEn: fechaHora(json['evaluacion_notificada_en']),
+        evaluacionMotivo: json['evaluacion_motivo'] as String? ?? '',
+        evaluacionRespondidaEn: fechaHora(json['evaluacion_respondida_en']),
+        contratoSolicitadoEn: fechaHora(json['contrato_solicitado_en']),
+        formatoBaja: FormatoBajaEstado.deValor(json['formato_baja']),
+        formatoBajaLlenoUrl: json['formato_baja_lleno_url'] as String?,
+        finiquitoUrl: json['finiquito_url'] as String?,
+        enProcesoFiniquito: json['en_proceso_finiquito'] as bool? ?? false,
+        evaluacionTokenJefe: json['evaluacion_token_jefe'] as String?,
+        fechaAlta: json['fecha_alta'] == null ? null : DateTime.parse(json['fecha_alta'] as String),
+        turno: json['turno'] as int?,
+      );
+      return Result.ok((response.data['empleados'] as List).map((e) => parseItem(e)).toList());
+    } on DioException catch (e) {
+      return Result.error(ApiException.fromDioException(e));
+    } on Exception catch (e) {
+      return Result.error(e);
+    } finally {
+      dio.close();
+    }
+  }
+
+  Future<Result<List<EmpleadoPorEvaluarItem>>> getMisEvaluacionesPendientes() async {
+    final dio = _dioFactory();
+    try {
+      _authHeader(dio);
+      final response = await dio.get('/api/rh/empleados/mis-evaluaciones-pendientes/');
+      EmpleadoPorEvaluarItem parseItem(Map<String, dynamic> json) => (
+        id: json['id'] as int,
+        nombreCompleto: json['nombre_completo'] as String,
+        puesto: json['puesto'] as String? ?? '',
+        tipoContrato: TipoContrato.deValor(json['tipo_contrato'] as String?),
+        fechaTerminacion: json['fecha_terminacion'] == null ? null : DateTime.parse(json['fecha_terminacion'] as String),
+        evaluacionToken: json['evaluacion_token'] as String,
+        fechaAlta: json['fecha_alta'] == null ? null : DateTime.parse(json['fecha_alta'] as String),
+        turno: json['turno'] as int?,
+      );
+      return Result.ok((response.data['empleados'] as List).map((e) => parseItem(e)).toList());
+    } on DioException catch (e) {
+      return Result.error(ApiException.fromDioException(e));
+    } on Exception catch (e) {
+      return Result.error(e);
+    } finally {
+      dio.close();
+    }
+  }
+
+  /// "Datos del contrato" de un empleado de alta manual (Fase 2 de
+  /// feat/2204): GET los trae, PUT los guarda, `solicitar/` los manda a las
+  /// abogadas.
+  Future<Result<DatosContratoEmpleado>> getDatosContrato(int empleadoId) =>
+      _datosContrato((dio) => dio.get('/api/rh/empleados/$empleadoId/datos-contrato/'));
+
+  Future<Result<DatosContratoEmpleado>> guardarDatosContrato(int empleadoId, DatosContratoCaptura captura) =>
+      _datosContrato((dio) => dio.put('/api/rh/empleados/$empleadoId/datos-contrato/', data: captura.toJson()));
+
+  Future<Result<DatosContratoEmpleado>> solicitarContratoManual(int empleadoId) =>
+      _datosContrato((dio) => dio.post('/api/rh/empleados/$empleadoId/datos-contrato/solicitar/'));
+
+  Future<Result<DatosContratoEmpleado>> _datosContrato(Future<Response<dynamic>> Function(Dio dio) peticion) async {
+    final dio = _dioFactory();
+    try {
+      _authHeader(dio);
+      final response = await peticion(dio);
+      return Result.ok(DatosContratoEmpleado.fromJson((response.data as Map).cast<String, Object?>()));
+    } on DioException catch (e) {
+      return Result.error(ApiException.fromDioException(e));
+    } on Exception catch (e) {
+      return Result.error(e);
+    } finally {
+      dio.close();
+    }
+  }
+
+  Future<Result<VistaPreviaAltaImss>> vistaPreviaDatosContrato(int empleadoId) async {
+    final dio = _dioFactory();
+    try {
+      _authHeader(dio);
+      final response = await dio.get('/api/rh/empleados/$empleadoId/datos-contrato/vista-previa/');
+      final data = response.data as Map;
+      return Result.ok((url: data['url'] as String, nombreArchivo: data['nombre_archivo'] as String));
+    } on DioException catch (e) {
+      return Result.error(ApiException.fromDioException(e));
+    } on Exception catch (e) {
+      return Result.error(e);
+    } finally {
+      dio.close();
+    }
+  }
+
   Future<Result<VistaPreviaAltaImss>> obtenerVistaPreviaAltaImss(int empleadoId) async {
     final dio = _dioFactory();
     try {
@@ -1291,20 +1403,23 @@ class ApiClient {
   }
 
   /// Formato de BAJAS de un candidato contratado al que su jefe no renovó:
-  /// GET lo trae, PUT lo guarda sin enviarlo.
-  Future<Result<FormatoBaja>> getFormatoBaja(int candidatoId) =>
-      _formatoBaja(candidatoId, (dio) => dio.get('/api/rh/candidatos/$candidatoId/formato-baja/'));
+  /// GET lo trae, PUT lo guarda sin enviarlo. `empleado`: `id` es de un
+  /// empleado de alta manual (pestaña "Contratos por vencer"), mismo flujo.
+  Future<Result<FormatoBaja>> getFormatoBaja(int candidatoId, {bool empleado = false}) =>
+      _formatoBaja(candidatoId, (dio) => dio.get(_rutaFormatoBaja(candidatoId, empleado)));
 
-  Future<Result<FormatoBaja>> guardarFormatoBaja(int candidatoId, FormatoBajaDatos datos) => _formatoBaja(
-    candidatoId,
-    (dio) => dio.put('/api/rh/candidatos/$candidatoId/formato-baja/', data: datos.toJson()),
-  );
+  Future<Result<FormatoBaja>> guardarFormatoBaja(int candidatoId, FormatoBajaDatos datos, {bool empleado = false}) =>
+      _formatoBaja(candidatoId, (dio) => dio.put(_rutaFormatoBaja(candidatoId, empleado), data: datos.toJson()));
 
   /// Lo genera y se lo manda a las abogadas (o se los reenvía corregido).
-  Future<Result<FormatoBaja>> enviarFormatoBaja(int candidatoId, FormatoBajaDatos datos) => _formatoBaja(
-    candidatoId,
-    (dio) => dio.post('/api/rh/candidatos/$candidatoId/formato-baja/enviar/', data: datos.toJson()),
-  );
+  Future<Result<FormatoBaja>> enviarFormatoBaja(int candidatoId, FormatoBajaDatos datos, {bool empleado = false}) =>
+      _formatoBaja(
+        candidatoId,
+        (dio) => dio.post('${_rutaFormatoBaja(candidatoId, empleado)}enviar/', data: datos.toJson()),
+      );
+
+  String _rutaFormatoBaja(int id, bool empleado) =>
+      '/api/rh/${empleado ? 'empleados' : 'candidatos'}/$id/formato-baja/';
 
   Future<Result<FormatoBaja>> _formatoBaja(int candidatoId, Future<Response<dynamic>> Function(Dio) peticion) async {
     final dio = _dioFactory();
@@ -1324,13 +1439,14 @@ class ApiClient {
   /// El PDF con lo que está en pantalla, sin guardar ni mandar nada.
   Future<Result<({String url, String nombreArchivo})>> vistaPreviaFormatoBaja(
     int candidatoId,
-    FormatoBajaDatos datos,
-  ) async {
+    FormatoBajaDatos datos, {
+    bool empleado = false,
+  }) async {
     final dio = _dioFactory();
     try {
       _authHeader(dio);
       final response = await dio.post(
-        '/api/rh/candidatos/$candidatoId/formato-baja/vista-previa/',
+        '${_rutaFormatoBaja(candidatoId, empleado)}vista-previa/',
         data: datos.toJson(),
       );
       final data = response.data as Map;
@@ -1366,6 +1482,8 @@ class ApiClient {
         evaluacionRespondidaEn: data['evaluacion_respondida_en'] == null
             ? null
             : DateTime.parse(data['evaluacion_respondida_en'] as String),
+        // Un servidor anterior no lo manda: ahí todos venían de Reclutamiento.
+        vieneDeReclutamiento: data['viene_de_reclutamiento'] as bool? ?? true,
       ));
     } on DioException catch (e) {
       return Result.error(ApiException.fromDioException(e));
