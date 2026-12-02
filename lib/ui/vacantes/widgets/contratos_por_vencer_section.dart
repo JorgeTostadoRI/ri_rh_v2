@@ -1,15 +1,20 @@
+import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 import 'package:ri_rh_v2/data/repositories/empleados/empleados_repository.dart';
+import 'package:ri_rh_v2/routing/routes.dart';
 import 'package:ri_rh_v2/ui/core/themes/app_theme_provider.dart';
+import 'package:ri_rh_v2/ui/core/ui/snack_bar.dart';
 import 'package:ri_rh_v2/ui/vacantes/viewmodels/contratos_por_vencer_viewmodel.dart';
 import 'package:ri_rh_v2/utils/plataforma.dart';
 
-/// Pestaña "Contratos por vencer" de Reclutamiento: solo de consulta -- los
-/// empleados dados de alta con "Nuevo empleado" que tienen capturado un
-/// contrato que vence, si su jefe ya contestó la evaluación y qué contestó.
-/// Mismo diseño que la pestaña "Practicantes". Los que vienen de una
-/// vacante se siguen viendo en "Altas IMSS".
+/// Pestaña "Contratos por vencer" de Reclutamiento: los empleados dados de
+/// alta con "Nuevo empleado" que tienen capturado un contrato que vence, si
+/// su jefe ya contestó la evaluación y qué contestó. Si continúa, aquí RH
+/// captura sus datos del contrato (para pedirlo a las abogadas) y sube el
+/// contrato firmado. Mismo diseño que la pestaña "Practicantes". Los que
+/// vienen de una vacante se siguen viendo en "Altas IMSS".
 class ContratosPorVencerSection extends StatefulWidget {
   const ContratosPorVencerSection({super.key, required this.viewmodel});
 
@@ -25,12 +30,69 @@ class _ContratosPorVencerSectionState extends State<ContratosPorVencerSection> {
     super.initState();
     // Datos frescos cada vez que se abre la pestaña.
     widget.viewmodel.load.execute();
+    widget.viewmodel.subirContratoFirmado.addListener(_onSubirContratoFirmado);
+  }
+
+  @override
+  void dispose() {
+    widget.viewmodel.subirContratoFirmado.removeListener(_onSubirContratoFirmado);
+    super.dispose();
+  }
+
+  void _onSubirContratoFirmado() {
+    final subir = widget.viewmodel.subirContratoFirmado;
+    if (subir.completed) {
+      subir.clearResult();
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Contrato firmado archivado en el expediente')),
+      );
+    } else if (subir.error) {
+      final error = subir.result;
+      subir.clearResult();
+      ScaffoldMessenger.of(context).showSnackBar(errorSnackBar(context, 'No se pudo subir el contrato', error: error));
+    }
+  }
+
+  Future<void> _abrirDatosContrato(ContratoPorVencerItem item) async {
+    await context.push(Routes.datosContratoOfEmpleado(item.id));
+    // Al regresar puede haber cambiado (por ejemplo, ya se envió la solicitud).
+    if (mounted) widget.viewmodel.load.execute();
+  }
+
+  Future<void> _subirContratoFirmado(ContratoPorVencerItem item) async {
+    final result = await FilePicker.pickFiles(type: FileType.custom, withData: true, allowedExtensions: ['pdf']);
+    if (result == null || result.files.isEmpty) return;
+    final archivo = result.files.first;
+    if (!mounted) return;
+
+    final confirmado = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        insetPadding: esNavegadorMovil ? const EdgeInsets.symmetric(horizontal: 16, vertical: 24) : null,
+        title: const Text('Subir contrato firmado'),
+        content: Text(
+          '¿Archivar "${archivo.name}" como el contrato nuevo firmado de ${item.nombreCompleto}? '
+          'Con esto queda como indeterminado y sale de esta lista.',
+        ),
+        actions: [
+          TextButton(onPressed: () => Navigator.of(context).pop(false), child: const Text('Cancelar')),
+          ElevatedButton(onPressed: () => Navigator.of(context).pop(true), child: const Text('Subir')),
+        ],
+      ),
+    );
+    if (confirmado == true) {
+      widget.viewmodel.subirContratoFirmado.execute((empleadoId: item.id, archivo: archivo));
+    }
   }
 
   @override
   Widget build(BuildContext context) {
     return ListenableBuilder(
-      listenable: Listenable.merge([widget.viewmodel, widget.viewmodel.load]),
+      listenable: Listenable.merge([
+        widget.viewmodel,
+        widget.viewmodel.load,
+        widget.viewmodel.subirContratoFirmado,
+      ]),
       builder: (context, _) {
         if (widget.viewmodel.load.running && widget.viewmodel.items == null) {
           return const Center(child: CircularProgressIndicator());
@@ -62,7 +124,15 @@ class _ContratosPorVencerSectionState extends State<ContratosPorVencerSection> {
         }
 
         return Column(
-          children: [for (final item in items) _ContratoRow(item: item)],
+          children: [
+            for (final item in items)
+              _ContratoRow(
+                item: item,
+                onDatosContrato: () => _abrirDatosContrato(item),
+                onSubirContratoFirmado: () => _subirContratoFirmado(item),
+                subiendo: widget.viewmodel.subirContratoFirmado.running,
+              ),
+          ],
         );
       },
     );
@@ -70,11 +140,19 @@ class _ContratosPorVencerSectionState extends State<ContratosPorVencerSection> {
 }
 
 class _ContratoRow extends StatelessWidget {
-  const _ContratoRow({required this.item});
+  const _ContratoRow({
+    required this.item,
+    required this.onDatosContrato,
+    required this.onSubirContratoFirmado,
+    required this.subiendo,
+  });
 
   static final _fecha = DateFormat('dd/MM/yyyy');
 
   final ContratoPorVencerItem item;
+  final VoidCallback onDatosContrato;
+  final VoidCallback onSubirContratoFirmado;
+  final bool subiendo;
 
   @override
   Widget build(BuildContext context) {
@@ -97,7 +175,10 @@ class _ContratoRow extends StatelessWidget {
           : item.evaluacionNotificadaEn != null
           ? 'Se le avisó a su jefe el ${_fecha.format(item.evaluacionNotificadaEn!)}'
           : 'El aviso a su jefe sale en el siguiente envío diario',
-      EtapaContratoPorVencer.renovar => 'El jefe contestó$respondida que continúa laborando',
+      EtapaContratoPorVencer.renovar => item.contratoSolicitadoEn == null
+          ? 'El jefe contestó$respondida que continúa laborando. Faltan sus datos del contrato para pedirlo a las abogadas.'
+          : 'Solicitud de contrato enviada a las abogadas el ${_fecha.format(item.contratoSolicitadoEn!)}. '
+                'Cuando regrese firmado, súbelo aquí.',
       EtapaContratoPorVencer.noRenovar =>
         'El jefe contestó$respondida -- pasa a proceso de finiquito el día que vence su contrato. '
             'Motivo: ${item.evaluacionMotivo}',
@@ -144,6 +225,31 @@ class _ContratoRow extends StatelessWidget {
               child: Text(etiqueta, style: TextStyle(fontSize: 12, color: color, fontWeight: FontWeight.w600)),
             ),
             if (detalle != null) Text(detalle, style: secundario),
+            if (item.etapa == EtapaContratoPorVencer.renovar)
+              Wrap(
+                spacing: 8,
+                runSpacing: 8,
+                children: item.contratoSolicitadoEn == null
+                    ? [
+                        ElevatedButton.icon(
+                          onPressed: onDatosContrato,
+                          icon: const Icon(Icons.edit_note, size: 18),
+                          label: const Text('Datos del contrato'),
+                        ),
+                      ]
+                    : [
+                        OutlinedButton.icon(
+                          onPressed: onDatosContrato,
+                          icon: const Icon(Icons.visibility_outlined, size: 18),
+                          label: const Text('Ver datos'),
+                        ),
+                        ElevatedButton.icon(
+                          onPressed: subiendo ? null : onSubirContratoFirmado,
+                          icon: const Icon(Icons.upload_file, size: 18),
+                          label: const Text('Subir contrato firmado'),
+                        ),
+                      ],
+              ),
           ],
         ),
       ),

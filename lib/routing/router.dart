@@ -49,6 +49,8 @@ import 'package:ri_rh_v2/ui/dias_festivos/widgets/dias_festivos_screen.dart';
 import 'package:ri_rh_v2/ui/vacantes/viewmodels/candidato_revision_viewmodel.dart';
 import 'package:ri_rh_v2/ui/vacantes/viewmodels/evaluacion_jefe_viewmodel.dart';
 import 'package:ri_rh_v2/ui/vacantes/viewmodels/contratos_por_vencer_viewmodel.dart';
+import 'package:ri_rh_v2/ui/vacantes/viewmodels/datos_contrato_viewmodel.dart';
+import 'package:ri_rh_v2/ui/vacantes/widgets/datos_contrato_screen.dart';
 import 'package:ri_rh_v2/ui/vacantes/viewmodels/seguimiento_practicantes_viewmodel.dart';
 import 'package:ri_rh_v2/ui/practicantes/viewmodels/evaluacion_practicante_viewmodel.dart';
 import 'package:ri_rh_v2/ui/practicantes/widgets/evaluacion_practicante_screen.dart';
@@ -356,6 +358,7 @@ GoRouter router(AuthRepository authRepository) => GoRouter(
           path: Routes.reclutamiento,
           builder: (context, state) {
             return VacantesScreen(
+              pestanaInicial: state.uri.queryParameters['pestana'],
               viewmodel: VacantesViewmodel(
                 log: context.read(),
                 vacantesRepository: context.read(),
@@ -378,6 +381,22 @@ GoRouter router(AuthRepository authRepository) => GoRouter(
             );
           },
           routes: [
+            GoRoute(
+              path: Routes.datosContrato,
+              builder: (context, state) {
+                final empleadoId = int.tryParse(state.pathParameters['empleadoId']!);
+                if (empleadoId == null) {
+                  return const NotFoundScreen(message: 'Empleado no encontrado');
+                }
+                return DatosContratoScreen(
+                  viewmodel: DatosContratoViewmodel(
+                    empleadoId: empleadoId,
+                    log: context.read(),
+                    empleadosRepository: context.read(),
+                  ),
+                );
+              },
+            ),
             GoRoute(
               path: Routes.revisionCandidato,
               builder: (context, state) {

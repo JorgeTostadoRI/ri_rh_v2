@@ -37,12 +37,17 @@ class VacantesScreen extends StatefulWidget {
     required this.altasImssViewmodel,
     required this.seguimientoPracticantesViewmodel,
     required this.contratosPorVencerViewmodel,
+    this.pestanaInicial,
   });
 
   final VacantesViewmodel viewmodel;
   final AltasImssViewmodel altasImssViewmodel;
   final SeguimientoPracticantesViewmodel seguimientoPracticantesViewmodel;
   final ContratosPorVencerViewmodel contratosPorVencerViewmodel;
+
+  /// `?pestana=contratos` (link del correo a RH cuando un jefe contesta que
+  /// un empleado de alta manual continúa): abre en "Contratos por vencer".
+  final String? pestanaInicial;
 
   @override
   State<VacantesScreen> createState() => _VacantesScreenState();
@@ -70,6 +75,9 @@ class _VacantesScreenState extends State<VacantesScreen> {
     widget.viewmodel.reenviarInvitacion.addListener(_onReenviarInvitacion);
     widget.viewmodel.cancelarCandidato.addListener(_onCancelarCandidato);
     widget.seguimientoPracticantesViewmodel.loadMisPendientes.execute();
+    if (widget.pestanaInicial == Routes.pestanaContratos && _tabs.contains(_Tab.contratos)) {
+      _tab = _Tab.contratos;
+    }
   }
 
   @override

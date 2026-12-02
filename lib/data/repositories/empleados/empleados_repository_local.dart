@@ -5,6 +5,7 @@ import 'package:ri_rh_v2/data/services/api/api_client.dart';
 import 'package:ri_rh_v2/data/services/local/local_data_service.dart';
 import 'package:ri_rh_v2/domain/models/credenciales_generadas/credenciales_generadas.dart';
 import 'package:ri_rh_v2/domain/models/departamento/departamento.dart';
+import 'package:ri_rh_v2/domain/models/empleados/datos_contrato.dart';
 import 'package:ri_rh_v2/domain/models/empleados/empleado.dart';
 import 'package:ri_rh_v2/domain/models/puestos/puesto.dart';
 import 'package:ri_rh_v2/utils/result.dart';
@@ -163,6 +164,32 @@ class EmpleadosRepositoryLocal extends EmpleadosRepository {
   @override
   Future<Result<List<ContratoPorVencerItem>>> getContratosPorVencer() async {
     return const Result.ok([]);
+  }
+
+  static const _expediente = ExpedienteContrato(nombreCompleto: 'Empleado de prueba', puesto: 'Auxiliar');
+
+  @override
+  Future<Result<DatosContratoEmpleado>> getDatosContrato(int empleadoId) async {
+    return const Result.ok(DatosContratoEmpleado(captura: DatosContratoCaptura(), expediente: _expediente));
+  }
+
+  @override
+  Future<Result<DatosContratoEmpleado>> guardarDatosContrato(int empleadoId, DatosContratoCaptura captura) async {
+    return Result.ok(DatosContratoEmpleado(captura: captura, expediente: _expediente));
+  }
+
+  @override
+  Future<Result<VistaPreviaAltaImss>> vistaPreviaDatosContrato(int empleadoId) async {
+    return Result.error(Exception('Vista previa no disponible en modo local'));
+  }
+
+  @override
+  Future<Result<DatosContratoEmpleado>> solicitarContratoManual(int empleadoId) async {
+    return Result.ok(DatosContratoEmpleado(
+      captura: const DatosContratoCaptura(),
+      expediente: _expediente,
+      contratoSolicitadoEn: DateTime.now(),
+    ));
   }
 
   @override

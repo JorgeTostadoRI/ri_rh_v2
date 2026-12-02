@@ -2,6 +2,7 @@ import 'dart:async';
 import 'package:camera_platform_interface/camera_platform_interface.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:ri_rh_v2/domain/models/empleados/datos_contrato.dart';
 import 'package:ri_rh_v2/domain/models/empleados/tipo_contrato.dart';
 import 'package:ri_rh_v2/ui/vacantes/widgets/fase2_progress_panel.dart';
 import 'package:go_router/go_router.dart';
@@ -286,21 +287,72 @@ class _Empleados implements EmpleadosRepository {
       id: 30, nombreCompleto: 'Luis Alberto Hernández Ochoa', puesto: 'Auxiliar de almacén',
       tipoContrato: TipoContrato.prueba, fechaTerminacion: DateTime(2026, 12, 4), jefe: 'Jorge Tostado',
       etapa: EtapaContratoPorVencer.evaluacionPendiente, evaluacionNotificadaEn: DateTime(2026, 11, 27),
-      evaluacionMotivo: '', evaluacionRespondidaEn: null,
+      evaluacionMotivo: '', evaluacionRespondidaEn: null, contratoSolicitadoEn: null,
     ),
     (
       id: 31, nombreCompleto: 'Karla Daniela Fuentes Rivera', puesto: 'Recepcionista',
       tipoContrato: TipoContrato.capacitacion, fechaTerminacion: DateTime(2026, 12, 6), jefe: 'Jorge Tostado',
       etapa: EtapaContratoPorVencer.noRenovar, evaluacionNotificadaEn: DateTime(2026, 11, 29),
       evaluacionMotivo: 'No cumplió con las metas del periodo', evaluacionRespondidaEn: DateTime(2026, 11, 30),
+      contratoSolicitadoEn: null,
+    ),
+    // Continúa: uno sin sus datos del contrato y otro ya pedido a las abogadas.
+    (
+      id: 33, nombreCompleto: 'Ana Sofía Pérez Gil', puesto: 'Auxiliar contable',
+      tipoContrato: TipoContrato.prueba, fechaTerminacion: DateTime(2026, 12, 8), jefe: 'Jorge Tostado',
+      etapa: EtapaContratoPorVencer.renovar, evaluacionNotificadaEn: DateTime(2026, 12, 1),
+      evaluacionMotivo: '', evaluacionRespondidaEn: DateTime(2026, 12, 2), contratoSolicitadoEn: null,
+    ),
+    (
+      id: 34, nombreCompleto: 'Pedro Ramírez Soto', puesto: 'Chofer',
+      tipoContrato: TipoContrato.determinado, fechaTerminacion: DateTime(2026, 12, 10), jefe: 'Jorge Tostado',
+      etapa: EtapaContratoPorVencer.renovar, evaluacionNotificadaEn: DateTime(2026, 12, 1),
+      evaluacionMotivo: '', evaluacionRespondidaEn: DateTime(2026, 12, 1),
+      contratoSolicitadoEn: DateTime(2026, 12, 2, 10),
     ),
     (
       id: 32, nombreCompleto: 'Mario Iván Castro Lugo', puesto: 'Soldador',
       tipoContrato: TipoContrato.determinado, fechaTerminacion: DateTime(2027, 2, 15), jefe: '',
       etapa: EtapaContratoPorVencer.enCurso, evaluacionNotificadaEn: null,
-      evaluacionMotivo: '', evaluacionRespondidaEn: null,
+      evaluacionMotivo: '', evaluacionRespondidaEn: null, contratoSolicitadoEn: null,
     ),
   ]);
+  // "Datos del contrato" de un alta manual que continúa: lo del expediente,
+  // la jornada sin capturar (se sugiere su horario) y lo que falta.
+  @override
+  Future<Result<DatosContratoEmpleado>> getDatosContrato(int empleadoId) async => Result.ok(
+    DatosContratoEmpleado(
+      captura: const DatosContratoCaptura(
+        beneficiarios: [
+          CandidatoBeneficiario(nombreCompleto: 'MARÍA PÉREZ GIL', parentesco: 'MADRE', porcentaje: 100),
+        ],
+      ),
+      expediente: ExpedienteContrato(
+        nombreCompleto: 'Ana Sofía Pérez Gil',
+        puesto: 'Auxiliar contable',
+        puestoResponsabilidades: 'Registrar pólizas',
+        fechaNacimiento: DateTime(1998, 5, 4),
+        curp: 'PEGA980504MBCRLN09',
+        rfc: 'PEGA980504AB1',
+        numeroSeguroSocial: '12345678901',
+        domicilio: 'Av. Siempre Viva 742, Col. Centro, Tijuana, B.C.',
+        correo: 'ana.perez@example.com',
+        salarioDiario: 350,
+        fechaIngreso: DateTime(2026, 11, 8),
+      ),
+      turnoSugerido: const TurnoSugerido(
+        horaEntrada: '08:00:00', horaComidaInicio: '13:00:00', horaComidaFin: '14:00:00', horaSalida: '17:00:00',
+        diasLaborados: 'Lunes, Martes, Miércoles, Jueves, Viernes', diaDescanso: 'Sábado, Domingo',
+      ),
+      faltantes: const ['Sexo', 'Estado civil', 'Forma de pago', 'Modalidad de pago'],
+    ),
+  );
+  @override
+  Future<Result<DatosContratoEmpleado>> guardarDatosContrato(int empleadoId, DatosContratoCaptura captura) async {
+    capturaGuardada = captura;
+    final actual = (await getDatosContrato(empleadoId) as Ok<DatosContratoEmpleado>).value;
+    return Result.ok(DatosContratoEmpleado(captura: captura, expediente: actual.expediente));
+  }
   // Pestaña Altas IMSS: uno pendiente de envío y el contratado de la
   // solicitud 2 (con su progreso de Fase 2).
   @override
@@ -665,6 +717,9 @@ class _Vacantes implements VacantesRepository {
 }
 
 const _celular = Size(390, 844);
+
+// Lo último que se guardó en "Datos del contrato".
+DatosContratoCaptura? capturaGuardada;
 
 // Se libera a mano en _cerrar: su Timer de cada minuto se quedaría vivo si
 // el dispose() doble de "Nueva incidencia" corta el desmontaje del árbol.
@@ -1513,12 +1568,56 @@ void main() {
       expect(find.text('En curso'), findsOneWidget);
       expect(find.text('Sin jefe directo'), findsOneWidget);
       expect(find.text('Vence el 04/12/2026'), findsOneWidget);
+      // Continúa: sin datos del contrato, o ya pedido a las abogadas.
+      expect(find.textContaining('Faltan sus datos del contrato'), findsOneWidget);
+      expect(find.text('Datos del contrato'), findsOneWidget);
+      expect(find.textContaining('Solicitud de contrato enviada a las abogadas el 02/12/2026'), findsOneWidget);
+      expect(find.text('Ver datos'), findsOneWidget);
+      expect(find.text('Subir contrato firmado'), findsOneWidget);
       if (movil) {
         // Los bloques uno debajo de otro, como en Practicantes.
         expect(tester.getTopLeft(find.text('Vence el 04/12/2026')).dy,
             greaterThan(tester.getBottomLeft(find.text('Luis Alberto Hernández Ochoa')).dy));
       }
       expect(tester.takeException(), isNull);
+      await _cerrar(tester);
+    }
+  });
+
+  testWidgets('el link del correo a RH abre Reclutamiento en "Contratos por vencer"', (tester) async {
+    _usuarioSesion = _usuario.copyWith(departamento: _depto(9, 'Recursos Humanos'));
+    addTearDown(() => _usuarioSesion = null);
+    await _abrir(tester, '${Routes.reclutamiento}?pestana=${Routes.pestanaContratos}',
+        movil: false, size: _computadora, conSesion: true);
+    expect(find.textContaining('Faltan sus datos del contrato'), findsOneWidget);
+    await _cerrar(tester);
+  });
+
+  testWidgets('Datos del contrato de un alta manual: expediente, horario sugerido y guardar', (tester) async {
+    for (final movil in [false, true]) {
+      _usuarioSesion = _usuario.copyWith(departamento: _depto(9, 'Recursos Humanos'));
+      addTearDown(() => _usuarioSesion = null);
+      await _abrir(tester, Routes.datosContratoOfEmpleado(33),
+          movil: movil, size: movil ? _celular : _computadora, conSesion: true);
+      expect(find.text('Ana Sofía Pérez Gil · Auxiliar contable'), findsOneWidget);
+      expect(find.text('PEGA980504MBCRLN09'), findsOneWidget);
+      expect(find.text('Av. Siempre Viva 742, Col. Centro, Tijuana, B.C.'), findsOneWidget);
+      expect(find.textContaining('Falta para poder enviarlo: Sexo, Estado civil'), findsOneWidget);
+      // Sin jornada guardada se sugiere el horario de su usuario.
+      expect(find.text('Lunes, Martes, Miércoles, Jueves, Viernes'), findsOneWidget);
+      expect(find.text('MARÍA PÉREZ GIL'), findsOneWidget);
+      expect(tester.takeException(), isNull);
+
+      final guardar = find.widgetWithText(OutlinedButton, 'Guardar');
+      await tester.ensureVisible(guardar);
+      await tester.pumpAndSettle();
+      await tester.tap(guardar);
+      await tester.pumpAndSettle();
+      expect(capturaGuardada?.tipoJornada, 'fijo');
+      expect(capturaGuardada?.horaEntrada, '08:00:00');
+      expect(capturaGuardada?.beneficiarios.single.nombreCompleto, 'MARÍA PÉREZ GIL');
+      expect(find.text('Datos del contrato guardados'), findsOneWidget);
+      expect(find.text('Enviar a las abogadas'), findsOneWidget);
       await _cerrar(tester);
     }
   });

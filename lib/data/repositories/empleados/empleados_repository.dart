@@ -2,6 +2,7 @@ import 'package:file_picker/file_picker.dart';
 import 'package:ri_rh_v2/data/services/api/api_client.dart';
 import 'package:ri_rh_v2/domain/models/credenciales_generadas/credenciales_generadas.dart';
 import 'package:ri_rh_v2/domain/models/departamento/departamento.dart';
+import 'package:ri_rh_v2/domain/models/empleados/datos_contrato.dart';
 import 'package:ri_rh_v2/domain/models/empleados/empleado.dart';
 import 'package:ri_rh_v2/domain/models/empleados/tipo_contrato.dart';
 import 'package:ri_rh_v2/domain/models/puestos/puesto.dart';
@@ -115,6 +116,19 @@ abstract class EmpleadosRepository {
   /// primero, en qué va su evaluación y qué contestó el jefe.
   Future<Result<List<ContratoPorVencerItem>>> getContratosPorVencer();
 
+  /// "Datos del contrato" de un empleado de alta manual al que su jefe le
+  /// contestó "renovar": lo que RH captura + lo que ya trae el expediente.
+  Future<Result<DatosContratoEmpleado>> getDatosContrato(int empleadoId);
+
+  /// Guarda lo capturado (aunque falten datos) sin mandar nada.
+  Future<Result<DatosContratoEmpleado>> guardarDatosContrato(int empleadoId, DatosContratoCaptura captura);
+
+  /// El Word que se mandaría a las abogadas, con lo ya guardado.
+  Future<Result<VistaPreviaAltaImss>> vistaPreviaDatosContrato(int empleadoId);
+
+  /// Manda a las abogadas la solicitud del contrato nuevo (indeterminado).
+  Future<Result<DatosContratoEmpleado>> solicitarContratoManual(int empleadoId);
+
   /// Actividad 16: el jefe directo consulta, desde su propia pantalla,
   /// los datos de la evaluación pendiente de un empleado (por el token que
   /// le llegó por correo o por el botón "Evaluación pendiente" del panel
@@ -223,4 +237,7 @@ typedef ContratoPorVencerItem = ({
   DateTime? evaluacionNotificadaEn,
   String evaluacionMotivo,
   DateTime? evaluacionRespondidaEn,
+  /// "Renovar": cuándo se le mandó a las abogadas la solicitud del contrato
+  /// nuevo; null mientras RH no complete sus datos del contrato.
+  DateTime? contratoSolicitadoEn,
 });

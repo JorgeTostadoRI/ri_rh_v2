@@ -17,6 +17,7 @@ import 'package:ri_rh_v2/domain/models/baja_abandono/revision_abandono.dart';
 import 'package:ri_rh_v2/domain/models/credenciales_generadas/credenciales_generadas.dart';
 import 'package:ri_rh_v2/domain/models/departamento/departamento.dart';
 import 'package:ri_rh_v2/domain/models/dias_festivos/dia_festivo.dart';
+import 'package:ri_rh_v2/domain/models/empleados/datos_contrato.dart';
 import 'package:ri_rh_v2/domain/models/empleados/empleado.dart';
 import 'package:ri_rh_v2/domain/models/empleados/tipo_contrato.dart';
 import 'package:ri_rh_v2/domain/models/horario/horario.dart';
@@ -1254,8 +1255,52 @@ class ApiClient {
         evaluacionNotificadaEn: fechaHora(json['evaluacion_notificada_en']),
         evaluacionMotivo: json['evaluacion_motivo'] as String? ?? '',
         evaluacionRespondidaEn: fechaHora(json['evaluacion_respondida_en']),
+        contratoSolicitadoEn: fechaHora(json['contrato_solicitado_en']),
       );
       return Result.ok((response.data['empleados'] as List).map((e) => parseItem(e)).toList());
+    } on DioException catch (e) {
+      return Result.error(ApiException.fromDioException(e));
+    } on Exception catch (e) {
+      return Result.error(e);
+    } finally {
+      dio.close();
+    }
+  }
+
+  /// "Datos del contrato" de un empleado de alta manual (Fase 2 de
+  /// feat/2204): GET los trae, PUT los guarda, `solicitar/` los manda a las
+  /// abogadas.
+  Future<Result<DatosContratoEmpleado>> getDatosContrato(int empleadoId) =>
+      _datosContrato((dio) => dio.get('/api/rh/empleados/$empleadoId/datos-contrato/'));
+
+  Future<Result<DatosContratoEmpleado>> guardarDatosContrato(int empleadoId, DatosContratoCaptura captura) =>
+      _datosContrato((dio) => dio.put('/api/rh/empleados/$empleadoId/datos-contrato/', data: captura.toJson()));
+
+  Future<Result<DatosContratoEmpleado>> solicitarContratoManual(int empleadoId) =>
+      _datosContrato((dio) => dio.post('/api/rh/empleados/$empleadoId/datos-contrato/solicitar/'));
+
+  Future<Result<DatosContratoEmpleado>> _datosContrato(Future<Response<dynamic>> Function(Dio dio) peticion) async {
+    final dio = _dioFactory();
+    try {
+      _authHeader(dio);
+      final response = await peticion(dio);
+      return Result.ok(DatosContratoEmpleado.fromJson((response.data as Map).cast<String, Object?>()));
+    } on DioException catch (e) {
+      return Result.error(ApiException.fromDioException(e));
+    } on Exception catch (e) {
+      return Result.error(e);
+    } finally {
+      dio.close();
+    }
+  }
+
+  Future<Result<VistaPreviaAltaImss>> vistaPreviaDatosContrato(int empleadoId) async {
+    final dio = _dioFactory();
+    try {
+      _authHeader(dio);
+      final response = await dio.get('/api/rh/empleados/$empleadoId/datos-contrato/vista-previa/');
+      final data = response.data as Map;
+      return Result.ok((url: data['url'] as String, nombreArchivo: data['nombre_archivo'] as String));
     } on DioException catch (e) {
       return Result.error(ApiException.fromDioException(e));
     } on Exception catch (e) {
