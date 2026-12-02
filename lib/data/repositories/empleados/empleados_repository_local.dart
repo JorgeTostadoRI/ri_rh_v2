@@ -167,6 +167,9 @@ class EmpleadosRepositoryLocal extends EmpleadosRepository {
     return const Result.ok([]);
   }
 
+  @override
+  Future<Result<List<EmpleadoPorEvaluarItem>>> getMisEvaluacionesPendientes() async => const Result.ok([]);
+
   static const _expediente = ExpedienteContrato(nombreCompleto: 'Empleado de prueba', puesto: 'Auxiliar');
 
   @override

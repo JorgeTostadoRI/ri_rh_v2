@@ -16,6 +16,7 @@ class ContratosPorVencerViewmodel extends ChangeNotifier {
     required this._empleadosRepository,
   }) {
     load = Command0(_load);
+    loadMisPendientes = Command0(_loadMisPendientes);
     subirContratoFirmado = Command1(_subirContratoFirmado);
   }
 
@@ -23,6 +24,12 @@ class ContratosPorVencerViewmodel extends ChangeNotifier {
   final EmpleadosRepository _empleadosRepository;
 
   late final Command0<List<ContratoPorVencerItem>> load;
+
+  /// Pendientes (cualquier jefe): sus empleados de alta manual por evaluar.
+  late final Command0<List<EmpleadoPorEvaluarItem>> loadMisPendientes;
+
+  List<EmpleadoPorEvaluarItem> _misPendientes = const [];
+  List<EmpleadoPorEvaluarItem> get misPendientes => _misPendientes;
 
   /// Archiva el contrato nuevo ya firmado en el expediente; el empleado sale
   /// de la lista (ya es indeterminado).
@@ -40,6 +47,15 @@ class ContratosPorVencerViewmodel extends ChangeNotifier {
         _items = result.value;
     }
     notifyListeners();
+    return result;
+  }
+
+  Future<Result<List<EmpleadoPorEvaluarItem>>> _loadMisPendientes() async {
+    final result = await _empleadosRepository.getMisEvaluacionesPendientes();
+    if (result case Ok(:final value)) {
+      _misPendientes = value;
+      notifyListeners();
+    }
     return result;
   }
 

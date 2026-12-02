@@ -5,6 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:ri_rh_v2/domain/models/empleados/datos_contrato.dart';
 import 'package:ri_rh_v2/domain/models/empleados/tipo_contrato.dart';
 import 'package:ri_rh_v2/domain/models/vacantes/formato_baja.dart';
+import 'package:ri_rh_v2/ui/vacantes/widgets/contratos_manuales_pendientes.dart';
 import 'package:ri_rh_v2/ui/vacantes/widgets/formato_baja_card.dart';
 import 'package:ri_rh_v2/ui/vacantes/widgets/fase2_progress_panel.dart';
 import 'package:go_router/go_router.dart';
@@ -101,6 +102,10 @@ User? _usuarioSesion;
 
 /// En qué va el formato de baja del no renovado de Reclutamiento.
 String? _formatoBajaEstado;
+
+/// Las pruebas de candidatos no quieren las tarjetas de RH de los empleados
+/// de alta manual en Pendientes (también tienen "Llenar formato de baja").
+bool _sinContratosManuales = false;
 
 Departamento _depto(int id, String nombre) =>
     Departamento(id: id, nombre: nombre, descripcion: '', presupuesto: 0, divisa: Divisa.MXN);
@@ -284,13 +289,14 @@ class _Empleados implements EmpleadosRepository {
   Future<Result<int>> getEvaluacionesPendientesCount() async => Result.ok(0);
   // Pestaña "Contratos por vencer": uno por cada etapa.
   @override
-  Future<Result<List<ContratoPorVencerItem>>> getContratosPorVencer() async => Result.ok([
+  Future<Result<List<ContratoPorVencerItem>>> getContratosPorVencer() async => Result.ok(_sinContratosManuales ? [] : [
     (
       id: 30, nombreCompleto: 'Luis Alberto Hernández Ochoa', puesto: 'Auxiliar de almacén',
       tipoContrato: TipoContrato.prueba, fechaTerminacion: DateTime(2026, 12, 4), jefe: 'Jorge Tostado',
       etapa: EtapaContratoPorVencer.evaluacionPendiente, evaluacionNotificadaEn: DateTime(2026, 11, 27),
       evaluacionMotivo: '', evaluacionRespondidaEn: null, contratoSolicitadoEn: null,
       formatoBaja: null, formatoBajaLlenoUrl: null, finiquitoUrl: null, enProcesoFiniquito: false,
+      evaluacionTokenJefe: 'tok-30', fechaAlta: DateTime(2026, 11, 4), turno: null,
     ),
     (
       id: 31, nombreCompleto: 'Karla Daniela Fuentes Rivera', puesto: 'Recepcionista',
@@ -300,6 +306,7 @@ class _Empleados implements EmpleadosRepository {
       contratoSolicitadoEn: null,
       formatoBaja: FormatoBajaEstado.pendiente, formatoBajaLlenoUrl: null, finiquitoUrl: null,
       enProcesoFiniquito: false,
+      evaluacionTokenJefe: null, fechaAlta: DateTime(2026, 9, 1), turno: null,
     ),
     // No renovado que ya pasó a proceso de finiquito: esperan el finiquito.
     (
@@ -310,6 +317,7 @@ class _Empleados implements EmpleadosRepository {
       contratoSolicitadoEn: null,
       formatoBaja: FormatoBajaEstado.conContadores, formatoBajaLlenoUrl: 'https://x/lleno.pdf', finiquitoUrl: null,
       enProcesoFiniquito: true,
+      evaluacionTokenJefe: null, fechaAlta: DateTime(2026, 9, 1), turno: null,
     ),
     // Continúa: uno sin sus datos del contrato y otro ya pedido a las abogadas.
     (
@@ -318,6 +326,7 @@ class _Empleados implements EmpleadosRepository {
       etapa: EtapaContratoPorVencer.renovar, evaluacionNotificadaEn: DateTime(2026, 12, 1),
       evaluacionMotivo: '', evaluacionRespondidaEn: DateTime(2026, 12, 2), contratoSolicitadoEn: null,
       formatoBaja: null, formatoBajaLlenoUrl: null, finiquitoUrl: null, enProcesoFiniquito: false,
+      evaluacionTokenJefe: null, fechaAlta: DateTime(2026, 9, 1), turno: null,
     ),
     (
       id: 34, nombreCompleto: 'Pedro Ramírez Soto', puesto: 'Chofer',
@@ -326,6 +335,7 @@ class _Empleados implements EmpleadosRepository {
       evaluacionMotivo: '', evaluacionRespondidaEn: DateTime(2026, 12, 1),
       contratoSolicitadoEn: DateTime(2026, 12, 2, 10),
       formatoBaja: null, formatoBajaLlenoUrl: null, finiquitoUrl: null, enProcesoFiniquito: false,
+      evaluacionTokenJefe: null, fechaAlta: DateTime(2026, 9, 1), turno: null,
     ),
     (
       id: 32, nombreCompleto: 'Mario Iván Castro Lugo', puesto: 'Soldador',
@@ -333,6 +343,16 @@ class _Empleados implements EmpleadosRepository {
       etapa: EtapaContratoPorVencer.enCurso, evaluacionNotificadaEn: null,
       evaluacionMotivo: '', evaluacionRespondidaEn: null, contratoSolicitadoEn: null,
       formatoBaja: null, formatoBajaLlenoUrl: null, finiquitoUrl: null, enProcesoFiniquito: false,
+      evaluacionTokenJefe: null, fechaAlta: DateTime(2026, 9, 1), turno: null,
+    ),
+  ]);
+  // Pendientes: un empleado de alta manual que el usuario tiene que evaluar.
+  @override
+  Future<Result<List<EmpleadoPorEvaluarItem>>> getMisEvaluacionesPendientes() async => Result.ok([
+    (
+      id: 30, nombreCompleto: 'Luis Alberto Hernández Ochoa', puesto: 'Auxiliar de almacén',
+      tipoContrato: TipoContrato.prueba, fechaTerminacion: DateTime(2026, 12, 4), evaluacionToken: 'tok-30',
+      fechaAlta: DateTime(2026, 11, 4), turno: null,
     ),
   ]);
   // "Datos del contrato" de un alta manual que continúa: lo del expediente,
@@ -1470,6 +1490,8 @@ void main() {
 
   testWidgets('el contratado que ya no labora muestra el aviso en lugar de quedarse solo con "Contratado"',
       (tester) async {
+    _sinContratosManuales = true;
+    addTearDown(() => _sinContratosManuales = false);
     for (final movil in [false, true]) {
       await abrirReclutamiento(tester, movil: movil);
       final aviso = find.widgetWithText(ChipSinLaborar, movil ? 'No se renovó' : 'No se renovó · Proceso de finiquito');
@@ -1494,6 +1516,8 @@ void main() {
 
   testWidgets('no renovado sin formato de baja: RH ve "Llenar formato de baja" y el motivo; Dirección no',
       (tester) async {
+    _sinContratosManuales = true;
+    addTearDown(() => _sinContratosManuales = false);
     _formatoBajaEstado = 'pendiente';
     addTearDown(() => _formatoBajaEstado = null);
     for (final movil in [false, true]) {
@@ -1521,6 +1545,8 @@ void main() {
   });
 
   testWidgets('no renovado: abogadas -> contadores -> finiquito (6 pasos)', (tester) async {
+    _sinContratosManuales = true;
+    addTearDown(() => _sinContratosManuales = false);
     addTearDown(() => _formatoBajaEstado = null);
     StepTimeline pasos() => tester.widget<StepTimeline>(
         find.descendant(of: find.byType(Fase2PasosSinLaborar), matching: find.byType(StepTimeline)));
@@ -1588,35 +1614,160 @@ void main() {
     await _cerrar(tester);
   });
 
-  testWidgets('pestaña Contratos por vencer: estado, motivo y fechas en computadora y celular', (tester) async {
+  testWidgets('pestaña Contratos por vencer: solo consulta, sin botones', (tester) async {
     for (final movil in [false, true]) {
       await abrirReclutamiento(tester, movil: movil);
       await pestana(tester, 'Contratos por vencer');
+      // La etiqueta de cada etapa; nada que se conteste o se llene aquí.
       expect(find.text('Evaluación pendiente'), findsOneWidget);
+      expect(find.byType(ActionChip), findsNothing);
       expect(find.text('Se le avisó a su jefe el 27/11/2026'), findsOneWidget);
       expect(find.text('No renovar'), findsNWidgets(2));
       expect(find.textContaining('Motivo: No cumplió con las metas del periodo'), findsOneWidget);
       expect(find.text('En curso'), findsOneWidget);
       expect(find.text('Sin jefe directo'), findsOneWidget);
       expect(find.text('Vence el 04/12/2026'), findsOneWidget);
-      // Continúa: sin datos del contrato, o ya pedido a las abogadas.
       expect(find.textContaining('Faltan sus datos del contrato'), findsOneWidget);
-      expect(find.text('Datos del contrato'), findsOneWidget);
       expect(find.textContaining('Solicitud de contrato enviada a las abogadas el 02/12/2026'), findsOneWidget);
-      expect(find.text('Ver datos'), findsOneWidget);
-      expect(find.text('Subir contrato firmado'), findsOneWidget);
-      // No renovados: falta el formato, o ya en proceso de finiquito
-      // esperando a los contadores.
       expect(find.textContaining('Falta llenar el formato de baja para avisar a las abogadas'), findsOneWidget);
-      expect(find.text('Llenar formato de baja'), findsOneWidget);
       expect(find.textContaining('Esperando que los contadores suban el finiquito'), findsOneWidget);
       expect(find.text('Proceso de finiquito'), findsOneWidget);
-      expect(find.byType(VerFormatoLlenoBoton), findsOneWidget);
+      for (final boton in ['Datos del contrato', 'Ver datos', 'Subir contrato firmado', 'Llenar formato de baja']) {
+        expect(find.text(boton), findsNothing, reason: boton);
+      }
+      expect(find.byType(VerFormatoLlenoBoton), findsNothing);
+      // Todos llevan a Pendientes menos el que sigue en curso.
       if (movil) {
+        expect(find.text('Ver en Pendientes ›'), findsNWidgets(5));
         // Los bloques uno debajo de otro, como en Practicantes.
         expect(tester.getTopLeft(find.text('Vence el 04/12/2026')).dy,
             greaterThan(tester.getBottomLeft(find.text('Luis Alberto Hernández Ochoa')).dy));
+      } else {
+        expect(find.byTooltip('Ver en Pendientes'), findsNWidgets(5));
       }
+      expect(tester.takeException(), isNull);
+      await _cerrar(tester);
+    }
+  });
+
+  testWidgets('Contratos por vencer: el renglón lleva a la tarjeta del empleado en Pendientes', (tester) async {
+    for (final movil in [false, true]) {
+      await abrirReclutamiento(tester, movil: movil);
+      await pestana(tester, 'Contratos por vencer');
+      final renglon = find.text('Rosa Elena Vargas Núñez');
+      await tester.ensureVisible(renglon);
+      await tester.pumpAndSettle();
+      await tester.tap(renglon);
+      await tester.pumpAndSettle();
+      // Ya en Pendientes, con su tarjeta a la vista y resaltada.
+      expect(find.text('En curso'), findsNothing);
+      final nombre = find.text('Rosa Elena Vargas Núñez');
+      expect(nombre, findsOneWidget);
+      expect(tester.getRect(nombre).top, inInclusiveRange(0, (movil ? _celular : _computadora).height));
+      final tarjeta = find.ancestor(of: nombre, matching: find.byType(TarjetaEmpleadoManual));
+      expect(tester.widget<TarjetaEmpleadoManual>(tarjeta).resaltada, isTrue);
+      expect(find.descendant(of: tarjeta, matching: find.text('Ver formato lleno')), findsOneWidget);
+      // Se le quita el resaltado.
+      await tester.pump(const Duration(seconds: 4));
+      await tester.pumpAndSettle();
+      expect(tester.widget<TarjetaEmpleadoManual>(tarjeta).resaltada, isFalse);
+      expect(tester.takeException(), isNull);
+      await _cerrar(tester);
+    }
+  });
+
+  testWidgets('Practicantes: el renglón lleva a la solicitud de su contratación', (tester) async {
+    for (final movil in [false, true]) {
+      await abrirReclutamiento(tester, movil: movil);
+      await pestana(tester, 'Practicantes');
+      // Ana tiene su solicitud de contratación en Pendientes; Luis todavía no
+      // tiene nada a dónde ir.
+      if (movil) {
+        expect(find.text('Ver en Pendientes ›'), findsOneWidget);
+      } else {
+        expect(find.byTooltip('Ver en Pendientes'), findsOneWidget);
+      }
+      await tester.tap(find.text('Ana Sofía Ramírez Castañeda').first);
+      await tester.pumpAndSettle();
+      // Ya en Pendientes, con la tarjeta de su solicitud resaltada y a la vista.
+      final resaltada = find.byWidgetPredicate((w) => w is Container && w.foregroundDecoration == bordeResaltado);
+      expect(resaltada, findsOneWidget);
+      final justificacion = find.descendant(
+        of: resaltada,
+        matching: find.text('Justificación: Buen desempeño durante sus prácticas.'),
+      );
+      expect(justificacion, findsOneWidget);
+      expect(tester.getRect(justificacion).top, inInclusiveRange(0, (movil ? _celular : _computadora).height));
+      await tester.pump(const Duration(seconds: 4));
+      await tester.pumpAndSettle();
+      expect(resaltada, findsNothing);
+      expect(tester.takeException(), isNull);
+      await _cerrar(tester);
+    }
+  });
+
+  testWidgets('Pendientes de RH: los de alta manual que ya contestó su jefe, con sus botones', (tester) async {
+    for (final movil in [false, true]) {
+      await abrirReclutamiento(tester, movil: movil);
+      Finder tarjetaDe(String nombre) =>
+          find.ancestor(of: find.text(nombre, skipOffstage: false), matching: find.byType(TarjetaEmpleadoManual));
+      Finder en(String nombre, String texto) =>
+          find.descendant(of: tarjetaDe(nombre), matching: find.text(texto, skipOffstage: false));
+
+      // Uno por cada empleado al que su jefe ya contestó (el que espera al
+      // jefe y el que sigue en curso no tienen tarjeta de RH).
+      expect(find.byType(TarjetaEmpleadoManual, skipOffstage: false), findsNWidgets(5));
+      expect(tarjetaDe('Mario Iván Castro Lugo'), findsNothing);
+      // Encabezado como una solicitud: puesto y fecha de alta.
+      expect(en('Ana Sofía Pérez Gil', 'Auxiliar contable'), findsOneWidget);
+      expect(en('Ana Sofía Pérez Gil', DateFormat.yMMMMd().format(DateTime(2026, 9, 1))), findsOneWidget);
+      // Continúa: sin datos del contrato, o ya pedido a las abogadas.
+      expect(en('Ana Sofía Pérez Gil', 'Renovar contrato'), findsOneWidget);
+      expect(en('Ana Sofía Pérez Gil', 'Datos del contrato'), findsOneWidget);
+      expect(en('Pedro Ramírez Soto', 'Ver datos'), findsOneWidget);
+      expect(en('Pedro Ramírez Soto', 'Subir contrato firmado'), findsOneWidget);
+      // No renovados: falta el formato, o esperando a los contadores.
+      expect(en('Karla Daniela Fuentes Rivera', 'No renovar'), findsOneWidget);
+      expect(en('Karla Daniela Fuentes Rivera', 'Llenar formato de baja'), findsOneWidget);
+      expect(en('Rosa Elena Vargas Núñez', 'Esperando que los contadores suban el finiquito'), findsOneWidget);
+      expect(en('Rosa Elena Vargas Núñez', 'Ver formato lleno'), findsOneWidget);
+      final pasos = tester.widget<StepTimeline>(
+        find.descendant(of: tarjetaDe('Rosa Elena Vargas Núñez'), matching: find.byType(StepTimeline)),
+      );
+      expect(pasos.currentStep, 3);
+      expect(pasos.stepLabels!.last, 'Finiquito recibido');
+      expect(tester.takeException(), isNull);
+      await _cerrar(tester);
+    }
+
+    // Dirección no las ve.
+    await abrirReclutamiento(tester, movil: false, depto: 'Direccion');
+    expect(find.text('Karla Daniela Fuentes Rivera', skipOffstage: false), findsNothing);
+    await _cerrar(tester);
+  });
+
+  testWidgets('Pendientes: el empleado de alta manual por evaluar se ve como una solicitud con su candidato',
+      (tester) async {
+    for (final movil in [false, true]) {
+      await abrirReclutamiento(tester, movil: movil);
+      expect(find.text('Auxiliar de almacén'), findsOneWidget);
+      // Como el encabezado de una solicitud: su fecha de alta (y su turno, si
+      // tiene); nada que diga "alta manual".
+      expect(find.text(DateFormat.yMMMMd().format(DateTime(2026, 11, 4))), findsOneWidget);
+      expect(find.textContaining('Alta manual'), findsNothing);
+      expect(find.textContaining('vence el 04/12/2026'), findsOneWidget);
+      expect(find.text('Luis Alberto Hernández Ochoa'), findsOneWidget);
+      // El chip para contestarla, dentro del renglón del empleado (hay otros
+      // chips de candidatos y practicantes en Pendientes).
+      final renglon = find.ancestor(
+        of: find.text('Luis Alberto Hernández Ochoa'),
+        matching: find.byWidgetPredicate((w) => w is Container && w.margin == const EdgeInsets.only(top: 4)),
+      );
+      expect(
+        find.descendant(of: renglon, matching: find.widgetWithText(ActionChip, 'Evaluación pendiente')),
+        findsOneWidget,
+      );
+      expect(find.textContaining('Contesta si se renueva su contrato'), findsOneWidget);
       expect(tester.takeException(), isNull);
       await _cerrar(tester);
     }

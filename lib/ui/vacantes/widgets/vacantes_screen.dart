@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
@@ -22,6 +24,7 @@ import 'package:ri_rh_v2/ui/vacantes/widgets/fase2_altas_imss_section.dart';
 import 'package:ri_rh_v2/ui/vacantes/widgets/fase2_progress_panel.dart';
 import 'package:ri_rh_v2/ui/vacantes/widgets/iniciar_candidato_dialog.dart';
 import 'package:ri_rh_v2/ui/vacantes/widgets/iniciar_contratacion_practicante_dialog.dart';
+import 'package:ri_rh_v2/ui/vacantes/widgets/contratos_manuales_pendientes.dart';
 import 'package:ri_rh_v2/ui/vacantes/widgets/contratos_por_vencer_section.dart';
 import 'package:ri_rh_v2/ui/vacantes/widgets/practicantes_seguimiento_section.dart';
 import 'package:ri_rh_v2/ui/vacantes/widgets/retroalimentacion_dialog.dart';
@@ -56,6 +59,22 @@ class VacantesScreen extends StatefulWidget {
 class _VacantesScreenState extends State<VacantesScreen> {
   _Tab _tab = _Tab.pendientes;
 
+  /// Tarjetas a las que se llega desde las pestañas "Practicantes" y
+  /// "Contratos por vencer" (y se resaltan un momento). Llaves aparte para
+  /// la del jefe y la de RH de un empleado: mientras se recargan, un mismo
+  /// empleado podría estar un momento en las dos listas.
+  final _llavesEvaluar = <int, GlobalKey>{};
+  final _llavesRH = <int, GlobalKey>{};
+  final _llavesSolicitud = <int, GlobalKey>{};
+  final _llavesPracticante = <int, GlobalKey>{};
+  GlobalKey _llaveEvaluar(int empleadoId) => _llavesEvaluar.putIfAbsent(empleadoId, GlobalKey.new);
+  GlobalKey _llaveRH(int empleadoId) => _llavesRH.putIfAbsent(empleadoId, GlobalKey.new);
+  GlobalKey _llaveSolicitud(int solicitudId) => _llavesSolicitud.putIfAbsent(solicitudId, GlobalKey.new);
+  GlobalKey _llavePracticante(int practicanteId) => _llavesPracticante.putIfAbsent(practicanteId, GlobalKey.new);
+  GlobalKey? _resaltada;
+  Timer? _quitarResaltado;
+  bool _contratosCargados = false;
+
   /// RH ve todas las pestañas; Dirección solo Pendientes e Historial.
   List<_Tab> get _tabs => [
     _Tab.pendientes,
@@ -75,6 +94,11 @@ class _VacantesScreenState extends State<VacantesScreen> {
     widget.viewmodel.reenviarInvitacion.addListener(_onReenviarInvitacion);
     widget.viewmodel.cancelarCandidato.addListener(_onCancelarCandidato);
     widget.seguimientoPracticantesViewmodel.loadMisPendientes.execute();
+    widget.contratosPorVencerViewmodel.loadMisPendientes.execute();
+    // RH: sus pendientes de empleados de alta manual (en cuanto se sabe
+    // que es RH).
+    widget.viewmodel.addListener(_cargarContratosSiEsRH);
+    _cargarContratosSiEsRH(redibujar: false);
     if (widget.pestanaInicial == Routes.pestanaContratos && _tabs.contains(_Tab.contratos)) {
       _tab = _Tab.contratos;
     }
@@ -90,7 +114,65 @@ class _VacantesScreenState extends State<VacantesScreen> {
     widget.viewmodel.iniciarContratacionPracticante.removeListener(_onIniciarContratacionPracticante);
     widget.viewmodel.reenviarInvitacion.removeListener(_onReenviarInvitacion);
     widget.viewmodel.cancelarCandidato.removeListener(_onCancelarCandidato);
+    widget.viewmodel.removeListener(_cargarContratosSiEsRH);
+    _quitarResaltado?.cancel();
     super.dispose();
+  }
+
+  void _cargarContratosSiEsRH({bool redibujar = true}) {
+    if (_contratosCargados || !widget.viewmodel.esRH) return;
+    _contratosCargados = true;
+    widget.contratosPorVencerViewmodel.load.execute();
+    // Que aparezcan sus tarjetas aunque se haya sabido después de dibujar.
+    if (redibujar && mounted) setState(() {});
+  }
+
+  /// Cambia a `tab`, baja hasta la tarjeta y la resalta un momento.
+  void _irATarjeta(_Tab tab, GlobalKey llave) {
+    setState(() {
+      _tab = tab;
+      _resaltada = llave;
+    });
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      final tarjeta = llave.currentContext;
+      if (tarjeta != null && tarjeta.mounted) {
+        Scrollable.ensureVisible(tarjeta, duration: const Duration(milliseconds: 400), alignment: 0.1);
+      }
+    });
+    _quitarResaltado?.cancel();
+    _quitarResaltado = Timer(const Duration(seconds: 3), () {
+      if (mounted) setState(() => _resaltada = null);
+    });
+  }
+
+  /// "Contratos por vencer" → su tarjeta en Pendientes: la de RH si el jefe
+  /// ya contestó, si no la de su evaluación pendiente (el usuario es su jefe).
+  void _irATarjetaEmpleado(int empleadoId) {
+    final item = widget.contratosPorVencerViewmodel.items?.where((i) => i.id == empleadoId).firstOrNull;
+    final deRH = item != null && ContratosManualesPendientes.tieneTarjeta(item);
+    _irATarjeta(_Tab.pendientes, deRH ? _llaveRH(empleadoId) : _llaveEvaluar(empleadoId));
+  }
+
+  /// Pendientes para RH: hasta que termina todo el proceso de la solicitud;
+  /// para Dirección, solo mientras no la aprueba o rechaza.
+  bool _estaEnHistorial(SolicitudVacante s) =>
+      widget.viewmodel.esDireccion ? s.estatus != EstatusVacante.pendiente : s.enHistorial;
+
+  /// Pestaña "Practicantes" → lo suyo en Reclutamiento: la solicitud de su
+  /// contratación (en Pendientes, o en Historial si ya terminó), o si el
+  /// usuario es su jefe, su evaluación pendiente. null si no tiene nada.
+  ({String pestana, VoidCallback ir})? _destinoPracticante(int practicanteId) {
+    final suyas = widget.viewmodel.solicitudes.where((s) => s.practicante == practicanteId).toList();
+    final solicitud = suyas.where((s) => !_estaEnHistorial(s)).firstOrNull ?? suyas.lastOrNull;
+    if (solicitud != null && solicitud.id != null) {
+      final tab = _estaEnHistorial(solicitud) ? _Tab.historial : _Tab.pendientes;
+      if (!_tabs.contains(tab)) return null;
+      return (pestana: tab.label, ir: () => _irATarjeta(tab, _llaveSolicitud(solicitud.id!)));
+    }
+    if (widget.seguimientoPracticantesViewmodel.misPendientes.any((p) => p.id == practicanteId)) {
+      return (pestana: _Tab.pendientes.label, ir: () => _irATarjeta(_Tab.pendientes, _llavePracticante(practicanteId)));
+    }
+    return null;
   }
 
   void _onCreateBatch() {
@@ -440,12 +522,38 @@ class _VacantesScreenState extends State<VacantesScreen> {
               if (_tab == _Tab.altasImss)
                 Fase2AltasImssSection(viewmodel: widget.altasImssViewmodel)
               else if (_tab == _Tab.practicantes)
-                PracticantesSeguimientoSection(viewmodel: widget.seguimientoPracticantesViewmodel)
+                PracticantesSeguimientoSection(
+                  viewmodel: widget.seguimientoPracticantesViewmodel,
+                  destino: _destinoPracticante,
+                )
               else if (_tab == _Tab.contratos)
-                ContratosPorVencerSection(viewmodel: widget.contratosPorVencerViewmodel)
+                ContratosPorVencerSection(
+                  viewmodel: widget.contratosPorVencerViewmodel,
+                  onVerEnPendientes: _irATarjetaEmpleado,
+                )
               else ...[
               if (_tab == _Tab.pendientes)
-                _PracticantesPorEvaluar(viewmodel: widget.seguimientoPracticantesViewmodel),
+                _PracticantesPorEvaluar(
+                  viewmodel: widget.seguimientoPracticantesViewmodel,
+                  llave: _llavePracticante,
+                  resaltada: _resaltada,
+                ),
+              if (_tab == _Tab.pendientes)
+                _EmpleadosPorEvaluar(
+                  viewmodel: widget.contratosPorVencerViewmodel,
+                  turnoNombre: widget.viewmodel.horarioDisplayNombre,
+                  fechaAlta: dateFormat,
+                  llave: _llaveEvaluar,
+                  resaltada: _resaltada,
+                ),
+              if (_tab == _Tab.pendientes && widget.viewmodel.esRH)
+                ContratosManualesPendientes(
+                  viewmodel: widget.contratosPorVencerViewmodel,
+                  turnoNombre: widget.viewmodel.horarioDisplayNombre,
+                  fechaAlta: dateFormat,
+                  llave: _llaveRH,
+                  resaltada: _resaltada,
+                ),
               ListenableBuilder(
                 listenable: Listenable.merge([widget.viewmodel, widget.viewmodel.load]),
                 builder: (context, _) {
@@ -476,11 +584,8 @@ class _VacantesScreenState extends State<VacantesScreen> {
                   // hace, ya va en su Historial (para RH sigue en Pendientes
                   // hasta que termina todo el proceso).
                   final enHistorial = _tab == _Tab.historial;
-                  bool estaEnHistorial(SolicitudVacante s) => widget.viewmodel.esDireccion
-                      ? s.estatus != EstatusVacante.pendiente
-                      : s.enHistorial;
                   final solicitudes =
-                      widget.viewmodel.solicitudes.where((s) => estaEnHistorial(s) == enHistorial).toList();
+                      widget.viewmodel.solicitudes.where((s) => _estaEnHistorial(s) == enHistorial).toList();
                   if (solicitudes.isEmpty) {
                     return Center(
                       child: Column(
@@ -523,12 +628,16 @@ class _VacantesScreenState extends State<VacantesScreen> {
                         if (solicitud.area.isNotEmpty) 'Área: ${solicitud.area}',
                         if (turnoDisplay != null) 'Turno: $turnoDisplay',
                       ];
+                      final llave = solicitud.id == null ? null : _llaveSolicitud(solicitud.id!);
                       return Container(
+                        key: llave,
                         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
                         decoration: BoxDecoration(
                           color: context.rh.superficie,
                           borderRadius: BorderRadius.circular(20),
                         ),
+                        // Se llegó a ella desde la pestaña "Practicantes".
+                        foregroundDecoration: llave != null && llave == _resaltada ? bordeResaltado : null,
                         child: Column(
                           crossAxisAlignment: .start,
                           spacing: 4,
@@ -708,11 +817,15 @@ class _EvaluacionPendienteChip extends StatelessWidget {
 /// esperan su evaluación -- arriba de sus solicitudes en Pendientes. No
 /// se muestra si no tiene ninguno.
 class _PracticantesPorEvaluar extends StatelessWidget {
-  const _PracticantesPorEvaluar({required this.viewmodel});
+  const _PracticantesPorEvaluar({required this.viewmodel, required this.llave, this.resaltada});
 
   static final _fecha = DateFormat('dd/MM/yyyy');
 
   final SeguimientoPracticantesViewmodel viewmodel;
+
+  /// Para llegar a uno desde la pestaña "Practicantes" (y resaltarlo).
+  final GlobalKey Function(int practicanteId) llave;
+  final GlobalKey? resaltada;
 
   @override
   Widget build(BuildContext context) {
@@ -730,10 +843,12 @@ class _PracticantesPorEvaluar extends StatelessWidget {
             children: [
               Text('Practicantes por evaluar', style: TextTheme.of(context).headlineSmall),
               for (final item in items)
-                if (esNavegadorMovil)
-                  _itemMovil(context, item)
-                else
-                Padding(
+                Container(
+                  key: llave(item.id),
+                  foregroundDecoration: llave(item.id) == resaltada ? bordeResaltado : null,
+                  child: esNavegadorMovil
+                      ? _itemMovil(context, item)
+                      : Padding(
                   padding: const EdgeInsets.symmetric(vertical: 6),
                   child: Row(
                     spacing: 12,
@@ -762,8 +877,80 @@ class _PracticantesPorEvaluar extends StatelessWidget {
                     ],
                   ),
                 ),
+                ),
             ],
           ),
+        );
+      },
+    );
+  }
+}
+
+/// Empleados de alta manual de los que el usuario en sesión es jefe directo
+/// y que esperan su evaluación -- arriba de sus solicitudes en Pendientes,
+/// cada uno como la tarjeta de una solicitud con su candidato adentro (ver
+/// [TarjetaEmpleadoManual]). No se muestra si no tiene ninguno.
+class _EmpleadosPorEvaluar extends StatelessWidget {
+  const _EmpleadosPorEvaluar({
+    required this.viewmodel,
+    required this.turnoNombre,
+    required this.fechaAlta,
+    required this.llave,
+    this.resaltada,
+  });
+
+  static final _fecha = DateFormat('dd/MM/yyyy');
+
+  final ContratosPorVencerViewmodel viewmodel;
+
+  /// Mismo nombre de turno que en las solicitudes.
+  final String? Function(int?) turnoNombre;
+
+  /// Mismo formato de fecha que en las solicitudes.
+  final DateFormat fechaAlta;
+
+  /// Para llegar a la tarjeta desde "Contratos por vencer".
+  final GlobalKey Function(int empleadoId) llave;
+  final GlobalKey? resaltada;
+
+  @override
+  Widget build(BuildContext context) {
+    return ListenableBuilder(
+      listenable: viewmodel,
+      builder: (context, _) {
+        final items = viewmodel.misPendientes;
+        if (items.isEmpty) return const SizedBox.shrink();
+        return Column(
+          crossAxisAlignment: .stretch,
+          spacing: 12,
+          children: [
+            for (final item in items)
+              TarjetaEmpleadoManual(
+                key: llave(item.id),
+                puesto: item.puesto,
+                subtitulo: subtituloEmpleadoManual(item.fechaAlta, turnoNombre(item.turno), fechaAlta),
+                estatus: ('Evaluación pendiente', Colors.orange),
+                nombre: item.nombreCompleto,
+                alLadoDelNombre: _EvaluacionPendienteChip(
+                  onPressed: () => context.go(Routes.evaluacionOfToken(item.evaluacionToken)),
+                ),
+                resaltada: llave(item.id) == resaltada,
+                cuerpo: [
+                  const StepTimeline(
+                    length: 3,
+                    currentStep: 1,
+                    stepLabels: ['Contrato', 'Evaluación', 'Respuesta'],
+                  ),
+                  Text(
+                    [
+                      'Contesta si se renueva su contrato',
+                      if (item.fechaTerminacion != null) 'vence el ${_fecha.format(item.fechaTerminacion!)}',
+                    ].join(' · '),
+                    style: TextStyle(fontSize: 11, color: context.rh.etiqueta),
+                  ),
+                ],
+              ),
+          ],
         );
       },
     );

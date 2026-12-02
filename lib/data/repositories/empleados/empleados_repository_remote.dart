@@ -393,6 +393,13 @@ class EmpleadosRepositoryRemote extends EmpleadosRepository {
   }
 
   @override
+  Future<Result<List<EmpleadoPorEvaluarItem>>> getMisEvaluacionesPendientes() async {
+    final result = await _apiClient.getMisEvaluacionesPendientes();
+    if (result case Error()) _log.warning('Failed to get mis evaluaciones pendientes', error: result.error);
+    return result;
+  }
+
+  @override
   Future<Result<DatosContratoEmpleado>> getDatosContrato(int empleadoId) async {
     final result = await _apiClient.getDatosContrato(empleadoId);
     if (result case Error()) {

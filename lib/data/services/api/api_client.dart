@@ -1260,6 +1260,34 @@ class ApiClient {
         formatoBajaLlenoUrl: json['formato_baja_lleno_url'] as String?,
         finiquitoUrl: json['finiquito_url'] as String?,
         enProcesoFiniquito: json['en_proceso_finiquito'] as bool? ?? false,
+        evaluacionTokenJefe: json['evaluacion_token_jefe'] as String?,
+        fechaAlta: json['fecha_alta'] == null ? null : DateTime.parse(json['fecha_alta'] as String),
+        turno: json['turno'] as int?,
+      );
+      return Result.ok((response.data['empleados'] as List).map((e) => parseItem(e)).toList());
+    } on DioException catch (e) {
+      return Result.error(ApiException.fromDioException(e));
+    } on Exception catch (e) {
+      return Result.error(e);
+    } finally {
+      dio.close();
+    }
+  }
+
+  Future<Result<List<EmpleadoPorEvaluarItem>>> getMisEvaluacionesPendientes() async {
+    final dio = _dioFactory();
+    try {
+      _authHeader(dio);
+      final response = await dio.get('/api/rh/empleados/mis-evaluaciones-pendientes/');
+      EmpleadoPorEvaluarItem parseItem(Map<String, dynamic> json) => (
+        id: json['id'] as int,
+        nombreCompleto: json['nombre_completo'] as String,
+        puesto: json['puesto'] as String? ?? '',
+        tipoContrato: TipoContrato.deValor(json['tipo_contrato'] as String?),
+        fechaTerminacion: json['fecha_terminacion'] == null ? null : DateTime.parse(json['fecha_terminacion'] as String),
+        evaluacionToken: json['evaluacion_token'] as String,
+        fechaAlta: json['fecha_alta'] == null ? null : DateTime.parse(json['fecha_alta'] as String),
+        turno: json['turno'] as int?,
       );
       return Result.ok((response.data['empleados'] as List).map((e) => parseItem(e)).toList());
     } on DioException catch (e) {

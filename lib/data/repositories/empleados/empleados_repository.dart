@@ -117,6 +117,10 @@ abstract class EmpleadosRepository {
   /// primero, en qué va su evaluación y qué contestó el jefe.
   Future<Result<List<ContratoPorVencerItem>>> getContratosPorVencer();
 
+  /// Pendientes de Reclutamiento: los empleados de alta manual de los que el
+  /// usuario en sesión es jefe directo y que esperan su evaluación.
+  Future<Result<List<EmpleadoPorEvaluarItem>>> getMisEvaluacionesPendientes();
+
   /// "Datos del contrato" de un empleado de alta manual al que su jefe le
   /// contestó "renovar": lo que RH captura + lo que ya trae el expediente.
   Future<Result<DatosContratoEmpleado>> getDatosContrato(int empleadoId);
@@ -263,4 +267,27 @@ typedef ContratoPorVencerItem = ({
   /// No renovado que ya pasó a proceso de finiquito (sigue en la lista
   /// hasta que se le da de baja).
   bool enProcesoFiniquito,
+  /// Solo para su jefe directo y mientras la evaluación esté pendiente:
+  /// el chip "Evaluación pendiente" para contestarla.
+  String? evaluacionTokenJefe,
+  /// Su fecha de alta en el sistema y el turno (Horario) que tiene
+  /// asignado -- el encabezado de su tarjeta en Pendientes.
+  DateTime? fechaAlta,
+  int? turno,
+});
+
+/// Empleado de alta manual que espera la evaluación del usuario en sesión
+/// (su jefe directo); en Pendientes se dibuja como la tarjeta de una
+/// solicitud con su candidato.
+typedef EmpleadoPorEvaluarItem = ({
+  int id,
+  String nombreCompleto,
+  String puesto,
+  TipoContrato? tipoContrato,
+  DateTime? fechaTerminacion,
+  String evaluacionToken,
+  /// Su fecha de alta en el sistema y el turno (Horario) que tiene
+  /// asignado -- van en el encabezado, como en una solicitud.
+  DateTime? fechaAlta,
+  int? turno,
 });
