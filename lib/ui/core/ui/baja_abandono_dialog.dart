@@ -21,10 +21,15 @@ class BajaAbandonoDialog extends StatefulWidget {
     required this.nombre,
     required this.revisionAbandono,
     required this.bajaPorAbandono,
+    this.fechaBaja,
   });
 
   final int id;
   final String nombre;
+  /// La fecha de baja que ya tiene capturada (al pasarlo a proceso de
+  /// finiquito / de baja): si hay, se prellena con ella en lugar de su
+  /// última checada. Se puede cambiar.
+  final DateTime? fechaBaja;
   final Command1<RevisionAbandono, int> revisionAbandono;
   final Command1<void, BajaAbandonoParams> bajaPorAbandono;
 
@@ -40,7 +45,7 @@ class _BajaAbandonoDialogState extends State<BajaAbandonoDialog> {
   final _justificacion = TextEditingController();
   final _nota = TextEditingController();
   final List<PlatformFile> _evidencias = [];
-  DateTime? _fechaBaja;
+  late DateTime? _fechaBaja = widget.fechaBaja;
 
   @override
   void initState() {
@@ -72,8 +77,9 @@ class _BajaAbandonoDialogState extends State<BajaAbandonoDialog> {
     super.dispose();
   }
 
-  // La fecha de baja se prellena con su última checada -- DateFormField solo
-  // avisa cuando el texto cambia, así que el valor inicial se toma aquí.
+  // Sin fecha de baja capturada, se prellena con su última checada --
+  // DateFormField solo avisa cuando el texto cambia, así que el valor
+  // inicial se toma aquí.
   void _onRevision() {
     final result = widget.revisionAbandono.result;
     if (result is Ok<RevisionAbandono> && _fechaBaja == null && mounted) {
@@ -232,7 +238,10 @@ class _BajaAbandonoDialogState extends State<BajaAbandonoDialog> {
               'inasistencias en su expediente junto con la evidencia.',
             ),
             DateFormField(
-              initialValue: revision.ultimaChecada != null ? _ddMMyy.format(revision.ultimaChecada!) : null,
+              initialValue: switch (widget.fechaBaja ?? revision.ultimaChecada) {
+                final fecha? => _ddMMyy.format(fecha),
+                null => null,
+              },
               decoration: InputDecoration(labelText: 'FECHA DE BAJA'),
               required: true,
               onDateSaved: (value) => setState(() => _fechaBaja = value),

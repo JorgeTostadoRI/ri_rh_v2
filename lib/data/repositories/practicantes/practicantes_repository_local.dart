@@ -52,6 +52,7 @@ class PracticantesRepositoryLocal extends PracticantesRepository {
 
   @override
   Future<Result<String>> cambiarEstado(int practicanteId, StatusPracticante nuevoEstado, {
+    String? motivoBaja,
     DateTime? fechaBaja,
     PlatformFile? cartaLiberacion,
   }) async {

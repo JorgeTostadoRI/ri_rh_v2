@@ -21,8 +21,10 @@ abstract class EmpleadosRepository {
 
   /// Transitions an empleado through its lifecycle (activo, proceso de
   /// finiquito, finiquitado). Returns a confirmation message from the
-  /// backend (e.g. unpaid nominas removed as a side effect).
+  /// backend (e.g. unpaid nominas removed as a side effect). Al pasar a
+  /// proceso de finiquito, `motivoBaja` es obligatorio (lo exige el backend).
   Future<Result<String>> cambiarEstatus(int empleadoId, EmpleadoEstatus nuevoEstatus, {
+    String? motivoBaja,
     DateTime? fechaBaja,
     PlatformFile? cartaRenuncia,
     PlatformFile? finiquitoFirmado,

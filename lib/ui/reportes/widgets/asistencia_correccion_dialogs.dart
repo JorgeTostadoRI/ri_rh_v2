@@ -30,9 +30,8 @@ class EditCodigoDialog extends StatefulWidget {
 }
 
 class _EditCodigoDialogState extends State<EditCodigoDialog> {
-  // TERMINATION ('Baja') no tiene codigo de nomina asociado en el backend
-  // (STATUS_CODE_MAP no la incluye) -- se excluye para no dejar la celda
-  // en blanco a proposito.
+  // TERMINATION ('Baja', "B") no se elige a mano: el backend la pone solo
+  // en los dias que siguen a una baja (ri_rh/reports.py::dias_de_baja).
   // AUTHORIZED_LATE es un estado transitorio/invisible en el reporte de
   // nomina (comparte codigo 'R' con LATE, nunca se distingue en pantalla) --
   // solo lo asigna el sistema mientras espera a que alguien checque, nunca

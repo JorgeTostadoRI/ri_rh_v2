@@ -1030,6 +1030,7 @@ class ApiClient {
 
   Future<Result<String>> cambiarEstatusEmpleado(int id, {
     required String estatus,
+    String? motivoBaja,
     DateTime? fechaBaja,
     PlatformFile? cartaRenuncia,
     PlatformFile? finiquitoFirmado,
@@ -1047,6 +1048,7 @@ class ApiClient {
       );
       final formData = FormData.fromMap({
         'estatus': estatus,
+        if (motivoBaja != null) 'motivo_baja': motivoBaja,
         if (fechaBaja != null) 'fecha_baja': fechaBaja.toShortIsoString(),
         'carta_renuncia': toMultipart(cartaRenuncia),
         'finiquito_firmado': toMultipart(finiquitoFirmado),
@@ -1557,6 +1559,7 @@ class ApiClient {
 
   Future<Result<String>> cambiarEstadoPracticante(int id, {
     required String estado,
+    String? motivoBaja,
     DateTime? fechaBaja,
     PlatformFile? cartaLiberacion,
   }) async {
@@ -1565,6 +1568,7 @@ class ApiClient {
       _authHeader(dio);
       final formData = FormData.fromMap({
         'estado': estado,
+        if (motivoBaja != null) 'motivo_baja': motivoBaja,
         if (fechaBaja != null) 'fecha_baja': fechaBaja.toShortIsoString(),
         if (cartaLiberacion != null) 'carta_liberacion': MultipartFile.fromBytes(
           cartaLiberacion.bytes!,

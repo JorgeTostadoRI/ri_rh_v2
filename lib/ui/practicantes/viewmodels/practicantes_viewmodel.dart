@@ -12,12 +12,15 @@ class CambiarEstadoPracticanteParams {
   const CambiarEstadoPracticanteParams({
     required this.practicanteId,
     required this.nuevoEstado,
+    this.motivoBaja,
     this.fechaBaja,
     this.cartaLiberacion,
   });
 
   final int practicanteId;
   final StatusPracticante nuevoEstado;
+  /// Obligatorio al pasar a proceso de baja.
+  final String? motivoBaja;
   final DateTime? fechaBaja;
   final PlatformFile? cartaLiberacion;
 }
@@ -72,6 +75,7 @@ class PracticantesViewmodel extends ChangeNotifier {
     final result = await _practicantesRepository.cambiarEstado(
       params.practicanteId,
       params.nuevoEstado,
+      motivoBaja: params.motivoBaja,
       fechaBaja: params.fechaBaja,
       cartaLiberacion: params.cartaLiberacion,
     );

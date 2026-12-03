@@ -1,5 +1,6 @@
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
+import 'package:intl/intl.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:provider/provider.dart';
 import 'package:ri_rh_v2/data/repositories/auth/auth_repository.dart';
@@ -9,6 +10,7 @@ import 'package:ri_rh_v2/domain/models/practicante/practicante.dart';
 import 'package:ri_rh_v2/ui/core/ui/baja_abandono_dialog.dart';
 import 'package:ri_rh_v2/ui/core/ui/credenciales_dialog.dart';
 import 'package:ri_rh_v2/ui/core/ui/form/date_form_field.dart';
+import 'package:ri_rh_v2/ui/core/ui/motivo_baja_field.dart';
 import 'package:ri_rh_v2/ui/core/ui/snack_bar.dart';
 import 'package:ri_rh_v2/ui/practicantes/viewmodels/practicantes_viewmodel.dart';
 import 'package:ri_rh_v2/utils/command.dart';
@@ -71,6 +73,7 @@ class PracticanteActionsMenu extends StatelessWidget {
         value: () => showDialog(
           context: context,
           builder: (context) => BajaAbandonoDialog(
+            fechaBaja: practicante.base.finalizadoEn,
             id: practicante.base.id,
             nombre: practicante.base.nombre,
             revisionAbandono: revisionAbandono,
@@ -200,6 +203,14 @@ class _ConfirmProcesoBajaDialog extends StatefulWidget {
 }
 
 class _ConfirmProcesoBajaDialogState extends State<_ConfirmProcesoBajaDialog> {
+  final _formKey = GlobalKey<FormState>();
+  // Prellenado si su jefe ya contestó "Terminar" o Dirección rechazó su
+  // contratación (ver Practicante.motivoBajaSugerido).
+  late final _motivo = TextEditingController(text: widget.practicante.motivoBajaSugerido);
+  // DateFormField solo avisa cuando cambia el texto: se arranca con la
+  // prellenada.
+  late DateTime? _fechaBaja = widget.practicante.fechaBajaSugerida;
+
   @override
   void initState() {
     super.initState();
@@ -209,7 +220,19 @@ class _ConfirmProcesoBajaDialogState extends State<_ConfirmProcesoBajaDialog> {
   @override
   void dispose() {
     widget.cambiarEstado.removeListener(_onResult);
+    _motivo.dispose();
     super.dispose();
+  }
+
+  void _confirmar() {
+    if (!_formKey.currentState!.validate()) return;
+    _formKey.currentState!.save();
+    widget.cambiarEstado.execute(CambiarEstadoPracticanteParams(
+      practicanteId: widget.practicante.base.id,
+      nuevoEstado: StatusPracticante.procesoBaja,
+      motivoBaja: _motivo.text.trim(),
+      fechaBaja: _fechaBaja,
+    ));
   }
 
   void _onResult() {
@@ -247,11 +270,27 @@ class _ConfirmProcesoBajaDialogState extends State<_ConfirmProcesoBajaDialog> {
               : null,
           title: Text('Pasar a proceso de baja'),
           content: SizedBox(
-            width: 380,
-            child: Text(
-              '¿Confirmas que ${widget.practicante.base.nombre} pasa a proceso de baja? '
-              'Dejará de calcularse su asistencia y de generarse su nómina, y ya no podrá regresar a alta. '
-              'La fecha de baja y la carta de liberación se piden al pasarlo a inactivo.'
+            width: 460,
+            child: Form(
+              key: _formKey,
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                spacing: 16,
+                children: [
+                  Text(
+                    '¿Confirmas que ${widget.practicante.base.nombre} pasa a proceso de baja? '
+                    'Dejará de calcularse su asistencia y de generarse su nómina, y ya no podrá regresar a alta. '
+                    'La fecha de baja y la carta de liberación se piden al pasarlo a inactivo.'
+                  ),
+                  FechaBajaField(
+                    sugerida: widget.practicante.fechaBajaSugerida,
+                    onSaved: (fecha) => _fechaBaja = fecha,
+                    enabled: !running,
+                  ),
+                  MotivoBajaField(controller: _motivo, enabled: !running),
+                ],
+              ),
             ),
           ),
           actions: [
@@ -260,10 +299,7 @@ class _ConfirmProcesoBajaDialogState extends State<_ConfirmProcesoBajaDialog> {
               child: Text('Cancelar'),
             ),
             ElevatedButton(
-              onPressed: running ? null : () => widget.cambiarEstado.execute(CambiarEstadoPracticanteParams(
-                practicanteId: widget.practicante.base.id,
-                nuevoEstado: StatusPracticante.procesoBaja,
-              )),
+              onPressed: running ? null : _confirmar,
               child: running
                   ? SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2))
                   : Text('Confirmar'),
@@ -289,7 +325,9 @@ class _BajaDialog extends StatefulWidget {
 }
 
 class _BajaDialogState extends State<_BajaDialog> {
-  DateTime? _fechaBaja;
+  // La que se capturó al pasarlo a proceso de baja (DateFormField solo
+  // avisa cuando cambia el texto).
+  late DateTime? _fechaBaja = widget.practicante.base.finalizadoEn;
   PlatformFile? _cartaLiberacion;
 
   @override
@@ -361,6 +399,10 @@ class _BajaDialogState extends State<_BajaDialog> {
                   'Se eliminarán las nóminas pendientes de pago que tenga registradas.'
                 ),
                 DateFormField(
+                  // La que se capturó al pasarlo a proceso de baja.
+                  initialValue: widget.practicante.base.finalizadoEn == null
+                      ? null
+                      : DateFormat('dd/MM/yy').format(widget.practicante.base.finalizadoEn!),
                   decoration: InputDecoration(labelText: 'FECHA DE BAJA'),
                   onDateSaved: (value) => _fechaBaja = value,
                 ),

@@ -36,6 +36,11 @@ _EmpleadoApiModel _$EmpleadoApiModelFromJson(
       ? null
       : DateTime.parse(json['fecha_baja'] as String),
   bajaPorAbandono: json['baja_por_abandono'] as bool? ?? false,
+  motivoBaja: json['motivo_baja'] as String? ?? '',
+  motivoBajaSugerido: json['motivo_baja_sugerido'] as String? ?? '',
+  fechaBajaSugerida: json['fecha_baja_sugerida'] == null
+      ? null
+      : DateTime.parse(json['fecha_baja_sugerida'] as String),
   ineUrl: json['identificacion_oficial'] as String?,
   actaNacimientoUrl: json['acta_nacimiento'] as String?,
   constanciaEstudioUrl: json['constancia_estudio'] as String?,
@@ -97,6 +102,9 @@ Map<String, dynamic> _$EmpleadoApiModelToJson(_EmpleadoApiModel instance) =>
       'fecha_alta': instance.registeredAt?.toIso8601String(),
       'fecha_baja': instance.terminatedAt?.toIso8601String(),
       'baja_por_abandono': instance.bajaPorAbandono,
+      'motivo_baja': instance.motivoBaja,
+      'motivo_baja_sugerido': instance.motivoBajaSugerido,
+      'fecha_baja_sugerida': instance.fechaBajaSugerida?.toIso8601String(),
       'identificacion_oficial': instance.ineUrl,
       'acta_nacimiento': instance.actaNacimientoUrl,
       'constancia_estudio': instance.constanciaEstudioUrl,

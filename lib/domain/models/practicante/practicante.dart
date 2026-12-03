@@ -25,6 +25,15 @@ abstract class Practicante with _$Practicante {
     DateTime? fechaTerminacion,
     /// De baja con "Forzar baja por abandono" (sin carta de liberación).
     @Default(false) bool bajaPorAbandono,
+    /// Por qué se fue: lo escribe RH al pasarlo a proceso de baja o se llena
+    /// solo en la terminación de prácticas. Sale en el correo de incidencias.
+    @Default('') String motivoBaja,
+    /// Con lo que se prellena el motivo al pasarlo a proceso de baja (ej.
+    /// "Terminación de prácticas: ..."); '' si no hay nada que proponer.
+    @Default('') String motivoBajaSugerido,
+    /// Con lo que se prellena la fecha de baja (su fecha de terminación, que
+    /// ya cuenta como baja); null si nada.
+    DateTime? fechaBajaSugerida,
   }) = _Practicante;
 
   factory Practicante.fromApiModel({
@@ -106,6 +115,9 @@ abstract class Practicante with _$Practicante {
       credencialesGeneradas: model.credencialesGeneradas,
       fechaTerminacion: model.fechaTerminacion,
       bajaPorAbandono: model.bajaPorAbandono,
+      motivoBaja: model.motivoBaja,
+      motivoBajaSugerido: model.motivoBajaSugerido,
+      fechaBajaSugerida: model.fechaBajaSugerida,
     );
   }
 }

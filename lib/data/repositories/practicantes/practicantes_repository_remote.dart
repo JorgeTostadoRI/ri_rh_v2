@@ -146,12 +146,14 @@ class PracticantesRepositoryRemote extends PracticantesRepository {
 
   @override
   Future<Result<String>> cambiarEstado(int practicanteId, StatusPracticante nuevoEstado, {
+    String? motivoBaja,
     DateTime? fechaBaja,
     PlatformFile? cartaLiberacion,
   }) async {
     final result = await _apiClient.cambiarEstadoPracticante(
       practicanteId,
       estado: _estadoToApiValue(nuevoEstado),
+      motivoBaja: motivoBaja,
       fechaBaja: fechaBaja,
       cartaLiberacion: cartaLiberacion,
     );

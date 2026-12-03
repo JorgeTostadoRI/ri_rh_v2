@@ -46,6 +46,12 @@ abstract class EmpleadoApiModel with _$EmpleadoApiModel {
     DateTime? terminatedAt,
     /// Se cerró con "Forzar baja por abandono" (sin documentos de separación).
     @Default(false) bool bajaPorAbandono,
+    /// Por qué se fue (lo escribe RH al pasarlo a proceso de finiquito).
+    @Default('') String motivoBaja,
+    /// Con lo que se prellena ese motivo (ej. la no renovación); '' si nada.
+    @Default('') String motivoBajaSugerido,
+    /// Con lo que se prellena la fecha de baja (ej. el día en que vence).
+    DateTime? fechaBajaSugerida,
     // Documentos
     @JsonKey(name: 'identificacion_oficial')
     String? ineUrl,

@@ -1,5 +1,6 @@
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
+import 'package:intl/intl.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:provider/provider.dart';
 import 'package:ri_rh_v2/data/repositories/auth/auth_repository.dart';
@@ -10,6 +11,7 @@ import 'package:ri_rh_v2/ui/core/ui/baja_abandono_dialog.dart';
 import 'package:ri_rh_v2/ui/core/ui/credenciales_dialog.dart';
 import 'package:ri_rh_v2/ui/core/ui/document_picker_row.dart';
 import 'package:ri_rh_v2/ui/core/ui/form/date_form_field.dart';
+import 'package:ri_rh_v2/ui/core/ui/motivo_baja_field.dart';
 import 'package:ri_rh_v2/ui/core/ui/snack_bar.dart';
 import 'package:ri_rh_v2/ui/empleados/viewmodels/empleados_viewmodel.dart';
 import 'package:ri_rh_v2/utils/command.dart';
@@ -69,6 +71,7 @@ class EmpleadoActionsMenu extends StatelessWidget {
         value: () => showDialog(
           context: context,
           builder: (context) => BajaAbandonoDialog(
+            fechaBaja: empleado.base.finalizadoEn,
             id: empleado.base.id,
             nombre: empleado.base.nombre,
             revisionAbandono: revisionAbandono,
@@ -236,10 +239,29 @@ class _ConfirmProcesoFiniquitoDialogState extends State<_ConfirmProcesoFiniquito
     widget.cambiarEstatus.addListener(onCambiarEstatusResult);
   }
 
+  final _formKey = GlobalKey<FormState>();
+  // Prellenado si viene de la no renovación (ver Empleado.motivoBajaSugerido).
+  late final _motivo = TextEditingController(text: widget.empleado.motivoBajaSugerido);
+  // DateFormField solo avisa cuando cambia el texto: se arranca con la
+  // prellenada.
+  late DateTime? _fechaBaja = widget.empleado.fechaBajaSugerida;
+
   @override
   void dispose() {
     widget.cambiarEstatus.removeListener(onCambiarEstatusResult);
+    _motivo.dispose();
     super.dispose();
+  }
+
+  void _confirmar() {
+    if (!_formKey.currentState!.validate()) return;
+    _formKey.currentState!.save();
+    widget.cambiarEstatus.execute(CambiarEstatusEmpleadoParams(
+      empleadoId: widget.empleado.base.id,
+      nuevoEstatus: EmpleadoEstatus.procesoFiniquito,
+      motivoBaja: _motivo.text.trim(),
+      fechaBaja: _fechaBaja,
+    ));
   }
 
   @override
@@ -254,10 +276,29 @@ class _ConfirmProcesoFiniquitoDialogState extends State<_ConfirmProcesoFiniquito
               ? const EdgeInsets.symmetric(horizontal: 16, vertical: 24)
               : null,
           title: Text('Pasar a proceso de finiquito'),
-          content: Text(
-            '¿Confirmas que quieres iniciar el proceso de finiquito de ${widget.empleado.base.nombre}? '
-            'Se eliminarán las nóminas pendientes de pago que tenga registradas. '
-            'Los documentos de separación se piden hasta marcarlo como finiquitado.'
+          content: SizedBox(
+            width: 460,
+            child: Form(
+              key: _formKey,
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                spacing: 16,
+                children: [
+                  Text(
+                    '¿Confirmas que quieres iniciar el proceso de finiquito de ${widget.empleado.base.nombre}? '
+                    'Se eliminarán las nóminas pendientes de pago que tenga registradas. '
+                    'Los documentos de separación se piden hasta marcarlo como finiquitado.'
+                  ),
+                  FechaBajaField(
+                    sugerida: widget.empleado.fechaBajaSugerida,
+                    onSaved: (fecha) => _fechaBaja = fecha,
+                    enabled: !running,
+                  ),
+                  MotivoBajaField(controller: _motivo, enabled: !running),
+                ],
+              ),
+            ),
           ),
           actions: [
             TextButton(
@@ -265,10 +306,7 @@ class _ConfirmProcesoFiniquitoDialogState extends State<_ConfirmProcesoFiniquito
               child: Text('Cancelar'),
             ),
             ElevatedButton(
-              onPressed: running ? null : () => widget.cambiarEstatus.execute(CambiarEstatusEmpleadoParams(
-                empleadoId: widget.empleado.base.id,
-                nuevoEstatus: EmpleadoEstatus.procesoFiniquito,
-              )),
+              onPressed: running ? null : _confirmar,
               child: running
                   ? SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2))
                   : Text('Confirmar'),
@@ -298,7 +336,9 @@ class _FiniquitadoDialogState extends State<_FiniquitadoDialog>
   @override
   Command1<String, CambiarEstatusEmpleadoParams> get cambiarEstatus => widget.cambiarEstatus;
 
-  DateTime? _fechaBaja;
+  // La que se capturó al pasarlo a proceso de finiquito (DateFormField solo
+  // avisa cuando cambia el texto).
+  late DateTime? _fechaBaja = widget.empleado.base.finalizadoEn;
   PlatformFile? _cartaRenuncia;
   PlatformFile? _finiquitoFirmado;
   PlatformFile? _bajaImss;
@@ -366,6 +406,10 @@ class _FiniquitadoDialogState extends State<_FiniquitadoDialog>
                 children: [
                   Text('Adjunta los 5 documentos de separación laboral para completar el proceso.'),
                   DateFormField(
+                    // La que se capturó al pasarlo a proceso de finiquito.
+                    initialValue: widget.empleado.base.finalizadoEn == null
+                        ? null
+                        : DateFormat('dd/MM/yy').format(widget.empleado.base.finalizadoEn!),
                     decoration: InputDecoration(labelText: 'FECHA DE BAJA'),
                     onDateSaved: (value) => _fechaBaja = value,
                   ),
