@@ -18,7 +18,13 @@ mixin _$Practicante implements DiagnosticableTreeMixin {
  BaseEmpleado get base; TypePracticante get type; Universidad get university; AltaPracticante get alta; StatusPracticante? get status; User? get user; CredencialesGeneradas? get credencialesGeneradas;/// Fin de sus prácticas. Null solo en los dados de alta antes de que
 /// existiera el campo -- se le puede asignar una sola vez (solo RH).
  DateTime? get fechaTerminacion;/// De baja con "Forzar baja por abandono" (sin carta de liberación).
- bool get bajaPorAbandono;
+ bool get bajaPorAbandono;/// Por qué se fue: lo escribe RH al pasarlo a proceso de baja o se llena
+/// solo en la terminación de prácticas. Sale en el correo de incidencias.
+ String get motivoBaja;/// Con lo que se prellena el motivo al pasarlo a proceso de baja (ej.
+/// "Terminación de prácticas: ..."); '' si no hay nada que proponer.
+ String get motivoBajaSugerido;/// Con lo que se prellena la fecha de baja (su fecha de terminación, que
+/// ya cuenta como baja); null si nada.
+ DateTime? get fechaBajaSugerida;
 /// Create a copy of Practicante
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -30,21 +36,21 @@ $PracticanteCopyWith<Practicante> get copyWith => _$PracticanteCopyWithImpl<Prac
 void debugFillProperties(DiagnosticPropertiesBuilder properties) {
   properties
     ..add(DiagnosticsProperty('type', 'Practicante'))
-    ..add(DiagnosticsProperty('base', base))..add(DiagnosticsProperty('type', type))..add(DiagnosticsProperty('university', university))..add(DiagnosticsProperty('alta', alta))..add(DiagnosticsProperty('status', status))..add(DiagnosticsProperty('user', user))..add(DiagnosticsProperty('credencialesGeneradas', credencialesGeneradas))..add(DiagnosticsProperty('fechaTerminacion', fechaTerminacion))..add(DiagnosticsProperty('bajaPorAbandono', bajaPorAbandono));
+    ..add(DiagnosticsProperty('base', base))..add(DiagnosticsProperty('type', type))..add(DiagnosticsProperty('university', university))..add(DiagnosticsProperty('alta', alta))..add(DiagnosticsProperty('status', status))..add(DiagnosticsProperty('user', user))..add(DiagnosticsProperty('credencialesGeneradas', credencialesGeneradas))..add(DiagnosticsProperty('fechaTerminacion', fechaTerminacion))..add(DiagnosticsProperty('bajaPorAbandono', bajaPorAbandono))..add(DiagnosticsProperty('motivoBaja', motivoBaja))..add(DiagnosticsProperty('motivoBajaSugerido', motivoBajaSugerido))..add(DiagnosticsProperty('fechaBajaSugerida', fechaBajaSugerida));
 }
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is Practicante&&(identical(other.base, base) || other.base == base)&&(identical(other.type, type) || other.type == type)&&(identical(other.university, university) || other.university == university)&&(identical(other.alta, alta) || other.alta == alta)&&(identical(other.status, status) || other.status == status)&&(identical(other.user, user) || other.user == user)&&(identical(other.credencialesGeneradas, credencialesGeneradas) || other.credencialesGeneradas == credencialesGeneradas)&&(identical(other.fechaTerminacion, fechaTerminacion) || other.fechaTerminacion == fechaTerminacion)&&(identical(other.bajaPorAbandono, bajaPorAbandono) || other.bajaPorAbandono == bajaPorAbandono));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is Practicante&&(identical(other.base, base) || other.base == base)&&(identical(other.type, type) || other.type == type)&&(identical(other.university, university) || other.university == university)&&(identical(other.alta, alta) || other.alta == alta)&&(identical(other.status, status) || other.status == status)&&(identical(other.user, user) || other.user == user)&&(identical(other.credencialesGeneradas, credencialesGeneradas) || other.credencialesGeneradas == credencialesGeneradas)&&(identical(other.fechaTerminacion, fechaTerminacion) || other.fechaTerminacion == fechaTerminacion)&&(identical(other.bajaPorAbandono, bajaPorAbandono) || other.bajaPorAbandono == bajaPorAbandono)&&(identical(other.motivoBaja, motivoBaja) || other.motivoBaja == motivoBaja)&&(identical(other.motivoBajaSugerido, motivoBajaSugerido) || other.motivoBajaSugerido == motivoBajaSugerido)&&(identical(other.fechaBajaSugerida, fechaBajaSugerida) || other.fechaBajaSugerida == fechaBajaSugerida));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,base,type,university,alta,status,user,credencialesGeneradas,fechaTerminacion,bajaPorAbandono);
+int get hashCode => Object.hash(runtimeType,base,type,university,alta,status,user,credencialesGeneradas,fechaTerminacion,bajaPorAbandono,motivoBaja,motivoBajaSugerido,fechaBajaSugerida);
 
 @override
 String toString({ DiagnosticLevel minLevel = DiagnosticLevel.info }) {
-  return 'Practicante(base: $base, type: $type, university: $university, alta: $alta, status: $status, user: $user, credencialesGeneradas: $credencialesGeneradas, fechaTerminacion: $fechaTerminacion, bajaPorAbandono: $bajaPorAbandono)';
+  return 'Practicante(base: $base, type: $type, university: $university, alta: $alta, status: $status, user: $user, credencialesGeneradas: $credencialesGeneradas, fechaTerminacion: $fechaTerminacion, bajaPorAbandono: $bajaPorAbandono, motivoBaja: $motivoBaja, motivoBajaSugerido: $motivoBajaSugerido, fechaBajaSugerida: $fechaBajaSugerida)';
 }
 
 
@@ -55,7 +61,7 @@ abstract mixin class $PracticanteCopyWith<$Res>  {
   factory $PracticanteCopyWith(Practicante value, $Res Function(Practicante) _then) = _$PracticanteCopyWithImpl;
 @useResult
 $Res call({
- BaseEmpleado base, TypePracticante type, Universidad university, AltaPracticante alta, StatusPracticante? status, User? user, CredencialesGeneradas? credencialesGeneradas, DateTime? fechaTerminacion, bool bajaPorAbandono
+ BaseEmpleado base, TypePracticante type, Universidad university, AltaPracticante alta, StatusPracticante? status, User? user, CredencialesGeneradas? credencialesGeneradas, DateTime? fechaTerminacion, bool bajaPorAbandono, String motivoBaja, String motivoBajaSugerido, DateTime? fechaBajaSugerida
 });
 
 
@@ -72,7 +78,7 @@ class _$PracticanteCopyWithImpl<$Res>
 
 /// Create a copy of Practicante
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? base = null,Object? type = null,Object? university = null,Object? alta = null,Object? status = freezed,Object? user = freezed,Object? credencialesGeneradas = freezed,Object? fechaTerminacion = freezed,Object? bajaPorAbandono = null,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? base = null,Object? type = null,Object? university = null,Object? alta = null,Object? status = freezed,Object? user = freezed,Object? credencialesGeneradas = freezed,Object? fechaTerminacion = freezed,Object? bajaPorAbandono = null,Object? motivoBaja = null,Object? motivoBajaSugerido = null,Object? fechaBajaSugerida = freezed,}) {
   return _then(Practicante(
 base: null == base ? _self.base : base // ignore: cast_nullable_to_non_nullable
 as BaseEmpleado,type: null == type ? _self.type : type // ignore: cast_nullable_to_non_nullable
@@ -83,7 +89,10 @@ as StatusPracticante?,user: freezed == user ? _self.user : user // ignore: cast_
 as User?,credencialesGeneradas: freezed == credencialesGeneradas ? _self.credencialesGeneradas : credencialesGeneradas // ignore: cast_nullable_to_non_nullable
 as CredencialesGeneradas?,fechaTerminacion: freezed == fechaTerminacion ? _self.fechaTerminacion : fechaTerminacion // ignore: cast_nullable_to_non_nullable
 as DateTime?,bajaPorAbandono: null == bajaPorAbandono ? _self.bajaPorAbandono : bajaPorAbandono // ignore: cast_nullable_to_non_nullable
-as bool,
+as bool,motivoBaja: null == motivoBaja ? _self.motivoBaja : motivoBaja // ignore: cast_nullable_to_non_nullable
+as String,motivoBajaSugerido: null == motivoBajaSugerido ? _self.motivoBajaSugerido : motivoBajaSugerido // ignore: cast_nullable_to_non_nullable
+as String,fechaBajaSugerida: freezed == fechaBajaSugerida ? _self.fechaBajaSugerida : fechaBajaSugerida // ignore: cast_nullable_to_non_nullable
+as DateTime?,
   ));
 }
 /// Create a copy of Practicante
@@ -219,10 +228,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( BaseEmpleado base,  TypePracticante type,  Universidad university,  AltaPracticante alta,  StatusPracticante? status,  User? user,  CredencialesGeneradas? credencialesGeneradas,  DateTime? fechaTerminacion,  bool bajaPorAbandono)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( BaseEmpleado base,  TypePracticante type,  Universidad university,  AltaPracticante alta,  StatusPracticante? status,  User? user,  CredencialesGeneradas? credencialesGeneradas,  DateTime? fechaTerminacion,  bool bajaPorAbandono,  String motivoBaja,  String motivoBajaSugerido,  DateTime? fechaBajaSugerida)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _Practicante() when $default != null:
-return $default(_that.base,_that.type,_that.university,_that.alta,_that.status,_that.user,_that.credencialesGeneradas,_that.fechaTerminacion,_that.bajaPorAbandono);case _:
+return $default(_that.base,_that.type,_that.university,_that.alta,_that.status,_that.user,_that.credencialesGeneradas,_that.fechaTerminacion,_that.bajaPorAbandono,_that.motivoBaja,_that.motivoBajaSugerido,_that.fechaBajaSugerida);case _:
   return orElse();
 
 }
@@ -240,10 +249,10 @@ return $default(_that.base,_that.type,_that.university,_that.alta,_that.status,_
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( BaseEmpleado base,  TypePracticante type,  Universidad university,  AltaPracticante alta,  StatusPracticante? status,  User? user,  CredencialesGeneradas? credencialesGeneradas,  DateTime? fechaTerminacion,  bool bajaPorAbandono)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( BaseEmpleado base,  TypePracticante type,  Universidad university,  AltaPracticante alta,  StatusPracticante? status,  User? user,  CredencialesGeneradas? credencialesGeneradas,  DateTime? fechaTerminacion,  bool bajaPorAbandono,  String motivoBaja,  String motivoBajaSugerido,  DateTime? fechaBajaSugerida)  $default,) {final _that = this;
 switch (_that) {
 case _Practicante():
-return $default(_that.base,_that.type,_that.university,_that.alta,_that.status,_that.user,_that.credencialesGeneradas,_that.fechaTerminacion,_that.bajaPorAbandono);case _:
+return $default(_that.base,_that.type,_that.university,_that.alta,_that.status,_that.user,_that.credencialesGeneradas,_that.fechaTerminacion,_that.bajaPorAbandono,_that.motivoBaja,_that.motivoBajaSugerido,_that.fechaBajaSugerida);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -260,10 +269,10 @@ return $default(_that.base,_that.type,_that.university,_that.alta,_that.status,_
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( BaseEmpleado base,  TypePracticante type,  Universidad university,  AltaPracticante alta,  StatusPracticante? status,  User? user,  CredencialesGeneradas? credencialesGeneradas,  DateTime? fechaTerminacion,  bool bajaPorAbandono)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( BaseEmpleado base,  TypePracticante type,  Universidad university,  AltaPracticante alta,  StatusPracticante? status,  User? user,  CredencialesGeneradas? credencialesGeneradas,  DateTime? fechaTerminacion,  bool bajaPorAbandono,  String motivoBaja,  String motivoBajaSugerido,  DateTime? fechaBajaSugerida)?  $default,) {final _that = this;
 switch (_that) {
 case _Practicante() when $default != null:
-return $default(_that.base,_that.type,_that.university,_that.alta,_that.status,_that.user,_that.credencialesGeneradas,_that.fechaTerminacion,_that.bajaPorAbandono);case _:
+return $default(_that.base,_that.type,_that.university,_that.alta,_that.status,_that.user,_that.credencialesGeneradas,_that.fechaTerminacion,_that.bajaPorAbandono,_that.motivoBaja,_that.motivoBajaSugerido,_that.fechaBajaSugerida);case _:
   return null;
 
 }
@@ -275,7 +284,7 @@ return $default(_that.base,_that.type,_that.university,_that.alta,_that.status,_
 
 
 class _Practicante with DiagnosticableTreeMixin implements Practicante {
-  const _Practicante({required this.base, required this.type, required this.university, required this.alta, this.status, this.user, this.credencialesGeneradas, this.fechaTerminacion, this.bajaPorAbandono = false});
+  const _Practicante({required this.base, required this.type, required this.university, required this.alta, this.status, this.user, this.credencialesGeneradas, this.fechaTerminacion, this.bajaPorAbandono = false, this.motivoBaja = '', this.motivoBajaSugerido = '', this.fechaBajaSugerida});
   
 
 @override final  BaseEmpleado base;
@@ -290,6 +299,15 @@ class _Practicante with DiagnosticableTreeMixin implements Practicante {
 @override final  DateTime? fechaTerminacion;
 /// De baja con "Forzar baja por abandono" (sin carta de liberación).
 @override@JsonKey() final  bool bajaPorAbandono;
+/// Por qué se fue: lo escribe RH al pasarlo a proceso de baja o se llena
+/// solo en la terminación de prácticas. Sale en el correo de incidencias.
+@override@JsonKey() final  String motivoBaja;
+/// Con lo que se prellena el motivo al pasarlo a proceso de baja (ej.
+/// "Terminación de prácticas: ..."); '' si no hay nada que proponer.
+@override@JsonKey() final  String motivoBajaSugerido;
+/// Con lo que se prellena la fecha de baja (su fecha de terminación, que
+/// ya cuenta como baja); null si nada.
+@override final  DateTime? fechaBajaSugerida;
 
 /// Create a copy of Practicante
 /// with the given fields replaced by the non-null parameter values.
@@ -302,21 +320,21 @@ _$PracticanteCopyWith<_Practicante> get copyWith => __$PracticanteCopyWithImpl<_
 void debugFillProperties(DiagnosticPropertiesBuilder properties) {
   properties
     ..add(DiagnosticsProperty('type', 'Practicante'))
-    ..add(DiagnosticsProperty('base', base))..add(DiagnosticsProperty('type', type))..add(DiagnosticsProperty('university', university))..add(DiagnosticsProperty('alta', alta))..add(DiagnosticsProperty('status', status))..add(DiagnosticsProperty('user', user))..add(DiagnosticsProperty('credencialesGeneradas', credencialesGeneradas))..add(DiagnosticsProperty('fechaTerminacion', fechaTerminacion))..add(DiagnosticsProperty('bajaPorAbandono', bajaPorAbandono));
+    ..add(DiagnosticsProperty('base', base))..add(DiagnosticsProperty('type', type))..add(DiagnosticsProperty('university', university))..add(DiagnosticsProperty('alta', alta))..add(DiagnosticsProperty('status', status))..add(DiagnosticsProperty('user', user))..add(DiagnosticsProperty('credencialesGeneradas', credencialesGeneradas))..add(DiagnosticsProperty('fechaTerminacion', fechaTerminacion))..add(DiagnosticsProperty('bajaPorAbandono', bajaPorAbandono))..add(DiagnosticsProperty('motivoBaja', motivoBaja))..add(DiagnosticsProperty('motivoBajaSugerido', motivoBajaSugerido))..add(DiagnosticsProperty('fechaBajaSugerida', fechaBajaSugerida));
 }
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _Practicante&&(identical(other.base, base) || other.base == base)&&(identical(other.type, type) || other.type == type)&&(identical(other.university, university) || other.university == university)&&(identical(other.alta, alta) || other.alta == alta)&&(identical(other.status, status) || other.status == status)&&(identical(other.user, user) || other.user == user)&&(identical(other.credencialesGeneradas, credencialesGeneradas) || other.credencialesGeneradas == credencialesGeneradas)&&(identical(other.fechaTerminacion, fechaTerminacion) || other.fechaTerminacion == fechaTerminacion)&&(identical(other.bajaPorAbandono, bajaPorAbandono) || other.bajaPorAbandono == bajaPorAbandono));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is _Practicante&&(identical(other.base, base) || other.base == base)&&(identical(other.type, type) || other.type == type)&&(identical(other.university, university) || other.university == university)&&(identical(other.alta, alta) || other.alta == alta)&&(identical(other.status, status) || other.status == status)&&(identical(other.user, user) || other.user == user)&&(identical(other.credencialesGeneradas, credencialesGeneradas) || other.credencialesGeneradas == credencialesGeneradas)&&(identical(other.fechaTerminacion, fechaTerminacion) || other.fechaTerminacion == fechaTerminacion)&&(identical(other.bajaPorAbandono, bajaPorAbandono) || other.bajaPorAbandono == bajaPorAbandono)&&(identical(other.motivoBaja, motivoBaja) || other.motivoBaja == motivoBaja)&&(identical(other.motivoBajaSugerido, motivoBajaSugerido) || other.motivoBajaSugerido == motivoBajaSugerido)&&(identical(other.fechaBajaSugerida, fechaBajaSugerida) || other.fechaBajaSugerida == fechaBajaSugerida));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,base,type,university,alta,status,user,credencialesGeneradas,fechaTerminacion,bajaPorAbandono);
+int get hashCode => Object.hash(runtimeType,base,type,university,alta,status,user,credencialesGeneradas,fechaTerminacion,bajaPorAbandono,motivoBaja,motivoBajaSugerido,fechaBajaSugerida);
 
 @override
 String toString({ DiagnosticLevel minLevel = DiagnosticLevel.info }) {
-  return 'Practicante(base: $base, type: $type, university: $university, alta: $alta, status: $status, user: $user, credencialesGeneradas: $credencialesGeneradas, fechaTerminacion: $fechaTerminacion, bajaPorAbandono: $bajaPorAbandono)';
+  return 'Practicante(base: $base, type: $type, university: $university, alta: $alta, status: $status, user: $user, credencialesGeneradas: $credencialesGeneradas, fechaTerminacion: $fechaTerminacion, bajaPorAbandono: $bajaPorAbandono, motivoBaja: $motivoBaja, motivoBajaSugerido: $motivoBajaSugerido, fechaBajaSugerida: $fechaBajaSugerida)';
 }
 
 
@@ -327,7 +345,7 @@ abstract mixin class _$PracticanteCopyWith<$Res> implements $PracticanteCopyWith
   factory _$PracticanteCopyWith(_Practicante value, $Res Function(_Practicante) _then) = __$PracticanteCopyWithImpl;
 @override @useResult
 $Res call({
- BaseEmpleado base, TypePracticante type, Universidad university, AltaPracticante alta, StatusPracticante? status, User? user, CredencialesGeneradas? credencialesGeneradas, DateTime? fechaTerminacion, bool bajaPorAbandono
+ BaseEmpleado base, TypePracticante type, Universidad university, AltaPracticante alta, StatusPracticante? status, User? user, CredencialesGeneradas? credencialesGeneradas, DateTime? fechaTerminacion, bool bajaPorAbandono, String motivoBaja, String motivoBajaSugerido, DateTime? fechaBajaSugerida
 });
 
 
@@ -344,7 +362,7 @@ class __$PracticanteCopyWithImpl<$Res>
 
 /// Create a copy of Practicante
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? base = null,Object? type = null,Object? university = null,Object? alta = null,Object? status = freezed,Object? user = freezed,Object? credencialesGeneradas = freezed,Object? fechaTerminacion = freezed,Object? bajaPorAbandono = null,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? base = null,Object? type = null,Object? university = null,Object? alta = null,Object? status = freezed,Object? user = freezed,Object? credencialesGeneradas = freezed,Object? fechaTerminacion = freezed,Object? bajaPorAbandono = null,Object? motivoBaja = null,Object? motivoBajaSugerido = null,Object? fechaBajaSugerida = freezed,}) {
   return _then(_Practicante(
 base: null == base ? _self.base : base // ignore: cast_nullable_to_non_nullable
 as BaseEmpleado,type: null == type ? _self.type : type // ignore: cast_nullable_to_non_nullable
@@ -355,7 +373,10 @@ as StatusPracticante?,user: freezed == user ? _self.user : user // ignore: cast_
 as User?,credencialesGeneradas: freezed == credencialesGeneradas ? _self.credencialesGeneradas : credencialesGeneradas // ignore: cast_nullable_to_non_nullable
 as CredencialesGeneradas?,fechaTerminacion: freezed == fechaTerminacion ? _self.fechaTerminacion : fechaTerminacion // ignore: cast_nullable_to_non_nullable
 as DateTime?,bajaPorAbandono: null == bajaPorAbandono ? _self.bajaPorAbandono : bajaPorAbandono // ignore: cast_nullable_to_non_nullable
-as bool,
+as bool,motivoBaja: null == motivoBaja ? _self.motivoBaja : motivoBaja // ignore: cast_nullable_to_non_nullable
+as String,motivoBajaSugerido: null == motivoBajaSugerido ? _self.motivoBajaSugerido : motivoBajaSugerido // ignore: cast_nullable_to_non_nullable
+as String,fechaBajaSugerida: freezed == fechaBajaSugerida ? _self.fechaBajaSugerida : fechaBajaSugerida // ignore: cast_nullable_to_non_nullable
+as DateTime?,
   ));
 }
 

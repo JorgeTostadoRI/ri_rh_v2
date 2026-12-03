@@ -39,6 +39,15 @@ abstract class Empleado with _$Empleado {
     CredencialesGeneradas? credencialesGeneradas,
     /// Finiquitado con "Forzar baja por abandono" (sin documentos de separación).
     @Default(false) bool bajaPorAbandono,
+    /// Por qué se fue: lo escribe RH al pasarlo a proceso de finiquito o se
+    /// llena solo en la no renovación. Sale en el correo de incidencias.
+    @Default('') String motivoBaja,
+    /// Con lo que se prellena el motivo al pasarlo a proceso de finiquito
+    /// (ej. "No renovación de contrato: ..."); '' si no hay nada que proponer.
+    @Default('') String motivoBajaSugerido,
+    /// Con lo que se prellena la fecha de baja (el día en que vence su
+    /// contrato, que ya cuenta como baja); null si nada.
+    DateTime? fechaBajaSugerida,
     /// null si todavía no se captura (empleados dados de alta antes).
     TipoContrato? tipoContrato,
     /// Solo si el contrato vence; ya renovado (indeterminado) no tiene.
@@ -139,6 +148,9 @@ abstract class Empleado with _$Empleado {
       ),
       credencialesGeneradas: model.credencialesGeneradas,
       bajaPorAbandono: model.bajaPorAbandono,
+      motivoBaja: model.motivoBaja,
+      motivoBajaSugerido: model.motivoBajaSugerido,
+      fechaBajaSugerida: model.fechaBajaSugerida,
       tipoContrato: TipoContrato.deValor(model.tipoContratoVigente),
       fechaTerminacionContrato: model.fechaTerminacionVigente,
       contratoEditable: model.contratoEditable,

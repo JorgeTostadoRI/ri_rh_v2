@@ -67,6 +67,13 @@ abstract class PracticanteApiModel with _$PracticanteApiModel {
     DateTime? terminatedAt,
     /// Se cerró con "Forzar baja por abandono" (sin documentos de separación).
     @Default(false) bool bajaPorAbandono,
+    /// Por qué se fue (lo escribe RH al pasarlo a proceso de baja).
+    @Default('') String motivoBaja,
+    /// Con lo que se prellena ese motivo (ej. su jefe contestó "Terminar");
+    /// '' si nada o ya no está en alta.
+    @Default('') String motivoBajaSugerido,
+    /// Con lo que se prellena la fecha de baja (su fecha de terminación).
+    DateTime? fechaBajaSugerida,
     /// Fin de sus prácticas. Null solo en los dados de alta antes de que
     /// existiera el campo; se asigna una sola vez.
     @JsonKey(name: 'fecha_terminacion')

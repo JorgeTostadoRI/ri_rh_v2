@@ -56,6 +56,7 @@ class EmpleadosRepositoryLocal extends EmpleadosRepository {
 
   @override
   Future<Result<String>> cambiarEstatus(int empleadoId, EmpleadoEstatus nuevoEstatus, {
+    String? motivoBaja,
     DateTime? fechaBaja,
     PlatformFile? cartaRenuncia,
     PlatformFile? finiquitoFirmado,

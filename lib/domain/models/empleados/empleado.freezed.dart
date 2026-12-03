@@ -16,7 +16,13 @@ T _$identity<T>(T value) => value;
 mixin _$Empleado implements DiagnosticableTreeMixin {
 
  BaseEmpleado get base; Escolaridad get escolaridad; double get montoRetencionInfonavit; EmpleadoEstatus get estatus; int? get antiguedad; int? get diasVacaciones; AltaEmpleo get alta; BajaEmpleo get baja; CredencialesGeneradas? get credencialesGeneradas;/// Finiquitado con "Forzar baja por abandono" (sin documentos de separación).
- bool get bajaPorAbandono;/// null si todavía no se captura (empleados dados de alta antes).
+ bool get bajaPorAbandono;/// Por qué se fue: lo escribe RH al pasarlo a proceso de finiquito o se
+/// llena solo en la no renovación. Sale en el correo de incidencias.
+ String get motivoBaja;/// Con lo que se prellena el motivo al pasarlo a proceso de finiquito
+/// (ej. "No renovación de contrato: ..."); '' si no hay nada que proponer.
+ String get motivoBajaSugerido;/// Con lo que se prellena la fecha de baja (el día en que vence su
+/// contrato, que ya cuenta como baja); null si nada.
+ DateTime? get fechaBajaSugerida;/// null si todavía no se captura (empleados dados de alta antes).
  TipoContrato? get tipoContrato;/// Solo si el contrato vence; ya renovado (indeterminado) no tiene.
  DateTime? get fechaTerminacionContrato;/// RH todavía lo puede capturar: se captura una sola vez.
  bool get contratoEditable;
@@ -31,21 +37,21 @@ $EmpleadoCopyWith<Empleado> get copyWith => _$EmpleadoCopyWithImpl<Empleado>(thi
 void debugFillProperties(DiagnosticPropertiesBuilder properties) {
   properties
     ..add(DiagnosticsProperty('type', 'Empleado'))
-    ..add(DiagnosticsProperty('base', base))..add(DiagnosticsProperty('escolaridad', escolaridad))..add(DiagnosticsProperty('montoRetencionInfonavit', montoRetencionInfonavit))..add(DiagnosticsProperty('estatus', estatus))..add(DiagnosticsProperty('antiguedad', antiguedad))..add(DiagnosticsProperty('diasVacaciones', diasVacaciones))..add(DiagnosticsProperty('alta', alta))..add(DiagnosticsProperty('baja', baja))..add(DiagnosticsProperty('credencialesGeneradas', credencialesGeneradas))..add(DiagnosticsProperty('bajaPorAbandono', bajaPorAbandono))..add(DiagnosticsProperty('tipoContrato', tipoContrato))..add(DiagnosticsProperty('fechaTerminacionContrato', fechaTerminacionContrato))..add(DiagnosticsProperty('contratoEditable', contratoEditable));
+    ..add(DiagnosticsProperty('base', base))..add(DiagnosticsProperty('escolaridad', escolaridad))..add(DiagnosticsProperty('montoRetencionInfonavit', montoRetencionInfonavit))..add(DiagnosticsProperty('estatus', estatus))..add(DiagnosticsProperty('antiguedad', antiguedad))..add(DiagnosticsProperty('diasVacaciones', diasVacaciones))..add(DiagnosticsProperty('alta', alta))..add(DiagnosticsProperty('baja', baja))..add(DiagnosticsProperty('credencialesGeneradas', credencialesGeneradas))..add(DiagnosticsProperty('bajaPorAbandono', bajaPorAbandono))..add(DiagnosticsProperty('motivoBaja', motivoBaja))..add(DiagnosticsProperty('motivoBajaSugerido', motivoBajaSugerido))..add(DiagnosticsProperty('fechaBajaSugerida', fechaBajaSugerida))..add(DiagnosticsProperty('tipoContrato', tipoContrato))..add(DiagnosticsProperty('fechaTerminacionContrato', fechaTerminacionContrato))..add(DiagnosticsProperty('contratoEditable', contratoEditable));
 }
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is Empleado&&(identical(other.base, base) || other.base == base)&&(identical(other.escolaridad, escolaridad) || other.escolaridad == escolaridad)&&(identical(other.montoRetencionInfonavit, montoRetencionInfonavit) || other.montoRetencionInfonavit == montoRetencionInfonavit)&&(identical(other.estatus, estatus) || other.estatus == estatus)&&(identical(other.antiguedad, antiguedad) || other.antiguedad == antiguedad)&&(identical(other.diasVacaciones, diasVacaciones) || other.diasVacaciones == diasVacaciones)&&(identical(other.alta, alta) || other.alta == alta)&&(identical(other.baja, baja) || other.baja == baja)&&(identical(other.credencialesGeneradas, credencialesGeneradas) || other.credencialesGeneradas == credencialesGeneradas)&&(identical(other.bajaPorAbandono, bajaPorAbandono) || other.bajaPorAbandono == bajaPorAbandono)&&(identical(other.tipoContrato, tipoContrato) || other.tipoContrato == tipoContrato)&&(identical(other.fechaTerminacionContrato, fechaTerminacionContrato) || other.fechaTerminacionContrato == fechaTerminacionContrato)&&(identical(other.contratoEditable, contratoEditable) || other.contratoEditable == contratoEditable));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is Empleado&&(identical(other.base, base) || other.base == base)&&(identical(other.escolaridad, escolaridad) || other.escolaridad == escolaridad)&&(identical(other.montoRetencionInfonavit, montoRetencionInfonavit) || other.montoRetencionInfonavit == montoRetencionInfonavit)&&(identical(other.estatus, estatus) || other.estatus == estatus)&&(identical(other.antiguedad, antiguedad) || other.antiguedad == antiguedad)&&(identical(other.diasVacaciones, diasVacaciones) || other.diasVacaciones == diasVacaciones)&&(identical(other.alta, alta) || other.alta == alta)&&(identical(other.baja, baja) || other.baja == baja)&&(identical(other.credencialesGeneradas, credencialesGeneradas) || other.credencialesGeneradas == credencialesGeneradas)&&(identical(other.bajaPorAbandono, bajaPorAbandono) || other.bajaPorAbandono == bajaPorAbandono)&&(identical(other.motivoBaja, motivoBaja) || other.motivoBaja == motivoBaja)&&(identical(other.motivoBajaSugerido, motivoBajaSugerido) || other.motivoBajaSugerido == motivoBajaSugerido)&&(identical(other.fechaBajaSugerida, fechaBajaSugerida) || other.fechaBajaSugerida == fechaBajaSugerida)&&(identical(other.tipoContrato, tipoContrato) || other.tipoContrato == tipoContrato)&&(identical(other.fechaTerminacionContrato, fechaTerminacionContrato) || other.fechaTerminacionContrato == fechaTerminacionContrato)&&(identical(other.contratoEditable, contratoEditable) || other.contratoEditable == contratoEditable));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,base,escolaridad,montoRetencionInfonavit,estatus,antiguedad,diasVacaciones,alta,baja,credencialesGeneradas,bajaPorAbandono,tipoContrato,fechaTerminacionContrato,contratoEditable);
+int get hashCode => Object.hash(runtimeType,base,escolaridad,montoRetencionInfonavit,estatus,antiguedad,diasVacaciones,alta,baja,credencialesGeneradas,bajaPorAbandono,motivoBaja,motivoBajaSugerido,fechaBajaSugerida,tipoContrato,fechaTerminacionContrato,contratoEditable);
 
 @override
 String toString({ DiagnosticLevel minLevel = DiagnosticLevel.info }) {
-  return 'Empleado(base: $base, escolaridad: $escolaridad, montoRetencionInfonavit: $montoRetencionInfonavit, estatus: $estatus, antiguedad: $antiguedad, diasVacaciones: $diasVacaciones, alta: $alta, baja: $baja, credencialesGeneradas: $credencialesGeneradas, bajaPorAbandono: $bajaPorAbandono, tipoContrato: $tipoContrato, fechaTerminacionContrato: $fechaTerminacionContrato, contratoEditable: $contratoEditable)';
+  return 'Empleado(base: $base, escolaridad: $escolaridad, montoRetencionInfonavit: $montoRetencionInfonavit, estatus: $estatus, antiguedad: $antiguedad, diasVacaciones: $diasVacaciones, alta: $alta, baja: $baja, credencialesGeneradas: $credencialesGeneradas, bajaPorAbandono: $bajaPorAbandono, motivoBaja: $motivoBaja, motivoBajaSugerido: $motivoBajaSugerido, fechaBajaSugerida: $fechaBajaSugerida, tipoContrato: $tipoContrato, fechaTerminacionContrato: $fechaTerminacionContrato, contratoEditable: $contratoEditable)';
 }
 
 
@@ -56,7 +62,7 @@ abstract mixin class $EmpleadoCopyWith<$Res>  {
   factory $EmpleadoCopyWith(Empleado value, $Res Function(Empleado) _then) = _$EmpleadoCopyWithImpl;
 @useResult
 $Res call({
- BaseEmpleado base, Escolaridad escolaridad, double montoRetencionInfonavit, EmpleadoEstatus estatus, int? antiguedad, int? diasVacaciones, AltaEmpleo alta, BajaEmpleo baja, CredencialesGeneradas? credencialesGeneradas, bool bajaPorAbandono, TipoContrato? tipoContrato, DateTime? fechaTerminacionContrato, bool contratoEditable
+ BaseEmpleado base, Escolaridad escolaridad, double montoRetencionInfonavit, EmpleadoEstatus estatus, int? antiguedad, int? diasVacaciones, AltaEmpleo alta, BajaEmpleo baja, CredencialesGeneradas? credencialesGeneradas, bool bajaPorAbandono, String motivoBaja, String motivoBajaSugerido, DateTime? fechaBajaSugerida, TipoContrato? tipoContrato, DateTime? fechaTerminacionContrato, bool contratoEditable
 });
 
 
@@ -73,7 +79,7 @@ class _$EmpleadoCopyWithImpl<$Res>
 
 /// Create a copy of Empleado
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? base = null,Object? escolaridad = null,Object? montoRetencionInfonavit = null,Object? estatus = null,Object? antiguedad = freezed,Object? diasVacaciones = freezed,Object? alta = null,Object? baja = null,Object? credencialesGeneradas = freezed,Object? bajaPorAbandono = null,Object? tipoContrato = freezed,Object? fechaTerminacionContrato = freezed,Object? contratoEditable = null,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? base = null,Object? escolaridad = null,Object? montoRetencionInfonavit = null,Object? estatus = null,Object? antiguedad = freezed,Object? diasVacaciones = freezed,Object? alta = null,Object? baja = null,Object? credencialesGeneradas = freezed,Object? bajaPorAbandono = null,Object? motivoBaja = null,Object? motivoBajaSugerido = null,Object? fechaBajaSugerida = freezed,Object? tipoContrato = freezed,Object? fechaTerminacionContrato = freezed,Object? contratoEditable = null,}) {
   return _then(Empleado(
 base: null == base ? _self.base : base // ignore: cast_nullable_to_non_nullable
 as BaseEmpleado,escolaridad: null == escolaridad ? _self.escolaridad : escolaridad // ignore: cast_nullable_to_non_nullable
@@ -85,7 +91,10 @@ as int?,alta: null == alta ? _self.alta : alta // ignore: cast_nullable_to_non_n
 as AltaEmpleo,baja: null == baja ? _self.baja : baja // ignore: cast_nullable_to_non_nullable
 as BajaEmpleo,credencialesGeneradas: freezed == credencialesGeneradas ? _self.credencialesGeneradas : credencialesGeneradas // ignore: cast_nullable_to_non_nullable
 as CredencialesGeneradas?,bajaPorAbandono: null == bajaPorAbandono ? _self.bajaPorAbandono : bajaPorAbandono // ignore: cast_nullable_to_non_nullable
-as bool,tipoContrato: freezed == tipoContrato ? _self.tipoContrato : tipoContrato // ignore: cast_nullable_to_non_nullable
+as bool,motivoBaja: null == motivoBaja ? _self.motivoBaja : motivoBaja // ignore: cast_nullable_to_non_nullable
+as String,motivoBajaSugerido: null == motivoBajaSugerido ? _self.motivoBajaSugerido : motivoBajaSugerido // ignore: cast_nullable_to_non_nullable
+as String,fechaBajaSugerida: freezed == fechaBajaSugerida ? _self.fechaBajaSugerida : fechaBajaSugerida // ignore: cast_nullable_to_non_nullable
+as DateTime?,tipoContrato: freezed == tipoContrato ? _self.tipoContrato : tipoContrato // ignore: cast_nullable_to_non_nullable
 as TipoContrato?,fechaTerminacionContrato: freezed == fechaTerminacionContrato ? _self.fechaTerminacionContrato : fechaTerminacionContrato // ignore: cast_nullable_to_non_nullable
 as DateTime?,contratoEditable: null == contratoEditable ? _self.contratoEditable : contratoEditable // ignore: cast_nullable_to_non_nullable
 as bool,
@@ -212,10 +221,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( BaseEmpleado base,  Escolaridad escolaridad,  double montoRetencionInfonavit,  EmpleadoEstatus estatus,  int? antiguedad,  int? diasVacaciones,  AltaEmpleo alta,  BajaEmpleo baja,  CredencialesGeneradas? credencialesGeneradas,  bool bajaPorAbandono,  TipoContrato? tipoContrato,  DateTime? fechaTerminacionContrato,  bool contratoEditable)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( BaseEmpleado base,  Escolaridad escolaridad,  double montoRetencionInfonavit,  EmpleadoEstatus estatus,  int? antiguedad,  int? diasVacaciones,  AltaEmpleo alta,  BajaEmpleo baja,  CredencialesGeneradas? credencialesGeneradas,  bool bajaPorAbandono,  String motivoBaja,  String motivoBajaSugerido,  DateTime? fechaBajaSugerida,  TipoContrato? tipoContrato,  DateTime? fechaTerminacionContrato,  bool contratoEditable)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _Empleado() when $default != null:
-return $default(_that.base,_that.escolaridad,_that.montoRetencionInfonavit,_that.estatus,_that.antiguedad,_that.diasVacaciones,_that.alta,_that.baja,_that.credencialesGeneradas,_that.bajaPorAbandono,_that.tipoContrato,_that.fechaTerminacionContrato,_that.contratoEditable);case _:
+return $default(_that.base,_that.escolaridad,_that.montoRetencionInfonavit,_that.estatus,_that.antiguedad,_that.diasVacaciones,_that.alta,_that.baja,_that.credencialesGeneradas,_that.bajaPorAbandono,_that.motivoBaja,_that.motivoBajaSugerido,_that.fechaBajaSugerida,_that.tipoContrato,_that.fechaTerminacionContrato,_that.contratoEditable);case _:
   return orElse();
 
 }
@@ -233,10 +242,10 @@ return $default(_that.base,_that.escolaridad,_that.montoRetencionInfonavit,_that
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( BaseEmpleado base,  Escolaridad escolaridad,  double montoRetencionInfonavit,  EmpleadoEstatus estatus,  int? antiguedad,  int? diasVacaciones,  AltaEmpleo alta,  BajaEmpleo baja,  CredencialesGeneradas? credencialesGeneradas,  bool bajaPorAbandono,  TipoContrato? tipoContrato,  DateTime? fechaTerminacionContrato,  bool contratoEditable)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( BaseEmpleado base,  Escolaridad escolaridad,  double montoRetencionInfonavit,  EmpleadoEstatus estatus,  int? antiguedad,  int? diasVacaciones,  AltaEmpleo alta,  BajaEmpleo baja,  CredencialesGeneradas? credencialesGeneradas,  bool bajaPorAbandono,  String motivoBaja,  String motivoBajaSugerido,  DateTime? fechaBajaSugerida,  TipoContrato? tipoContrato,  DateTime? fechaTerminacionContrato,  bool contratoEditable)  $default,) {final _that = this;
 switch (_that) {
 case _Empleado():
-return $default(_that.base,_that.escolaridad,_that.montoRetencionInfonavit,_that.estatus,_that.antiguedad,_that.diasVacaciones,_that.alta,_that.baja,_that.credencialesGeneradas,_that.bajaPorAbandono,_that.tipoContrato,_that.fechaTerminacionContrato,_that.contratoEditable);case _:
+return $default(_that.base,_that.escolaridad,_that.montoRetencionInfonavit,_that.estatus,_that.antiguedad,_that.diasVacaciones,_that.alta,_that.baja,_that.credencialesGeneradas,_that.bajaPorAbandono,_that.motivoBaja,_that.motivoBajaSugerido,_that.fechaBajaSugerida,_that.tipoContrato,_that.fechaTerminacionContrato,_that.contratoEditable);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -253,10 +262,10 @@ return $default(_that.base,_that.escolaridad,_that.montoRetencionInfonavit,_that
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( BaseEmpleado base,  Escolaridad escolaridad,  double montoRetencionInfonavit,  EmpleadoEstatus estatus,  int? antiguedad,  int? diasVacaciones,  AltaEmpleo alta,  BajaEmpleo baja,  CredencialesGeneradas? credencialesGeneradas,  bool bajaPorAbandono,  TipoContrato? tipoContrato,  DateTime? fechaTerminacionContrato,  bool contratoEditable)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( BaseEmpleado base,  Escolaridad escolaridad,  double montoRetencionInfonavit,  EmpleadoEstatus estatus,  int? antiguedad,  int? diasVacaciones,  AltaEmpleo alta,  BajaEmpleo baja,  CredencialesGeneradas? credencialesGeneradas,  bool bajaPorAbandono,  String motivoBaja,  String motivoBajaSugerido,  DateTime? fechaBajaSugerida,  TipoContrato? tipoContrato,  DateTime? fechaTerminacionContrato,  bool contratoEditable)?  $default,) {final _that = this;
 switch (_that) {
 case _Empleado() when $default != null:
-return $default(_that.base,_that.escolaridad,_that.montoRetencionInfonavit,_that.estatus,_that.antiguedad,_that.diasVacaciones,_that.alta,_that.baja,_that.credencialesGeneradas,_that.bajaPorAbandono,_that.tipoContrato,_that.fechaTerminacionContrato,_that.contratoEditable);case _:
+return $default(_that.base,_that.escolaridad,_that.montoRetencionInfonavit,_that.estatus,_that.antiguedad,_that.diasVacaciones,_that.alta,_that.baja,_that.credencialesGeneradas,_that.bajaPorAbandono,_that.motivoBaja,_that.motivoBajaSugerido,_that.fechaBajaSugerida,_that.tipoContrato,_that.fechaTerminacionContrato,_that.contratoEditable);case _:
   return null;
 
 }
@@ -268,7 +277,7 @@ return $default(_that.base,_that.escolaridad,_that.montoRetencionInfonavit,_that
 
 
 class _Empleado with DiagnosticableTreeMixin implements Empleado {
-  const _Empleado({required this.base, required this.escolaridad, required this.montoRetencionInfonavit, required this.estatus, this.antiguedad, this.diasVacaciones, required this.alta, required this.baja, this.credencialesGeneradas, this.bajaPorAbandono = false, this.tipoContrato, this.fechaTerminacionContrato, this.contratoEditable = false});
+  const _Empleado({required this.base, required this.escolaridad, required this.montoRetencionInfonavit, required this.estatus, this.antiguedad, this.diasVacaciones, required this.alta, required this.baja, this.credencialesGeneradas, this.bajaPorAbandono = false, this.motivoBaja = '', this.motivoBajaSugerido = '', this.fechaBajaSugerida, this.tipoContrato, this.fechaTerminacionContrato, this.contratoEditable = false});
   
 
 @override final  BaseEmpleado base;
@@ -282,6 +291,15 @@ class _Empleado with DiagnosticableTreeMixin implements Empleado {
 @override final  CredencialesGeneradas? credencialesGeneradas;
 /// Finiquitado con "Forzar baja por abandono" (sin documentos de separación).
 @override@JsonKey() final  bool bajaPorAbandono;
+/// Por qué se fue: lo escribe RH al pasarlo a proceso de finiquito o se
+/// llena solo en la no renovación. Sale en el correo de incidencias.
+@override@JsonKey() final  String motivoBaja;
+/// Con lo que se prellena el motivo al pasarlo a proceso de finiquito
+/// (ej. "No renovación de contrato: ..."); '' si no hay nada que proponer.
+@override@JsonKey() final  String motivoBajaSugerido;
+/// Con lo que se prellena la fecha de baja (el día en que vence su
+/// contrato, que ya cuenta como baja); null si nada.
+@override final  DateTime? fechaBajaSugerida;
 /// null si todavía no se captura (empleados dados de alta antes).
 @override final  TipoContrato? tipoContrato;
 /// Solo si el contrato vence; ya renovado (indeterminado) no tiene.
@@ -300,21 +318,21 @@ _$EmpleadoCopyWith<_Empleado> get copyWith => __$EmpleadoCopyWithImpl<_Empleado>
 void debugFillProperties(DiagnosticPropertiesBuilder properties) {
   properties
     ..add(DiagnosticsProperty('type', 'Empleado'))
-    ..add(DiagnosticsProperty('base', base))..add(DiagnosticsProperty('escolaridad', escolaridad))..add(DiagnosticsProperty('montoRetencionInfonavit', montoRetencionInfonavit))..add(DiagnosticsProperty('estatus', estatus))..add(DiagnosticsProperty('antiguedad', antiguedad))..add(DiagnosticsProperty('diasVacaciones', diasVacaciones))..add(DiagnosticsProperty('alta', alta))..add(DiagnosticsProperty('baja', baja))..add(DiagnosticsProperty('credencialesGeneradas', credencialesGeneradas))..add(DiagnosticsProperty('bajaPorAbandono', bajaPorAbandono))..add(DiagnosticsProperty('tipoContrato', tipoContrato))..add(DiagnosticsProperty('fechaTerminacionContrato', fechaTerminacionContrato))..add(DiagnosticsProperty('contratoEditable', contratoEditable));
+    ..add(DiagnosticsProperty('base', base))..add(DiagnosticsProperty('escolaridad', escolaridad))..add(DiagnosticsProperty('montoRetencionInfonavit', montoRetencionInfonavit))..add(DiagnosticsProperty('estatus', estatus))..add(DiagnosticsProperty('antiguedad', antiguedad))..add(DiagnosticsProperty('diasVacaciones', diasVacaciones))..add(DiagnosticsProperty('alta', alta))..add(DiagnosticsProperty('baja', baja))..add(DiagnosticsProperty('credencialesGeneradas', credencialesGeneradas))..add(DiagnosticsProperty('bajaPorAbandono', bajaPorAbandono))..add(DiagnosticsProperty('motivoBaja', motivoBaja))..add(DiagnosticsProperty('motivoBajaSugerido', motivoBajaSugerido))..add(DiagnosticsProperty('fechaBajaSugerida', fechaBajaSugerida))..add(DiagnosticsProperty('tipoContrato', tipoContrato))..add(DiagnosticsProperty('fechaTerminacionContrato', fechaTerminacionContrato))..add(DiagnosticsProperty('contratoEditable', contratoEditable));
 }
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _Empleado&&(identical(other.base, base) || other.base == base)&&(identical(other.escolaridad, escolaridad) || other.escolaridad == escolaridad)&&(identical(other.montoRetencionInfonavit, montoRetencionInfonavit) || other.montoRetencionInfonavit == montoRetencionInfonavit)&&(identical(other.estatus, estatus) || other.estatus == estatus)&&(identical(other.antiguedad, antiguedad) || other.antiguedad == antiguedad)&&(identical(other.diasVacaciones, diasVacaciones) || other.diasVacaciones == diasVacaciones)&&(identical(other.alta, alta) || other.alta == alta)&&(identical(other.baja, baja) || other.baja == baja)&&(identical(other.credencialesGeneradas, credencialesGeneradas) || other.credencialesGeneradas == credencialesGeneradas)&&(identical(other.bajaPorAbandono, bajaPorAbandono) || other.bajaPorAbandono == bajaPorAbandono)&&(identical(other.tipoContrato, tipoContrato) || other.tipoContrato == tipoContrato)&&(identical(other.fechaTerminacionContrato, fechaTerminacionContrato) || other.fechaTerminacionContrato == fechaTerminacionContrato)&&(identical(other.contratoEditable, contratoEditable) || other.contratoEditable == contratoEditable));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is _Empleado&&(identical(other.base, base) || other.base == base)&&(identical(other.escolaridad, escolaridad) || other.escolaridad == escolaridad)&&(identical(other.montoRetencionInfonavit, montoRetencionInfonavit) || other.montoRetencionInfonavit == montoRetencionInfonavit)&&(identical(other.estatus, estatus) || other.estatus == estatus)&&(identical(other.antiguedad, antiguedad) || other.antiguedad == antiguedad)&&(identical(other.diasVacaciones, diasVacaciones) || other.diasVacaciones == diasVacaciones)&&(identical(other.alta, alta) || other.alta == alta)&&(identical(other.baja, baja) || other.baja == baja)&&(identical(other.credencialesGeneradas, credencialesGeneradas) || other.credencialesGeneradas == credencialesGeneradas)&&(identical(other.bajaPorAbandono, bajaPorAbandono) || other.bajaPorAbandono == bajaPorAbandono)&&(identical(other.motivoBaja, motivoBaja) || other.motivoBaja == motivoBaja)&&(identical(other.motivoBajaSugerido, motivoBajaSugerido) || other.motivoBajaSugerido == motivoBajaSugerido)&&(identical(other.fechaBajaSugerida, fechaBajaSugerida) || other.fechaBajaSugerida == fechaBajaSugerida)&&(identical(other.tipoContrato, tipoContrato) || other.tipoContrato == tipoContrato)&&(identical(other.fechaTerminacionContrato, fechaTerminacionContrato) || other.fechaTerminacionContrato == fechaTerminacionContrato)&&(identical(other.contratoEditable, contratoEditable) || other.contratoEditable == contratoEditable));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,base,escolaridad,montoRetencionInfonavit,estatus,antiguedad,diasVacaciones,alta,baja,credencialesGeneradas,bajaPorAbandono,tipoContrato,fechaTerminacionContrato,contratoEditable);
+int get hashCode => Object.hash(runtimeType,base,escolaridad,montoRetencionInfonavit,estatus,antiguedad,diasVacaciones,alta,baja,credencialesGeneradas,bajaPorAbandono,motivoBaja,motivoBajaSugerido,fechaBajaSugerida,tipoContrato,fechaTerminacionContrato,contratoEditable);
 
 @override
 String toString({ DiagnosticLevel minLevel = DiagnosticLevel.info }) {
-  return 'Empleado(base: $base, escolaridad: $escolaridad, montoRetencionInfonavit: $montoRetencionInfonavit, estatus: $estatus, antiguedad: $antiguedad, diasVacaciones: $diasVacaciones, alta: $alta, baja: $baja, credencialesGeneradas: $credencialesGeneradas, bajaPorAbandono: $bajaPorAbandono, tipoContrato: $tipoContrato, fechaTerminacionContrato: $fechaTerminacionContrato, contratoEditable: $contratoEditable)';
+  return 'Empleado(base: $base, escolaridad: $escolaridad, montoRetencionInfonavit: $montoRetencionInfonavit, estatus: $estatus, antiguedad: $antiguedad, diasVacaciones: $diasVacaciones, alta: $alta, baja: $baja, credencialesGeneradas: $credencialesGeneradas, bajaPorAbandono: $bajaPorAbandono, motivoBaja: $motivoBaja, motivoBajaSugerido: $motivoBajaSugerido, fechaBajaSugerida: $fechaBajaSugerida, tipoContrato: $tipoContrato, fechaTerminacionContrato: $fechaTerminacionContrato, contratoEditable: $contratoEditable)';
 }
 
 
@@ -325,7 +343,7 @@ abstract mixin class _$EmpleadoCopyWith<$Res> implements $EmpleadoCopyWith<$Res>
   factory _$EmpleadoCopyWith(_Empleado value, $Res Function(_Empleado) _then) = __$EmpleadoCopyWithImpl;
 @override @useResult
 $Res call({
- BaseEmpleado base, Escolaridad escolaridad, double montoRetencionInfonavit, EmpleadoEstatus estatus, int? antiguedad, int? diasVacaciones, AltaEmpleo alta, BajaEmpleo baja, CredencialesGeneradas? credencialesGeneradas, bool bajaPorAbandono, TipoContrato? tipoContrato, DateTime? fechaTerminacionContrato, bool contratoEditable
+ BaseEmpleado base, Escolaridad escolaridad, double montoRetencionInfonavit, EmpleadoEstatus estatus, int? antiguedad, int? diasVacaciones, AltaEmpleo alta, BajaEmpleo baja, CredencialesGeneradas? credencialesGeneradas, bool bajaPorAbandono, String motivoBaja, String motivoBajaSugerido, DateTime? fechaBajaSugerida, TipoContrato? tipoContrato, DateTime? fechaTerminacionContrato, bool contratoEditable
 });
 
 
@@ -342,7 +360,7 @@ class __$EmpleadoCopyWithImpl<$Res>
 
 /// Create a copy of Empleado
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? base = null,Object? escolaridad = null,Object? montoRetencionInfonavit = null,Object? estatus = null,Object? antiguedad = freezed,Object? diasVacaciones = freezed,Object? alta = null,Object? baja = null,Object? credencialesGeneradas = freezed,Object? bajaPorAbandono = null,Object? tipoContrato = freezed,Object? fechaTerminacionContrato = freezed,Object? contratoEditable = null,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? base = null,Object? escolaridad = null,Object? montoRetencionInfonavit = null,Object? estatus = null,Object? antiguedad = freezed,Object? diasVacaciones = freezed,Object? alta = null,Object? baja = null,Object? credencialesGeneradas = freezed,Object? bajaPorAbandono = null,Object? motivoBaja = null,Object? motivoBajaSugerido = null,Object? fechaBajaSugerida = freezed,Object? tipoContrato = freezed,Object? fechaTerminacionContrato = freezed,Object? contratoEditable = null,}) {
   return _then(_Empleado(
 base: null == base ? _self.base : base // ignore: cast_nullable_to_non_nullable
 as BaseEmpleado,escolaridad: null == escolaridad ? _self.escolaridad : escolaridad // ignore: cast_nullable_to_non_nullable
@@ -354,7 +372,10 @@ as int?,alta: null == alta ? _self.alta : alta // ignore: cast_nullable_to_non_n
 as AltaEmpleo,baja: null == baja ? _self.baja : baja // ignore: cast_nullable_to_non_nullable
 as BajaEmpleo,credencialesGeneradas: freezed == credencialesGeneradas ? _self.credencialesGeneradas : credencialesGeneradas // ignore: cast_nullable_to_non_nullable
 as CredencialesGeneradas?,bajaPorAbandono: null == bajaPorAbandono ? _self.bajaPorAbandono : bajaPorAbandono // ignore: cast_nullable_to_non_nullable
-as bool,tipoContrato: freezed == tipoContrato ? _self.tipoContrato : tipoContrato // ignore: cast_nullable_to_non_nullable
+as bool,motivoBaja: null == motivoBaja ? _self.motivoBaja : motivoBaja // ignore: cast_nullable_to_non_nullable
+as String,motivoBajaSugerido: null == motivoBajaSugerido ? _self.motivoBajaSugerido : motivoBajaSugerido // ignore: cast_nullable_to_non_nullable
+as String,fechaBajaSugerida: freezed == fechaBajaSugerida ? _self.fechaBajaSugerida : fechaBajaSugerida // ignore: cast_nullable_to_non_nullable
+as DateTime?,tipoContrato: freezed == tipoContrato ? _self.tipoContrato : tipoContrato // ignore: cast_nullable_to_non_nullable
 as TipoContrato?,fechaTerminacionContrato: freezed == fechaTerminacionContrato ? _self.fechaTerminacionContrato : fechaTerminacionContrato // ignore: cast_nullable_to_non_nullable
 as DateTime?,contratoEditable: null == contratoEditable ? _self.contratoEditable : contratoEditable // ignore: cast_nullable_to_non_nullable
 as bool,

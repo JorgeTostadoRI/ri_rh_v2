@@ -282,6 +282,7 @@ class EmpleadosRepositoryRemote extends EmpleadosRepository {
 
   @override
   Future<Result<String>> cambiarEstatus(int empleadoId, EmpleadoEstatus nuevoEstatus, {
+    String? motivoBaja,
     DateTime? fechaBaja,
     PlatformFile? cartaRenuncia,
     PlatformFile? finiquitoFirmado,
@@ -292,6 +293,7 @@ class EmpleadosRepositoryRemote extends EmpleadosRepository {
     final result = await _apiClient.cambiarEstatusEmpleado(
       empleadoId,
       estatus: _estatusToApiValue(nuevoEstatus),
+      motivoBaja: motivoBaja,
       fechaBaja: fechaBaja,
       cartaRenuncia: cartaRenuncia,
       finiquitoFirmado: finiquitoFirmado,

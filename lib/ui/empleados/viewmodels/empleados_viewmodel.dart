@@ -12,6 +12,7 @@ class CambiarEstatusEmpleadoParams {
   const CambiarEstatusEmpleadoParams({
     required this.empleadoId,
     required this.nuevoEstatus,
+    this.motivoBaja,
     this.fechaBaja,
     this.cartaRenuncia,
     this.finiquitoFirmado,
@@ -22,6 +23,8 @@ class CambiarEstatusEmpleadoParams {
 
   final int empleadoId;
   final EmpleadoEstatus nuevoEstatus;
+  /// Obligatorio al pasar a proceso de finiquito.
+  final String? motivoBaja;
   final DateTime? fechaBaja;
   final PlatformFile? cartaRenuncia;
   final PlatformFile? finiquitoFirmado;
@@ -77,6 +80,7 @@ class EmpleadosViewmodel extends ChangeNotifier {
     final result = await _empleadosRepository.cambiarEstatus(
       params.empleadoId,
       params.nuevoEstatus,
+      motivoBaja: params.motivoBaja,
       fechaBaja: params.fechaBaja,
       cartaRenuncia: params.cartaRenuncia,
       finiquitoFirmado: params.finiquitoFirmado,

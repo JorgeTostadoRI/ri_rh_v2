@@ -21,8 +21,10 @@ abstract class PracticantesRepository {
 
   /// Transitions a practicante/residente between alta and baja. Returns a
   /// confirmation message from the backend (e.g. unpaid nominas removed as
-  /// a side effect).
+  /// a side effect). Al pasar a proceso de baja, `motivoBaja` es obligatorio
+  /// (lo exige el backend).
   Future<Result<String>> cambiarEstado(int practicanteId, StatusPracticante nuevoEstado, {
+    String? motivoBaja,
     DateTime? fechaBaja,
     PlatformFile? cartaLiberacion,
   });
