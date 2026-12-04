@@ -35,6 +35,17 @@ class VacantesRepositoryLocal extends VacantesRepository {
   }
 
   @override
+  Future<Result<FaltaDia>> getFaltaDia(int usuarioId, DateTime fecha) async => Result.ok((
+    fecha: fecha,
+    nombre: '',
+    estatus: 'absent',
+    estatusNombre: 'Falta',
+    checadas: const <({String tipoNombre, String hora})>[],
+    incidencias: const <({String tipo, String estado, DateTime inicio, DateTime fin, String motivo})>[],
+    correcciones: const <({String campo, String anterior, String nuevo, String editadoPor, DateTime creada})>[],
+  ));
+
+  @override
   Future<Result<SolicitudVacante>> solicitarVacanteReemplazo({
     required int usuarioId,
     required int puestoId,

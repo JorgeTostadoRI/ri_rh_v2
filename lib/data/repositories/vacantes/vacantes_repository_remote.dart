@@ -25,6 +25,9 @@ class VacantesRepositoryRemote extends VacantesRepository {
   Future<Result<Faltas30Dias>> getFaltas30Dias() => _apiClient.getFaltas30Dias();
 
   @override
+  Future<Result<FaltaDia>> getFaltaDia(int usuarioId, DateTime fecha) => _apiClient.getFaltaDia(usuarioId, fecha);
+
+  @override
   Future<Result<SolicitudVacante>> solicitarVacanteReemplazo({
     required int usuarioId,
     required int puestoId,

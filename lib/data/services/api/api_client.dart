@@ -692,6 +692,53 @@ class ApiClient {
     }
   }
 
+  Future<Result<FaltaDia>> getFaltaDia(int usuarioId, DateTime fecha) async {
+    final dio = _dioFactory();
+    try {
+      _authHeader(dio);
+      final dia = '${fecha.year}-${fecha.month.toString().padLeft(2, '0')}-${fecha.day.toString().padLeft(2, '0')}';
+      final response = await dio.get('/api/rh/faltas-30-dias/$usuarioId/dia/', queryParameters: {'fecha': dia});
+      final data = response.data as Map<String, dynamic>;
+      DateTime local(Object? valor) => DateTime.parse(valor as String).toLocal();
+      return Result.ok((
+        fecha: DateTime.parse(data['fecha'] as String),
+        nombre: data['nombre'] as String? ?? '',
+        estatus: data['estatus'] as String?,
+        estatusNombre: data['estatus_nombre'] as String? ?? '',
+        checadas: [
+          for (final checada in (data['checadas'] as List).cast<Map<String, dynamic>>())
+            (tipoNombre: checada['tipo_nombre'] as String? ?? '', hora: checada['hora'] as String? ?? ''),
+        ],
+        incidencias: [
+          for (final incidencia in (data['incidencias'] as List).cast<Map<String, dynamic>>())
+            (
+              tipo: incidencia['tipo'] as String? ?? '',
+              estado: incidencia['estado'] as String? ?? '',
+              inicio: local(incidencia['inicio']),
+              fin: local(incidencia['fin']),
+              motivo: incidencia['motivo'] as String? ?? '',
+            ),
+        ],
+        correcciones: [
+          for (final correccion in (data['correcciones'] as List).cast<Map<String, dynamic>>())
+            (
+              campo: correccion['campo'] as String? ?? '',
+              anterior: correccion['anterior'] as String? ?? '',
+              nuevo: correccion['nuevo'] as String? ?? '',
+              editadoPor: correccion['editado_por'] as String? ?? '',
+              creada: local(correccion['creada']),
+            ),
+        ],
+      ));
+    } on DioException catch (e) {
+      return Result.error(ApiException.fromDioException(e));
+    } on Exception catch (e) {
+      return Result.error(e);
+    } finally {
+      dio.close();
+    }
+  }
+
   Future<Result<SolicitudVacante>> solicitarVacanteReemplazo({
     required int usuarioId,
     required int puestoId,

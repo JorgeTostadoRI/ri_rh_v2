@@ -57,6 +57,18 @@ typedef FaltasPersona = ({
 
 typedef Faltas30Dias = ({DateTime desde, DateTime hasta, int umbral, List<FaltasPersona> personas});
 
+/// Detalle de un día de una persona (ventana al tocar la fecha de una falta).
+typedef FaltaDia = ({
+  DateTime fecha,
+  String nombre,
+  /// Código de AsistenciaDaily (ej. 'absent'); null si no hay registro.
+  String? estatus,
+  String estatusNombre,
+  List<({String tipoNombre, String hora})> checadas,
+  List<({String tipo, String estado, DateTime inicio, DateTime fin, String motivo})> incidencias,
+  List<({String campo, String anterior, String nuevo, String editadoPor, DateTime creada})> correcciones,
+});
+
 abstract class VacantesRepository {
   /// Solicitudes de vacante hechas por el usuario en sesión (Dirección/admin
   /// ve todas; cualquier otro líder solo ve las propias — lo decide el
@@ -69,6 +81,9 @@ abstract class VacantesRepository {
 
   /// Reclutamiento > Faltas (solo RH).
   Future<Result<Faltas30Dias>> getFaltas30Dias();
+
+  /// Detalle de [fecha] de [usuarioId] (solo RH).
+  Future<Result<FaltaDia>> getFaltaDia(int usuarioId, DateTime fecha);
 
   /// Pide la vacante para reemplazar a [usuarioId] (4+ faltas en 30 días).
   /// La solicitud queda a nombre de su jefe directo aunque la pida RH.

@@ -2,8 +2,10 @@
 // o más se pide la vacante de reemplazo a nombre del jefe directo.
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
 import 'package:ri_rh_v2/data/repositories/vacantes/vacantes_repository.dart';
 import 'package:ri_rh_v2/data/services/logger/app_logger.dart';
+import 'package:ri_rh_v2/routing/routes.dart';
 import 'package:ri_rh_v2/ui/core/ui/field_switcher.dart';
 import 'package:ri_rh_v2/ui/vacantes/viewmodels/faltas_viewmodel.dart';
 import 'package:ri_rh_v2/ui/vacantes/widgets/faltas_section.dart';
@@ -22,6 +24,25 @@ class _Vacantes implements VacantesRepository {
   @override
   Future<Result<Faltas30Dias>> getFaltas30Dias() async =>
       Result.ok((desde: DateTime(2026, 11, 4), hasta: DateTime(2026, 12, 3), umbral: 4, personas: personas));
+
+  @override
+  Future<Result<FaltaDia>> getFaltaDia(int usuarioId, DateTime fecha) async => Result.ok((
+    fecha: fecha,
+    nombre: 'Ana Cuatro',
+    estatus: 'absent',
+    estatusNombre: 'Falta',
+    checadas: const <({String tipoNombre, String hora})>[],
+    incidencias: [
+      (
+        tipo: 'Falta',
+        estado: 'Pendiente',
+        inicio: DateTime(2026, 11, 10, 8),
+        fin: DateTime(2026, 11, 10, 17),
+        motivo: 'Cita médica',
+      ),
+    ],
+    correcciones: const <({String campo, String anterior, String nuevo, String editadoPor, DateTime creada})>[],
+  ));
 
   @override
   dynamic noSuchMethod(Invocation invocation) => throw UnimplementedError();
@@ -130,5 +151,49 @@ void main() {
     expect(find.text('2'), findsOneWidget);
     expect(find.text('1'), findsOneWidget);
     expect(find.text('0'), findsNothing);
+  });
+
+  testWidgets('al tocar la fecha se ve qué pasó ese día y lleva al reporte', (tester) async {
+    tester.view.physicalSize = const Size(1400, 2400);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    final persona = _persona('Ana Cuatro', 4);
+    final router = GoRouter(
+      routes: [
+        GoRoute(
+          path: '/',
+          builder: (context, state) => Scaffold(
+            body: SingleChildScrollView(
+              child: FaltasSection(
+                viewmodel: FaltasViewmodel(log: _Log(), vacantesRepository: _Vacantes([persona])),
+                onSolicitarVacante: (_) {},
+              ),
+            ),
+          ),
+        ),
+        GoRoute(path: Routes.reportes, builder: (context, state) => Text('reporte ${state.uri.query}')),
+      ],
+    );
+    await tester.pumpWidget(MaterialApp.router(routerConfig: router));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('mar 10 nov'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('martes 10 de noviembre de 2026'), findsOneWidget);
+    expect(find.text('Falta (pendiente)'), findsOneWidget);
+    expect(find.text('Motivo: Cita médica'), findsOneWidget);
+    expect(find.text('No checó ese día.'), findsOneWidget);
+
+    await tester.tap(find.text('Ver en el reporte'));
+    await tester.pumpAndSettle();
+
+    expect(router.state.uri.path, Routes.reportes);
+    expect(router.state.uri.queryParameters, {
+      'fecha': '2026-11-10',
+      'usuario': '${persona.usuarioId}',
+      'nombre': 'Ana Cuatro',
+      'volver': Routes.pestanaFaltas,
+    });
   });
 }

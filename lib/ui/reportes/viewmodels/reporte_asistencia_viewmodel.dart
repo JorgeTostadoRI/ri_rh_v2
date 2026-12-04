@@ -14,9 +14,12 @@ class ReporteAsistenciaViewmodel extends ChangeNotifier {
   ReporteAsistenciaViewmodel({
     required this._log,
     required this._reportesRepository,
+    /// Abre en ese día en lugar de hoy (ej. desde Reclutamiento > Faltas).
+    DateTime? fechaInicial,
   }) {
-    final today = DateTime.now().copyWith(hour: 0, minute: 0, second: 0, millisecond: 0, microsecond: 0);
-    searchRange = DateTimeRange(start: today, end: today);
+    final dia = (fechaInicial ?? DateTime.now())
+        .copyWith(hour: 0, minute: 0, second: 0, millisecond: 0, microsecond: 0);
+    searchRange = DateTimeRange(start: dia, end: dia);
     load = Command0(_load)..execute();
   }
 

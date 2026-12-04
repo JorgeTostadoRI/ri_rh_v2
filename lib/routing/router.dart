@@ -333,10 +333,16 @@ GoRouter router(AuthRepository authRepository) => GoRouter(
         GoRoute(
           path: Routes.reportes,
           builder: (context, state) {
+            // Desde Reclutamiento > Faltas: ya en ese día y esa persona.
+            final parametros = state.uri.queryParameters;
             return ReporteAsistenciaScreen(
+              usuarioIdInicial: int.tryParse(parametros['usuario'] ?? ''),
+              nombreInicial: parametros['nombre'],
+              volverAFaltas: parametros['volver'] == Routes.pestanaFaltas,
               viewmodel: ReporteAsistenciaViewmodel(
                 log: context.read(),
                 reportesRepository: context.read(),
+                fechaInicial: DateTime.tryParse(parametros['fecha'] ?? ''),
               ),
               incidenciaNominaViewmodel: ReporteIncidenciaNominaViewmodel(
                 log: context.read(),

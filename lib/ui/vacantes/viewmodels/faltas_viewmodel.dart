@@ -37,6 +37,15 @@ class FaltasViewmodel extends ChangeNotifier {
     return result;
   }
 
+  /// Detalle de un día (ventana al tocar la fecha de una falta).
+  Future<Result<FaltaDia>> cargarDia(int usuarioId, DateTime fecha) async {
+    final result = await _vacantesRepository.getFaltaDia(usuarioId, fecha);
+    if (result case Error(:final error)) {
+      _log.warning('Failed to load falta dia', error: error);
+    }
+    return result;
+  }
+
   Future<Result<SolicitudVacante>> _solicitarVacante(({int usuarioId, VacanteRowParams vacante}) params) async {
     final vacante = params.vacante;
     final result = await _vacantesRepository.solicitarVacanteReemplazo(

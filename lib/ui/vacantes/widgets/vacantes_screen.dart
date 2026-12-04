@@ -111,6 +111,9 @@ class _VacantesScreenState extends State<VacantesScreen> {
     if (widget.pestanaInicial == Routes.pestanaContratos && _tabs.contains(_Tab.contratos)) {
       _tab = _Tab.contratos;
     }
+    if (widget.pestanaInicial == Routes.pestanaFaltas && _tabs.contains(_Tab.faltas)) {
+      _tab = _Tab.faltas;
+    }
   }
 
   @override

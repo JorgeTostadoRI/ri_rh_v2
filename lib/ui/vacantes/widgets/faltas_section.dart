@@ -3,6 +3,7 @@ import 'package:intl/intl.dart';
 import 'package:ri_rh_v2/data/repositories/vacantes/vacantes_repository.dart';
 import 'package:ri_rh_v2/ui/core/themes/app_theme_provider.dart';
 import 'package:ri_rh_v2/ui/vacantes/viewmodels/faltas_viewmodel.dart';
+import 'package:ri_rh_v2/ui/vacantes/widgets/falta_dia_dialog.dart';
 import 'package:ri_rh_v2/utils/plataforma.dart';
 
 /// Pestaña "Faltas" de Reclutamiento (solo RH): faltas injustificadas ("F")
@@ -81,6 +82,15 @@ class _FaltasSectionState extends State<FaltasSection> {
                 persona: persona,
                 umbral: datos.umbral,
                 onSolicitarVacante: () => widget.onSolicitarVacante(persona),
+                onVerDia: (dia) => showDialog<void>(
+                  context: context,
+                  builder: (_) => FaltaDiaDialog(
+                    usuarioId: persona.usuarioId,
+                    nombre: persona.nombre,
+                    fecha: dia,
+                    cargar: () => widget.viewmodel.cargarDia(persona.usuarioId, dia),
+                  ),
+                ),
               ),
           ],
         );
@@ -94,11 +104,15 @@ class _FaltasRow extends StatelessWidget {
     required this.persona,
     required this.umbral,
     required this.onSolicitarVacante,
+    required this.onVerDia,
   });
 
   final FaltasPersona persona;
   final int umbral;
   final VoidCallback onSolicitarVacante;
+
+  /// Abre la ventana con el detalle de ese día.
+  final ValueChanged<DateTime> onVerDia;
 
   static String _estatusVacante(String estatus) => switch (estatus) {
     'pendiente' => 'pendiente de Dirección',
@@ -166,7 +180,10 @@ class _FaltasRow extends StatelessWidget {
             Wrap(
               spacing: 6,
               runSpacing: 6,
-              children: [for (final dia in persona.faltas) EtiquetaFalta(dia: dia, color: color, fondo: fondo)],
+              children: [
+                for (final dia in persona.faltas)
+                  EtiquetaFalta(dia: dia, color: color, fondo: fondo, onTap: () => onVerDia(dia)),
+              ],
             ),
           ],
         ),
@@ -197,13 +214,25 @@ class _FaltasRow extends StatelessWidget {
 }
 
 /// Una falta como etiqueta redondeada con el día de la semana y la fecha
-/// (ej. "lun 10 nov"), en el color del conteo de la persona.
+/// (ej. "lun 10 nov"), en el color del conteo de la persona. Al tocarla se
+/// abre el detalle de ese día.
 class EtiquetaFalta extends StatelessWidget {
-  const EtiquetaFalta({super.key, required this.dia, required this.color, required this.fondo});
+  const EtiquetaFalta({super.key, required this.dia, required this.color, required this.fondo, this.onTap});
 
   final DateTime dia;
   final Color color;
   final Color fondo;
+  final VoidCallback? onTap;
+
+  static const _diasLargos = ['lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado', 'domingo'];
+  static const _mesesLargos = [
+    'enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio',
+    'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre',
+  ];
+
+  /// Ej. "martes 10 de noviembre de 2026".
+  static String textoLargo(DateTime dia) =>
+      '${_diasLargos[dia.weekday - 1]} ${dia.day} de ${_mesesLargos[dia.month - 1]} de ${dia.year}';
 
   static const _dias = ['lun', 'mar', 'mié', 'jue', 'vie', 'sáb', 'dom'];
   static const _meses = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
@@ -213,7 +242,7 @@ class EtiquetaFalta extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
+    final etiqueta = Container(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
       decoration: BoxDecoration(
         color: fondo,
@@ -221,6 +250,11 @@ class EtiquetaFalta extends StatelessWidget {
         border: Border.all(color: color.withValues(alpha: 0.35)),
       ),
       child: Text(texto(dia), style: TextStyle(fontSize: 12, color: color, fontWeight: FontWeight.w500)),
+    );
+    if (onTap == null) return etiqueta;
+    return Tooltip(
+      message: 'Ver qué pasó ese día',
+      child: InkWell(onTap: onTap, borderRadius: BorderRadius.circular(12), child: etiqueta),
     );
   }
 }

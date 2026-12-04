@@ -29,6 +29,8 @@ abstract final class Routes {
   static const formatoBajaEmpleado = 'contratos/:empleadoId/formato-baja';
   // Abre Reclutamiento en la pestaña "Contratos por vencer" (link del correo a RH).
   static const pestanaContratos = 'contratos';
+  // Abre Reclutamiento en la pestaña "Faltas" (al volver del reporte).
+  static const pestanaFaltas = 'faltas';
   static const evaluacion = '/evaluacion';
   static const evaluacionToken = ':token';
   static const evaluacionPracticante = '/evaluacion-practicante';
@@ -47,5 +49,14 @@ abstract final class Routes {
   static String datosContratoOfEmpleado(int empleadoId) => '$reclutamiento/contratos/$empleadoId/datos';
   static String formatoBajaOfEmpleado(int empleadoId) => '$reclutamiento/contratos/$empleadoId/formato-baja';
   static String evaluacionOfToken(String token) => '$evaluacion/$token';
+  /// Reporte de asistencia ya en ese día y esa persona (vista Empleados),
+  /// con "Volver a Faltas" (Reclutamiento > Faltas > ventana del día).
+  static String reporteAsistenciaDeFalta({required int usuarioId, required String nombre, required DateTime fecha}) =>
+      Uri(path: reportes, queryParameters: {
+        'fecha': '${fecha.year}-${fecha.month.toString().padLeft(2, '0')}-${fecha.day.toString().padLeft(2, '0')}',
+        'usuario': '$usuarioId',
+        'nombre': nombre,
+        'volver': pestanaFaltas,
+      }).toString();
   static String evaluacionPracticanteOfToken(String token) => '$evaluacionPracticante/$token';
 }

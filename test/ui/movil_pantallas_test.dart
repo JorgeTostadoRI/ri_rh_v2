@@ -65,6 +65,7 @@ import 'package:ri_rh_v2/ui/core/viewmodels/auth_viewmodel.dart';
 import 'package:ri_rh_v2/ui/core/viewmodels/notification_viewmodel.dart';
 import 'package:ri_rh_v2/utils/plataforma.dart';
 import 'package:ri_rh_v2/utils/result.dart';
+import 'package:ri_rh_v2/ui/reportes/widgets/individual_attendance_table.dart';
 
 /// Abre las pantallas adaptadas a celular (Login, Ingreso, Ingreso Manual,
 /// Incidencias, Nueva incidencia, Inicio, Mis incidencias, Avisos,
@@ -763,6 +764,10 @@ class _Vacantes implements VacantesRepository {
       ],
     ),
   ]);
+  @override
+  Future<Result<Faltas30Dias>> getFaltas30Dias() async =>
+      Result.ok((desde: _hoy.subtract(const Duration(days: 30)), hasta: _hoy, umbral: 4, personas: <FaltasPersona>[]));
+
   @override
   dynamic noSuchMethod(Invocation invocation) => throw UnimplementedError();
 }
@@ -1487,6 +1492,31 @@ void main() {
     await tester.tap(find.descendant(of: find.byType(FieldSwitcher), matching: find.text(nombre)));
     await tester.pumpAndSettle();
   }
+
+  testWidgets('desde Faltas: el reporte abre en ese día y esa persona, y regresa a la pestaña', (tester) async {
+    _usuarioSesion = _usuario.copyWith(departamento: _depto(9, 'Recursos Humanos'));
+    addTearDown(() => _usuarioSesion = null);
+    await _abrir(
+      tester,
+      Routes.reporteAsistenciaDeFalta(usuarioId: 3, nombre: 'Ana Sofía Ramírez Castañeda', fecha: _hoy),
+      movil: false,
+      size: _computadora,
+      conSesion: true,
+    );
+
+    // Vista Empleados, solo esa persona (José no sale) y su nombre en el buscador.
+    expect(find.text('Buscar empleado por nombre'), findsOneWidget);
+    expect(find.widgetWithText(TextField, 'Ana Sofía Ramírez Castañeda'), findsOneWidget);
+    expect(find.textContaining('José Francisco'), findsNothing);
+    // Los datos de prueba traen a dos personas: solo queda su tabla.
+    expect(find.byType(IndividualAttendanceTable), findsOneWidget);
+
+    await tester.tap(find.text('Volver a Faltas'));
+    await tester.pumpAndSettle();
+
+    expect(find.textContaining('Nadie tiene faltas injustificadas'), findsOneWidget);
+    await _cerrar(tester);
+  });
 
   testWidgets('el contratado que ya no labora muestra el aviso en lugar de quedarse solo con "Contratado"',
       (tester) async {

@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:ri_rh_v2/routing/routes.dart';
+import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:ri_rh_v2/ui/core/themes/app_theme_provider.dart';
@@ -24,7 +26,18 @@ class ReporteAsistenciaScreen extends StatefulWidget {
     super.key,
     required this.viewmodel,
     required this.incidenciaNominaViewmodel,
+    this.usuarioIdInicial,
+    this.nombreInicial,
+    this.volverAFaltas = false,
   });
+
+  /// Abre en la vista "Empleados" con solo esa persona (ej. desde
+  /// Reclutamiento > Faltas); al escribir en el buscador se quita.
+  final int? usuarioIdInicial;
+  final String? nombreInicial;
+
+  /// Muestra "Volver a Faltas" (llegó desde Reclutamiento > Faltas).
+  final bool volverAFaltas;
 
   @override
   State<ReporteAsistenciaScreen> createState() => _ReporteAsistenciaScreenState();
@@ -40,6 +53,20 @@ class _ReporteAsistenciaScreenState extends State<ReporteAsistenciaScreen> {
   final TextEditingController _employeeSearchController = TextEditingController();
   final Debouncer _employeeSearchDebouncer = Debouncer(milliseconds: 300);
   String _employeeSearchQuery = '';
+
+  /// Solo esta persona (por id: el nombre del buscador es el de su
+  /// usuario, que puede no coincidir con el del expediente).
+  int? _soloUsuarioId;
+
+  @override
+  void initState() {
+    super.initState();
+    if (widget.usuarioIdInicial != null) {
+      viewSelectIndex = 1;
+      _soloUsuarioId = widget.usuarioIdInicial;
+      _employeeSearchController.text = widget.nombreInicial ?? '';
+    }
+  }
 
   @override
   void dispose() {
@@ -88,6 +115,15 @@ class _ReporteAsistenciaScreenState extends State<ReporteAsistenciaScreen> {
           spacing: esNavegadorMovil ? 16 : 32,
           crossAxisAlignment: .start,
           children: [
+            if (widget.volverAFaltas)
+              TextButton.icon(
+                onPressed: () => context.go(Uri(
+                  path: Routes.reclutamiento,
+                  queryParameters: {'pestana': Routes.pestanaFaltas},
+                ).toString()),
+                icon: const Icon(Icons.arrow_back),
+                label: const Text('Volver a Faltas'),
+              ),
             PageHeader(
               title: 'Reporte de Asistencia',
               subtitle: 'Registros de ingreso por período',
@@ -248,7 +284,9 @@ class _ReporteAsistenciaScreenState extends State<ReporteAsistenciaScreen> {
                 if (viewSelectIndex == 1) {
                   final query = _employeeSearchQuery.trim().toLowerCase();
                   final queryWords = query.split(RegExp(r'\s+')).where((w) => w.isNotEmpty).toList();
-                  final items = queryWords.isEmpty
+                  final items = _soloUsuarioId != null
+                      ? reporte.items.where((item) => item.user.id == _soloUsuarioId).toList()
+                      : queryWords.isEmpty
                       ? reporte.items
                       : reporte.items.where((item) {
                           final nameWords = item.user.nombre.toLowerCase().split(RegExp(r'\s+'));
@@ -266,7 +304,11 @@ class _ReporteAsistenciaScreenState extends State<ReporteAsistenciaScreen> {
                           prefixIconColor: context.rh.etiquetaSuave,
                         ),
                         onChanged: (value) => _employeeSearchDebouncer.run(
-                          () => setState(() => _employeeSearchQuery = value),
+                          () => setState(() {
+                            _employeeSearchQuery = value;
+                            // Ya busca por su cuenta: deja de fijar a una persona.
+                            _soloUsuarioId = null;
+                          }),
                         ),
                       ),
                       const SizedBox(height: 32),
