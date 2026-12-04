@@ -1,0 +1,190 @@
+import 'package:flutter/material.dart';
+import 'package:intl/intl.dart';
+import 'package:ri_rh_v2/data/repositories/vacantes/vacantes_repository.dart';
+import 'package:ri_rh_v2/ui/core/themes/app_theme_provider.dart';
+import 'package:ri_rh_v2/ui/vacantes/viewmodels/faltas_viewmodel.dart';
+import 'package:ri_rh_v2/utils/plataforma.dart';
+
+/// Pestaña "Faltas" de Reclutamiento (solo RH): faltas injustificadas ("F")
+/// de cada persona en los últimos 30 días, de más a menos. Con una menos que
+/// el umbral (3) sale en amarillo para ir preparando lo necesario; con el
+/// umbral (4) o más, en rojo y con el botón para pedir la vacante de
+/// reemplazo, que queda a nombre de su jefe directo.
+class FaltasSection extends StatefulWidget {
+  const FaltasSection({super.key, required this.viewmodel, required this.onSolicitarVacante});
+
+  final FaltasViewmodel viewmodel;
+
+  /// Abre el formulario de vacante ya prellenado (lo arma la pantalla, que
+  /// tiene los puestos y turnos).
+  final ValueChanged<FaltasPersona> onSolicitarVacante;
+
+  @override
+  State<FaltasSection> createState() => _FaltasSectionState();
+}
+
+class _FaltasSectionState extends State<FaltasSection> {
+  static final _fecha = DateFormat('dd/MM/yyyy');
+
+  @override
+  void initState() {
+    super.initState();
+    // Datos frescos cada vez que se abre la pestaña.
+    widget.viewmodel.load.execute();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return ListenableBuilder(
+      listenable: Listenable.merge([widget.viewmodel, widget.viewmodel.load]),
+      builder: (context, _) {
+        final datos = widget.viewmodel.datos;
+        if (widget.viewmodel.load.running && datos == null) {
+          return const Center(child: CircularProgressIndicator());
+        }
+        if (widget.viewmodel.load.error && datos == null) {
+          return Column(
+            crossAxisAlignment: .start,
+            spacing: 16,
+            children: [
+              const Text('No se pudo cargar la lista'),
+              ElevatedButton.icon(
+                onPressed: () => widget.viewmodel.load.execute(),
+                icon: const Icon(Icons.refresh),
+                label: const Text('Reintentar'),
+              ),
+            ],
+          );
+        }
+        if (datos == null) return const SizedBox.shrink();
+
+        final periodo = Text(
+          'Faltas injustificadas del ${_fecha.format(datos.desde)} al ${_fecha.format(datos.hasta)} '
+          '(30 días). Con ${datos.umbral} se avisa a RH y a su jefe directo.',
+          style: TextStyle(fontSize: 12, color: context.rh.etiqueta),
+        );
+        if (datos.personas.isEmpty) {
+          return Column(
+            crossAxisAlignment: .start,
+            spacing: 24,
+            children: [periodo, const Text('Nadie tiene faltas injustificadas en este periodo.')],
+          );
+        }
+
+        return Column(
+          crossAxisAlignment: .stretch,
+          children: [
+            Padding(padding: const EdgeInsets.only(bottom: 8), child: periodo),
+            for (final persona in datos.personas)
+              _FaltasRow(
+                persona: persona,
+                umbral: datos.umbral,
+                onSolicitarVacante: () => widget.onSolicitarVacante(persona),
+              ),
+          ],
+        );
+      },
+    );
+  }
+}
+
+class _FaltasRow extends StatelessWidget {
+  const _FaltasRow({required this.persona, required this.umbral, required this.onSolicitarVacante});
+
+  static final _fecha = DateFormat('dd/MM');
+
+  final FaltasPersona persona;
+  final int umbral;
+  final VoidCallback onSolicitarVacante;
+
+  static String _estatusVacante(String estatus) => switch (estatus) {
+    'pendiente' => 'pendiente de Dirección',
+    'aceptada' => 'aprobada',
+    _ => estatus,
+  };
+
+  @override
+  Widget build(BuildContext context) {
+    final total = persona.faltas.length;
+    final (color, fondo) = total >= umbral
+        ? (context.rh.falloTexto, context.rh.falloFondo)
+        : total == umbral - 1
+        ? (context.rh.avisoTexto, context.rh.avisoFondo)
+        : (context.rh.etiqueta, context.rh.relleno);
+    final secundario = TextStyle(fontSize: 12, color: context.rh.etiqueta);
+
+    final Widget? accion = total < umbral
+        ? null
+        : persona.vacante != null
+        ? Text(
+            'Vacante solicitada (${_estatusVacante(persona.vacante!.estatus)})',
+            style: TextStyle(fontSize: 12, color: context.rh.exitoTexto, fontWeight: FontWeight.w600),
+          )
+        : persona.jefeId == null
+        ? const Tooltip(
+            message: 'Sin jefe directo asignado: asígnale uno, la vacante va a su nombre',
+            child: ElevatedButton(onPressed: null, child: Text('Solicitar vacante')),
+          )
+        : ElevatedButton(onPressed: onSolicitarVacante, child: const Text('Solicitar vacante'));
+
+    final columnas = <Expanded>[
+      Expanded(
+        flex: 3,
+        child: Column(
+          crossAxisAlignment: .start,
+          spacing: 2,
+          children: [
+            Text(persona.nombre, overflow: esNavegadorMovil ? null : .ellipsis),
+            Text(
+              [persona.tipo == 'practicante' ? 'Practicante' : 'Empleado', persona.puestoNombre]
+                  .where((t) => t.isNotEmpty)
+                  .join(' · '),
+              style: secundario,
+              overflow: esNavegadorMovil ? null : .ellipsis,
+            ),
+            Text(persona.jefeNombre.isEmpty ? 'Sin jefe directo' : 'Jefe: ${persona.jefeNombre}', style: secundario),
+          ],
+        ),
+      ),
+      Expanded(
+        flex: 3,
+        child: Column(
+          crossAxisAlignment: .start,
+          spacing: 4,
+          children: [
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 3),
+              decoration: BoxDecoration(color: fondo, borderRadius: BorderRadius.circular(12)),
+              child: Text(
+                total == 1 ? '1 falta' : '$total faltas',
+                style: TextStyle(fontSize: 12, color: color, fontWeight: FontWeight.w600),
+              ),
+            ),
+            Text(persona.faltas.map(_fecha.format).join(', '), style: secundario),
+          ],
+        ),
+      ),
+      Expanded(
+        flex: 2,
+        child: Align(alignment: esNavegadorMovil ? Alignment.centerLeft : Alignment.topRight, child: accion),
+      ),
+    ];
+
+    return Container(
+      padding: const EdgeInsets.symmetric(vertical: 12),
+      decoration: BoxDecoration(border: Border(bottom: BorderSide(color: context.rh.superficie, width: 1))),
+      // Navegador de celular: los bloques uno debajo de otro, igual que en
+      // las demás pestañas.
+      child: esNavegadorMovil
+          ? Column(
+              crossAxisAlignment: .stretch,
+              spacing: 8,
+              children: [
+                for (final Expanded(:child) in columnas)
+                  if (child is! Align || accion != null) child,
+              ],
+            )
+          : Row(spacing: 16, crossAxisAlignment: .start, children: columnas),
+    );
+  }
+}

@@ -49,6 +49,7 @@ import 'package:ri_rh_v2/ui/dias_festivos/widgets/dias_festivos_screen.dart';
 import 'package:ri_rh_v2/ui/vacantes/viewmodels/candidato_revision_viewmodel.dart';
 import 'package:ri_rh_v2/ui/vacantes/viewmodels/evaluacion_jefe_viewmodel.dart';
 import 'package:ri_rh_v2/ui/vacantes/viewmodels/contratos_por_vencer_viewmodel.dart';
+import 'package:ri_rh_v2/ui/vacantes/viewmodels/faltas_viewmodel.dart';
 import 'package:ri_rh_v2/ui/vacantes/viewmodels/datos_contrato_viewmodel.dart';
 import 'package:ri_rh_v2/ui/vacantes/widgets/datos_contrato_screen.dart';
 import 'package:ri_rh_v2/ui/vacantes/viewmodels/formato_baja_empleado_viewmodel.dart';
@@ -379,6 +380,10 @@ GoRouter router(AuthRepository authRepository) => GoRouter(
               contratosPorVencerViewmodel: ContratosPorVencerViewmodel(
                 log: context.read(),
                 empleadosRepository: context.read(),
+              ),
+              faltasViewmodel: FaltasViewmodel(
+                log: context.read(),
+                vacantesRepository: context.read(),
               ),
             );
           },
