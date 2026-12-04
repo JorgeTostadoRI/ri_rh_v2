@@ -43,6 +43,14 @@ class NotificationViewmodel extends ChangeNotifier {
   int _pendingReclutamiento = 0;
   int get pendingReclutamiento => _pendingReclutamiento;
 
+  /// Pestaña "Faltas" de RH: 3 o más faltas en 30 días sin vacante pedida.
+  /// Ya va sumado en [pendingReclutamiento].
+  int _pendingReclutamientoFaltas = 0;
+  int get pendingReclutamientoFaltas => _pendingReclutamientoFaltas;
+
+  /// Pestaña "Pendientes": lo demás del número del menú.
+  int get pendingReclutamientoPendientes => _pendingReclutamiento - _pendingReclutamientoFaltas;
+
   Timer? _pollTimer;
 
   @override
@@ -75,16 +83,20 @@ class NotificationViewmodel extends ChangeNotifier {
       // falla, no detiene la actualización del conteo de incidencias.
       final esLider = currentUser.rol == 'LIDER';
       final departamento = currentUser.departamento?.nombre;
-      final Result<int>? resultReclutamiento = switch ((esLider, departamento)) {
+      final Result<PendientesReclutamiento>? resultReclutamiento = switch ((esLider, departamento)) {
         (true, 'Recursos Humanos') => await _empleadosRepository.getEvaluacionesPendientesCount(),
-        (true, 'Direccion') => await _vacantesRepository.getSolicitudesPendientesCount(),
+        (true, 'Direccion') => switch (await _vacantesRepository.getSolicitudesPendientesCount()) {
+          Ok(:final value) => Result.ok((total: value, faltas: 0)),
+          Error(:final error) => Result.error(error),
+        },
         _ => null,
       };
       switch (resultReclutamiento) {
         case Error():
           _log.error('Failed to fetch pending reclutamiento count', error: resultReclutamiento.error);
         case Ok():
-          _pendingReclutamiento = resultReclutamiento.value;
+          _pendingReclutamiento = resultReclutamiento.value.total;
+          _pendingReclutamientoFaltas = resultReclutamiento.value.faltas;
         case null:
       }
 
@@ -99,6 +111,7 @@ class NotificationViewmodel extends ChangeNotifier {
   Future<Result<void>> _clear() async {
     _pendingIncidenciasToReview = 0;
     _pendingReclutamiento = 0;
+    _pendingReclutamientoFaltas = 0;
     notifyListeners();
     return const Result.ok(null);
   }

@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ri_rh_v2/data/repositories/vacantes/vacantes_repository.dart';
 import 'package:ri_rh_v2/data/services/logger/app_logger.dart';
+import 'package:ri_rh_v2/ui/core/ui/field_switcher.dart';
 import 'package:ri_rh_v2/ui/vacantes/viewmodels/faltas_viewmodel.dart';
 import 'package:ri_rh_v2/ui/vacantes/widgets/faltas_section.dart';
 import 'package:ri_rh_v2/utils/result.dart';
@@ -76,7 +77,10 @@ void main() {
     expect(find.textContaining('del 04/11/2026 al 03/12/2026'), findsOneWidget);
     expect(find.text('3 faltas'), findsOneWidget);
     expect(find.text('1 falta'), findsOneWidget);
-    expect(find.text('10/11, 11/11, 12/11'), findsOneWidget);
+    // Cada falta como etiqueta con el día de la semana y la fecha.
+    expect(find.text('mar 10 nov'), findsNWidgets(2)); // los dos faltaron ese día
+    expect(find.text('mié 11 nov'), findsOneWidget);
+    expect(find.text('jue 12 nov'), findsOneWidget);
     expect(find.text('Jefe: Pedro Jefe'), findsNWidgets(2));
     // Con menos de 4 todavía no se pide la vacante.
     expect(find.text('Solicitar vacante'), findsNothing);
@@ -108,5 +112,23 @@ void main() {
   testWidgets('sin nadie con faltas', (tester) async {
     await abrir(tester, []);
     expect(find.text('Nadie tiene faltas injustificadas en este periodo.'), findsOneWidget);
+  });
+
+  testWidgets('las pestañas muestran su número (0 no se muestra)', (tester) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: FieldSwitcher(
+            selectedIndex: 0,
+            onSelected: (_) {},
+            options: const ['Pendientes', 'Historial', 'Faltas'],
+            contadores: const [2, 0, 1],
+          ),
+        ),
+      ),
+    );
+    expect(find.text('2'), findsOneWidget);
+    expect(find.text('1'), findsOneWidget);
+    expect(find.text('0'), findsNothing);
   });
 }

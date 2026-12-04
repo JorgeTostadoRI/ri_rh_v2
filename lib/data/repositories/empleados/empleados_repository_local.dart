@@ -159,8 +159,8 @@ class EmpleadosRepositoryLocal extends EmpleadosRepository {
   }
 
   @override
-  Future<Result<int>> getEvaluacionesPendientesCount() async {
-    return const Result.ok(0);
+  Future<Result<PendientesReclutamiento>> getEvaluacionesPendientesCount() async {
+    return const Result.ok((total: 0, faltas: 0));
   }
 
   @override

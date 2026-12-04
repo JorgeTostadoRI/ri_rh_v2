@@ -6,7 +6,8 @@ import 'package:ri_rh_v2/ui/vacantes/viewmodels/faltas_viewmodel.dart';
 import 'package:ri_rh_v2/utils/plataforma.dart';
 
 /// Pestaña "Faltas" de Reclutamiento (solo RH): faltas injustificadas ("F")
-/// de cada persona en los últimos 30 días, de más a menos. Con una menos que
+/// de cada persona en los últimos 30 días, de más a menos, cada una como
+/// etiqueta con su fecha. Con una menos que
 /// el umbral (3) sale en amarillo para ir preparando lo necesario; con el
 /// umbral (4) o más, en rojo y con el botón para pedir la vacante de
 /// reemplazo, que queda a nombre de su jefe directo.
@@ -89,9 +90,11 @@ class _FaltasSectionState extends State<FaltasSection> {
 }
 
 class _FaltasRow extends StatelessWidget {
-  const _FaltasRow({required this.persona, required this.umbral, required this.onSolicitarVacante});
-
-  static final _fecha = DateFormat('dd/MM');
+  const _FaltasRow({
+    required this.persona,
+    required this.umbral,
+    required this.onSolicitarVacante,
+  });
 
   final FaltasPersona persona;
   final int umbral;
@@ -147,10 +150,10 @@ class _FaltasRow extends StatelessWidget {
         ),
       ),
       Expanded(
-        flex: 3,
+        flex: 4,
         child: Column(
           crossAxisAlignment: .start,
-          spacing: 4,
+          spacing: 6,
           children: [
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 3),
@@ -160,7 +163,11 @@ class _FaltasRow extends StatelessWidget {
                 style: TextStyle(fontSize: 12, color: color, fontWeight: FontWeight.w600),
               ),
             ),
-            Text(persona.faltas.map(_fecha.format).join(', '), style: secundario),
+            Wrap(
+              spacing: 6,
+              runSpacing: 6,
+              children: [for (final dia in persona.faltas) EtiquetaFalta(dia: dia, color: color, fondo: fondo)],
+            ),
           ],
         ),
       ),
@@ -185,6 +192,35 @@ class _FaltasRow extends StatelessWidget {
               ],
             )
           : Row(spacing: 16, crossAxisAlignment: .start, children: columnas),
+    );
+  }
+}
+
+/// Una falta como etiqueta redondeada con el día de la semana y la fecha
+/// (ej. "lun 10 nov"), en el color del conteo de la persona.
+class EtiquetaFalta extends StatelessWidget {
+  const EtiquetaFalta({super.key, required this.dia, required this.color, required this.fondo});
+
+  final DateTime dia;
+  final Color color;
+  final Color fondo;
+
+  static const _dias = ['lun', 'mar', 'mié', 'jue', 'vie', 'sáb', 'dom'];
+  static const _meses = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
+
+  /// Ej. "lun 10 nov".
+  static String texto(DateTime dia) => '${_dias[dia.weekday - 1]} ${dia.day} ${_meses[dia.month - 1]}';
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+      decoration: BoxDecoration(
+        color: fondo,
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: color.withValues(alpha: 0.35)),
+      ),
+      child: Text(texto(dia), style: TextStyle(fontSize: 12, color: color, fontWeight: FontWeight.w500)),
     );
   }
 }

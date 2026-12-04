@@ -286,7 +286,7 @@ class _Empleados implements EmpleadosRepository {
     return const Result.ok(null);
   }
   @override
-  Future<Result<int>> getEvaluacionesPendientesCount() async => Result.ok(0);
+  Future<Result<PendientesReclutamiento>> getEvaluacionesPendientesCount() async => Result.ok((total: 0, faltas: 0));
   // Pestaña "Contratos por vencer": uno por cada etapa.
   @override
   Future<Result<List<ContratoPorVencerItem>>> getContratosPorVencer() async => Result.ok(_sinContratosManuales ? [] : [

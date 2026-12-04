@@ -1287,13 +1287,16 @@ class ApiClient {
     }
   }
 
-  Future<Result<int>> getEvaluacionesPendientesCount() async {
+  Future<Result<PendientesReclutamiento>> getEvaluacionesPendientesCount() async {
     final dio = _dioFactory();
     try {
       _authHeader(dio);
       final response = await dio.get('/api/rh/empleados/evaluaciones-pending-count/');
-      final result = (response.data['total'] as num).toInt();
-      return Result.ok(result);
+      return Result.ok((
+        total: (response.data['total'] as num).toInt(),
+        // Un backend anterior a la pestaña "Faltas" no lo manda.
+        faltas: (response.data['faltas'] as num?)?.toInt() ?? 0,
+      ));
     } on DioException catch (e) {
       return Result.error(ApiException.fromDioException(e));
     } on Exception catch (e) {

@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
+import 'package:provider/provider.dart';
 import 'package:ri_rh_v2/data/repositories/empleados/empleados_repository.dart';
 import 'package:ri_rh_v2/data/repositories/practicantes/practicantes_repository.dart';
 import 'package:ri_rh_v2/data/repositories/vacantes/vacantes_repository.dart';
@@ -16,6 +17,7 @@ import 'package:ri_rh_v2/ui/core/ui/field_switcher.dart';
 import 'package:ri_rh_v2/ui/core/ui/page_header.dart';
 import 'package:ri_rh_v2/ui/core/ui/snack_bar.dart';
 import 'package:ri_rh_v2/ui/core/ui/step_timeline.dart';
+import 'package:ri_rh_v2/ui/core/viewmodels/notification_viewmodel.dart';
 import 'package:ri_rh_v2/ui/empleados/viewmodels/altas_imss_viewmodel.dart';
 import 'package:ri_rh_v2/ui/puestos/widgets/puesto_form_dialog.dart';
 import 'package:ri_rh_v2/ui/vacantes/viewmodels/contratos_por_vencer_viewmodel.dart';
@@ -419,6 +421,8 @@ class _VacantesScreenState extends State<VacantesScreen> {
     switch (result) {
       case Ok():
         widget.viewmodel.load.execute();
+        // Ya no cuenta en el número de "Faltas" ni en el del menú.
+        context.read<NotificationViewmodel>().load.execute();
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(content: Text('Vacante solicitada a nombre de ${persona.jefeNombre}')),
         );
@@ -566,6 +570,16 @@ class _VacantesScreenState extends State<VacantesScreen> {
                 FieldSwitcher(
                   selectedIndex: _tabs.indexOf(_tab),
                   options: [for (final tab in _tabs) tab.label],
+                  // Mismos números que el de "Reclutamiento" en el menú,
+                  // repartidos entre las pestañas que los atienden.
+                  contadores: [
+                    for (final tab in _tabs)
+                      switch (tab) {
+                        _Tab.pendientes => context.watch<NotificationViewmodel>().pendingReclutamientoPendientes,
+                        _Tab.faltas => context.watch<NotificationViewmodel>().pendingReclutamientoFaltas,
+                        _ => 0,
+                      },
+                  ],
                   onSelected: (value) => setState(() => _tab = _tabs[value]),
                   // En celular las pestañas de RH no caben en una fila: van
                   // de dos en dos renglones (Dirección tiene 2, en una fila).

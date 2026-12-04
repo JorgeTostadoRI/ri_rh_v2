@@ -112,7 +112,9 @@ abstract class EmpleadosRepository {
   /// Actividad 15: cuántos empleados con contrato "determinado" están a 7
   /// días o menos de que venza su periodo de prueba/capacitación y todavía
   /// no contesta el jefe -- para el badge de "Reclutamiento" en el sidebar.
-  Future<Result<int>> getEvaluacionesPendientesCount();
+  /// `total` es el del menú; `faltas`, el de la pestaña "Faltas" (3 o más
+  /// faltas en 30 días sin vacante pedida), y el resto es de "Pendientes".
+  Future<Result<PendientesReclutamiento>> getEvaluacionesPendientesCount();
 
   /// Pestaña "Contratos por vencer" de Reclutamiento (solo líder de RH): los
   /// empleados de alta manual con contrato que vence, el más próximo
@@ -245,6 +247,9 @@ typedef EvaluacionDetalle = ({
 /// lejos de vencer (`enCurso`), a 7 días o menos sin respuesta del jefe
 /// (`evaluacionPendiente`), o ya con su respuesta.
 enum EtapaContratoPorVencer { enCurso, evaluacionPendiente, renovar, noRenovar }
+
+/// Números de Reclutamiento para RH (ver getEvaluacionesPendientesCount).
+typedef PendientesReclutamiento = ({int total, int faltas});
 
 typedef ContratoPorVencerItem = ({
   int id,
