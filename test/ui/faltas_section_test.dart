@@ -123,10 +123,10 @@ void main() {
     expect(boton.onPressed, isNull);
   });
 
-  testWidgets('ya pedida dice en qué va en lugar del botón', (tester) async {
-    await abrir(tester, [_persona('Ya Pedida', 5, vacante: (id: 3, estatus: 'pendiente'))]);
+  testWidgets('ya pedida dice que la vacante está abierta en lugar del botón', (tester) async {
+    await abrir(tester, [_persona('Ya Pedida', 5, vacante: (id: 3, estatus: 'aceptada'))]);
 
-    expect(find.text('Vacante solicitada (pendiente de Dirección)'), findsOneWidget);
+    expect(find.text('Vacante abierta: inicia al candidato en Pendientes'), findsOneWidget);
     expect(find.text('Solicitar vacante'), findsNothing);
   });
 

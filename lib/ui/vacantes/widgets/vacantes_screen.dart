@@ -87,7 +87,7 @@ class _VacantesScreenState extends State<VacantesScreen> {
     _Tab.pendientes,
     if (widget.viewmodel.esRH) ...[_Tab.altasImss, _Tab.practicantes, _Tab.contratos],
     if (widget.viewmodel.esRH || widget.viewmodel.esDireccion) _Tab.historial,
-    // Solo RH: el jefe directo se entera por correo y campanita.
+    // Solo RH: el jefe directo se entera por correo.
     if (widget.viewmodel.esRH) _Tab.faltas,
   ];
 

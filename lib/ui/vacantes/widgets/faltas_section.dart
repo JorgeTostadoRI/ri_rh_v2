@@ -114,10 +114,12 @@ class _FaltasRow extends StatelessWidget {
   /// Abre la ventana con el detalle de ese día.
   final ValueChanged<DateTime> onVerDia;
 
-  static String _estatusVacante(String estatus) => switch (estatus) {
-    'pendiente' => 'pendiente de Dirección',
-    'aceptada' => 'aprobada',
-    _ => estatus,
+  /// La de reemplazo se abre ya aceptada (no pasa por Dirección): se le
+  /// inicia el candidato en Pendientes, como a cualquier vacante abierta.
+  static String _textoVacante(String estatus) => switch (estatus) {
+    'aceptada' => 'Vacante abierta: inicia al candidato en Pendientes',
+    'pendiente' => 'Vacante solicitada (pendiente de Dirección)',
+    _ => 'Vacante solicitada ($estatus)',
   };
 
   @override
@@ -134,7 +136,7 @@ class _FaltasRow extends StatelessWidget {
         ? null
         : persona.vacante != null
         ? Text(
-            'Vacante solicitada (${_estatusVacante(persona.vacante!.estatus)})',
+            _textoVacante(persona.vacante!.estatus),
             style: TextStyle(fontSize: 12, color: context.rh.exitoTexto, fontWeight: FontWeight.w600),
           )
         : persona.jefeId == null

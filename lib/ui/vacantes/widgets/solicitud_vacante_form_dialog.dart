@@ -351,7 +351,8 @@ class _SolicitudVacanteFormDialogState extends State<SolicitudVacanteFormDialog>
                 for (var i = 0; i < _filas.length; i++) _filaForm(_filas[i], i),
                 if (widget.prellenado != null)
                   Text(
-                    'Queda a nombre de su jefe directo y sigue a Dirección como cualquier solicitud.',
+                    'Queda a nombre de su jefe directo y se abre directo, sin pasar por Dirección, '
+                    'por ser reemplazo de un puesto existente.',
                     style: TextStyle(fontSize: 12, color: Theme.of(context).colorScheme.onSurfaceVariant),
                   )
                 else
