@@ -9,6 +9,7 @@ class FieldSwitcher extends StatelessWidget {
     required this.options,
     this.expandir = false,
     this.porRenglon,
+    this.contadores,
   });
 
   final int selectedIndex;
@@ -22,6 +23,10 @@ class FieldSwitcher extends StatelessWidget {
   /// Opciones por renglón (ej. 2: cuatro opciones en dos renglones de dos),
   /// repartidas a todo el ancho como con [expandir]. Null: todas en una fila.
   final int? porRenglon;
+
+  /// Número junto a cada opción (mismo naranja que el del menú lateral),
+  /// en el mismo orden que [options]; 0 o null no muestra nada.
+  final List<int>? contadores;
 
   bool get _centrar => expandir || porRenglon != null;
 
@@ -39,12 +44,28 @@ class FieldSwitcher extends StatelessWidget {
           color: selected ? c.superficie : c.pista,
           borderRadius: BorderRadius.circular(14),
         ),
-        child: Text(
-          label,
-          style: optionTextStyle(c, selected),
-          textAlign: _centrar ? TextAlign.center : null,
+        child: _conContador(
+          index,
+          Text(
+            label,
+            style: optionTextStyle(c, selected),
+            textAlign: _centrar ? TextAlign.center : null,
+          ),
         ),
       ),
+    );
+  }
+
+  Widget _conContador(int index, Widget texto) {
+    final contador = (contadores != null && index < contadores!.length) ? contadores![index] : 0;
+    if (contador <= 0) return texto;
+    return Row(
+      mainAxisSize: .min,
+      spacing: 6,
+      children: [
+        Flexible(child: texto),
+        Badge.count(count: contador, maxCount: 99, backgroundColor: Colors.orange),
+      ],
     );
   }
 

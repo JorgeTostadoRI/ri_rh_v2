@@ -652,6 +652,123 @@ class ApiClient {
     }
   }
 
+  Future<Result<Faltas30Dias>> getFaltas30Dias() async {
+    final dio = _dioFactory();
+    try {
+      _authHeader(dio);
+      final response = await dio.get('/api/rh/faltas-30-dias/');
+      final data = response.data as Map<String, dynamic>;
+      FaltasPersona parsePersona(Map<String, dynamic> json) {
+        final vacante = json['vacante'] as Map<String, dynamic>?;
+        return (
+          usuarioId: json['usuario'] as int,
+          nombre: json['nombre'] as String? ?? '',
+          tipo: json['tipo'] as String? ?? 'empleado',
+          puestoId: json['puesto'] as int?,
+          puestoNombre: json['puesto_nombre'] as String? ?? '',
+          rol: json['rol'] as String? ?? '',
+          area: json['area'] as String? ?? '',
+          turnoId: json['turno'] as int?,
+          turnoNombre: json['turno_nombre'] as String? ?? '',
+          jefeId: json['jefe'] as int?,
+          jefeNombre: json['jefe_nombre'] as String? ?? '',
+          faltas: [for (final fecha in json['faltas'] as List) DateTime.parse(fecha as String)],
+          vacante: vacante == null ? null : (id: vacante['id'] as int, estatus: vacante['estatus'] as String),
+        );
+      }
+
+      return Result.ok((
+        desde: DateTime.parse(data['desde'] as String),
+        hasta: DateTime.parse(data['hasta'] as String),
+        umbral: data['umbral'] as int,
+        personas: [for (final persona in data['personas'] as List) parsePersona(persona as Map<String, dynamic>)],
+      ));
+    } on DioException catch (e) {
+      return Result.error(ApiException.fromDioException(e));
+    } on Exception catch (e) {
+      return Result.error(e);
+    } finally {
+      dio.close();
+    }
+  }
+
+  Future<Result<FaltaDia>> getFaltaDia(int usuarioId, DateTime fecha) async {
+    final dio = _dioFactory();
+    try {
+      _authHeader(dio);
+      final dia = '${fecha.year}-${fecha.month.toString().padLeft(2, '0')}-${fecha.day.toString().padLeft(2, '0')}';
+      final response = await dio.get('/api/rh/faltas-30-dias/$usuarioId/dia/', queryParameters: {'fecha': dia});
+      final data = response.data as Map<String, dynamic>;
+      DateTime local(Object? valor) => DateTime.parse(valor as String).toLocal();
+      return Result.ok((
+        fecha: DateTime.parse(data['fecha'] as String),
+        nombre: data['nombre'] as String? ?? '',
+        estatus: data['estatus'] as String?,
+        estatusNombre: data['estatus_nombre'] as String? ?? '',
+        checadas: [
+          for (final checada in (data['checadas'] as List).cast<Map<String, dynamic>>())
+            (tipoNombre: checada['tipo_nombre'] as String? ?? '', hora: checada['hora'] as String? ?? ''),
+        ],
+        incidencias: [
+          for (final incidencia in (data['incidencias'] as List).cast<Map<String, dynamic>>())
+            (
+              tipo: incidencia['tipo'] as String? ?? '',
+              estado: incidencia['estado'] as String? ?? '',
+              inicio: local(incidencia['inicio']),
+              fin: local(incidencia['fin']),
+              motivo: incidencia['motivo'] as String? ?? '',
+            ),
+        ],
+        correcciones: [
+          for (final correccion in (data['correcciones'] as List).cast<Map<String, dynamic>>())
+            (
+              campo: correccion['campo'] as String? ?? '',
+              anterior: correccion['anterior'] as String? ?? '',
+              nuevo: correccion['nuevo'] as String? ?? '',
+              editadoPor: correccion['editado_por'] as String? ?? '',
+              creada: local(correccion['creada']),
+            ),
+        ],
+      ));
+    } on DioException catch (e) {
+      return Result.error(ApiException.fromDioException(e));
+    } on Exception catch (e) {
+      return Result.error(e);
+    } finally {
+      dio.close();
+    }
+  }
+
+  Future<Result<SolicitudVacante>> solicitarVacanteReemplazo({
+    required int usuarioId,
+    required int puestoId,
+    required String rol,
+    required int cantidad,
+    required String area,
+    required int turnoId,
+    required String justificacion,
+  }) async {
+    final dio = _dioFactory();
+    try {
+      _authHeader(dio);
+      final response = await dio.post('/api/rh/faltas-30-dias/$usuarioId/solicitar-vacante/', data: {
+        'puesto': puestoId,
+        'rol': rol,
+        'cantidad': cantidad,
+        'area': area,
+        'turno': turnoId,
+        'justificacion': justificacion,
+      });
+      return Result.ok(SolicitudVacante.fromJson(response.data));
+    } on DioException catch (e) {
+      return Result.error(ApiException.fromDioException(e));
+    } on Exception catch (e) {
+      return Result.error(e);
+    } finally {
+      dio.close();
+    }
+  }
+
   Future<Result<SolicitudVacante>> createSolicitudVacante({
     required int puestoId,
     required String rol,
@@ -1217,13 +1334,16 @@ class ApiClient {
     }
   }
 
-  Future<Result<int>> getEvaluacionesPendientesCount() async {
+  Future<Result<PendientesReclutamiento>> getEvaluacionesPendientesCount() async {
     final dio = _dioFactory();
     try {
       _authHeader(dio);
       final response = await dio.get('/api/rh/empleados/evaluaciones-pending-count/');
-      final result = (response.data['total'] as num).toInt();
-      return Result.ok(result);
+      return Result.ok((
+        total: (response.data['total'] as num).toInt(),
+        // Un backend anterior a la pestaña "Faltas" no lo manda.
+        faltas: (response.data['faltas'] as num?)?.toInt() ?? 0,
+      ));
     } on DioException catch (e) {
       return Result.error(ApiException.fromDioException(e));
     } on Exception catch (e) {

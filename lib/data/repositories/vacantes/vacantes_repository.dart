@@ -33,6 +33,42 @@ typedef DetalleContratacionParams = ({
   List<CandidatoEquipo> equiposEntregados,
 });
 
+/// Reclutamiento > Faltas: una persona con faltas injustificadas en los
+/// últimos 30 días (ver ri_rh/faltas.py en el backend). Trae lo necesario
+/// para prellenar la solicitud de vacante para reemplazarla.
+typedef FaltasPersona = ({
+  int usuarioId,
+  String nombre,
+  /// 'empleado' o 'practicante'.
+  String tipo,
+  int? puestoId,
+  String puestoNombre,
+  String rol,
+  String area,
+  int? turnoId,
+  String turnoNombre,
+  /// null: no tiene jefe directo asignado (no se puede pedir la vacante).
+  int? jefeId,
+  String jefeNombre,
+  List<DateTime> faltas,
+  /// Vacante de reemplazo ya pedida en el periodo (sin contar rechazadas).
+  ({int id, String estatus})? vacante,
+});
+
+typedef Faltas30Dias = ({DateTime desde, DateTime hasta, int umbral, List<FaltasPersona> personas});
+
+/// Detalle de un día de una persona (ventana al tocar la fecha de una falta).
+typedef FaltaDia = ({
+  DateTime fecha,
+  String nombre,
+  /// Código de AsistenciaDaily (ej. 'absent'); null si no hay registro.
+  String? estatus,
+  String estatusNombre,
+  List<({String tipoNombre, String hora})> checadas,
+  List<({String tipo, String estado, DateTime inicio, DateTime fin, String motivo})> incidencias,
+  List<({String campo, String anterior, String nuevo, String editadoPor, DateTime creada})> correcciones,
+});
+
 abstract class VacantesRepository {
   /// Solicitudes de vacante hechas por el usuario en sesión (Dirección/admin
   /// ve todas; cualquier otro líder solo ve las propias — lo decide el
@@ -42,6 +78,24 @@ abstract class VacantesRepository {
   /// Cuántas solicitudes esperan que Dirección las apruebe o rechace -- la
   /// notificación de "Reclutamiento" de Dirección (solo Dirección).
   Future<Result<int>> getSolicitudesPendientesCount();
+
+  /// Reclutamiento > Faltas (solo RH).
+  Future<Result<Faltas30Dias>> getFaltas30Dias();
+
+  /// Detalle de [fecha] de [usuarioId] (solo RH).
+  Future<Result<FaltaDia>> getFaltaDia(int usuarioId, DateTime fecha);
+
+  /// Pide la vacante para reemplazar a [usuarioId] (4+ faltas en 30 días).
+  /// La solicitud queda a nombre de su jefe directo aunque la pida RH.
+  Future<Result<SolicitudVacante>> solicitarVacanteReemplazo({
+    required int usuarioId,
+    required int puestoId,
+    required String rol,
+    required int cantidad,
+    required String area,
+    required int turnoId,
+    required String justificacion,
+  });
 
   /// Solicita una vacante para un puesto. El backend asigna el solicitante
   /// (usuario en sesión) y el estatus inicial ('pendiente').

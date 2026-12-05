@@ -377,7 +377,7 @@ class EmpleadosRepositoryRemote extends EmpleadosRepository {
   }
 
   @override
-  Future<Result<int>> getEvaluacionesPendientesCount() async {
+  Future<Result<PendientesReclutamiento>> getEvaluacionesPendientesCount() async {
     final result = await _apiClient.getEvaluacionesPendientesCount();
     if (result case Error()) {
       _log.warning('Failed to get evaluaciones pendientes count', error: result.error);

@@ -33,7 +33,12 @@ class SolicitudVacanteFormDialog extends StatefulWidget {
     required this.departamentos,
     required this.createPuesto,
     required this.editPuesto,
+    this.prellenado,
   });
+
+  /// Vacante para reemplazar a alguien (Reclutamiento > Faltas): una sola,
+  /// ya llena con sus datos; se puede cambiar todo antes de enviarla.
+  final ({String nombre, int? puestoId, String rol, String area, int? turnoId, String justificacion})? prellenado;
 
   final List<Puesto> puestos;
   final List<Horario> horarios;
@@ -54,6 +59,15 @@ class _SolicitudVacanteFormDialogState extends State<SolicitudVacanteFormDialog>
   void initState() {
     super.initState();
     _puestos = List.of(widget.puestos);
+    final prellenado = widget.prellenado;
+    if (prellenado != null) {
+      final fila = _filas.first;
+      fila.puesto = _puestos.where((p) => p.id == prellenado.puestoId).firstOrNull;
+      fila.rol = rolOptions.any((r) => r.$1 == prellenado.rol) ? prellenado.rol : fila.puesto?.rol;
+      fila.turno = widget.horarios.where((h) => h.id == prellenado.turnoId).firstOrNull;
+      fila.area.text = prellenado.area;
+      fila.justificacion.text = prellenado.justificacion;
+    }
   }
 
   Future<void> _openEditPuestoDialog(_VacanteFormRow fila) async {
@@ -321,7 +335,9 @@ class _SolicitudVacanteFormDialogState extends State<SolicitudVacanteFormDialog>
       insetPadding: esNavegadorMovil
           ? const EdgeInsets.symmetric(horizontal: 16, vertical: 24)
           : null,
-      title: Text('Solicitar vacante(s)'),
+      title: Text(
+        widget.prellenado == null ? 'Solicitar vacante(s)' : 'Vacante para reemplazar a ${widget.prellenado!.nombre}',
+      ),
       content: SizedBox(
         width: 600,
         child: SingleChildScrollView(
@@ -333,6 +349,13 @@ class _SolicitudVacanteFormDialogState extends State<SolicitudVacanteFormDialog>
               spacing: 8,
               children: [
                 for (var i = 0; i < _filas.length; i++) _filaForm(_filas[i], i),
+                if (widget.prellenado != null)
+                  Text(
+                    'Queda a nombre de su jefe directo y se abre directo, sin pasar por Dirección, '
+                    'por ser reemplazo de un puesto existente.',
+                    style: TextStyle(fontSize: 12, color: Theme.of(context).colorScheme.onSurfaceVariant),
+                  )
+                else
                 TextButton.icon(
                   icon: Icon(Icons.add),
                   label: Text('Agregar otra vacante'),

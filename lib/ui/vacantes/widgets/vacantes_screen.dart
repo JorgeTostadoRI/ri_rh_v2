@@ -4,8 +4,10 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
+import 'package:provider/provider.dart';
 import 'package:ri_rh_v2/data/repositories/empleados/empleados_repository.dart';
 import 'package:ri_rh_v2/data/repositories/practicantes/practicantes_repository.dart';
+import 'package:ri_rh_v2/data/repositories/vacantes/vacantes_repository.dart';
 import 'package:ri_rh_v2/domain/models/puestos/puesto.dart';
 import 'package:ri_rh_v2/domain/models/vacantes/candidato.dart';
 import 'package:ri_rh_v2/domain/models/vacantes/solicitud_vacante.dart';
@@ -15,9 +17,11 @@ import 'package:ri_rh_v2/ui/core/ui/field_switcher.dart';
 import 'package:ri_rh_v2/ui/core/ui/page_header.dart';
 import 'package:ri_rh_v2/ui/core/ui/snack_bar.dart';
 import 'package:ri_rh_v2/ui/core/ui/step_timeline.dart';
+import 'package:ri_rh_v2/ui/core/viewmodels/notification_viewmodel.dart';
 import 'package:ri_rh_v2/ui/empleados/viewmodels/altas_imss_viewmodel.dart';
 import 'package:ri_rh_v2/ui/puestos/widgets/puesto_form_dialog.dart';
 import 'package:ri_rh_v2/ui/vacantes/viewmodels/contratos_por_vencer_viewmodel.dart';
+import 'package:ri_rh_v2/ui/vacantes/viewmodels/faltas_viewmodel.dart';
 import 'package:ri_rh_v2/ui/vacantes/viewmodels/seguimiento_practicantes_viewmodel.dart';
 import 'package:ri_rh_v2/ui/vacantes/viewmodels/vacantes_viewmodel.dart';
 import 'package:ri_rh_v2/ui/vacantes/widgets/fase2_altas_imss_section.dart';
@@ -26,6 +30,7 @@ import 'package:ri_rh_v2/ui/vacantes/widgets/iniciar_candidato_dialog.dart';
 import 'package:ri_rh_v2/ui/vacantes/widgets/iniciar_contratacion_practicante_dialog.dart';
 import 'package:ri_rh_v2/ui/vacantes/widgets/contratos_manuales_pendientes.dart';
 import 'package:ri_rh_v2/ui/vacantes/widgets/contratos_por_vencer_section.dart';
+import 'package:ri_rh_v2/ui/vacantes/widgets/faltas_section.dart';
 import 'package:ri_rh_v2/ui/vacantes/widgets/practicantes_seguimiento_section.dart';
 import 'package:ri_rh_v2/ui/vacantes/widgets/retroalimentacion_dialog.dart';
 import 'package:ri_rh_v2/ui/vacantes/widgets/solicitud_vacante_edit_dialog.dart';
@@ -40,6 +45,7 @@ class VacantesScreen extends StatefulWidget {
     required this.altasImssViewmodel,
     required this.seguimientoPracticantesViewmodel,
     required this.contratosPorVencerViewmodel,
+    required this.faltasViewmodel,
     this.pestanaInicial,
   });
 
@@ -47,6 +53,7 @@ class VacantesScreen extends StatefulWidget {
   final AltasImssViewmodel altasImssViewmodel;
   final SeguimientoPracticantesViewmodel seguimientoPracticantesViewmodel;
   final ContratosPorVencerViewmodel contratosPorVencerViewmodel;
+  final FaltasViewmodel faltasViewmodel;
 
   /// `?pestana=contratos` (link del correo a RH cuando un jefe contesta que
   /// un empleado de alta manual continúa): abre en "Contratos por vencer".
@@ -80,6 +87,8 @@ class _VacantesScreenState extends State<VacantesScreen> {
     _Tab.pendientes,
     if (widget.viewmodel.esRH) ...[_Tab.altasImss, _Tab.practicantes, _Tab.contratos],
     if (widget.viewmodel.esRH || widget.viewmodel.esDireccion) _Tab.historial,
+    // Solo RH: el jefe directo se entera por correo.
+    if (widget.viewmodel.esRH) _Tab.faltas,
   ];
 
   @override
@@ -101,6 +110,9 @@ class _VacantesScreenState extends State<VacantesScreen> {
     _cargarContratosSiEsRH(redibujar: false);
     if (widget.pestanaInicial == Routes.pestanaContratos && _tabs.contains(_Tab.contratos)) {
       _tab = _Tab.contratos;
+    }
+    if (widget.pestanaInicial == Routes.pestanaFaltas && _tabs.contains(_Tab.faltas)) {
+      _tab = _Tab.faltas;
     }
   }
 
@@ -378,6 +390,54 @@ class _VacantesScreenState extends State<VacantesScreen> {
     }
   }
 
+  /// Reclutamiento > Faltas: la vacante para reemplazar a alguien con 4 o
+  /// más faltas, con el formulario ya lleno; queda a nombre de su jefe.
+  Future<void> _solicitarVacanteReemplazo(FaltasPersona persona) async {
+    final fechas = persona.faltas.map(DateFormat('dd/MM/yyyy').format).join(', ');
+    final filas = await showDialog<List<VacanteRowParams>>(
+      context: context,
+      builder: (context) => SolicitudVacanteFormDialog(
+        puestos: widget.viewmodel.puestos,
+        horarios: widget.viewmodel.horarios,
+        departamentos: widget.viewmodel.departamentos,
+        createPuesto: widget.viewmodel.createPuesto,
+        editPuesto: widget.viewmodel.editPuesto,
+        prellenado: (
+          nombre: persona.nombre,
+          puestoId: persona.puestoId,
+          rol: persona.rol,
+          area: persona.area,
+          turnoId: persona.turnoId,
+          justificacion:
+              'Reemplazo de ${persona.nombre} por ${persona.faltas.length} faltas injustificadas '
+              'en 30 días ($fechas).',
+        ),
+      ),
+    );
+    if (filas == null || filas.isEmpty || !mounted) return;
+
+    final comando = widget.faltasViewmodel.solicitarVacante;
+    await comando.execute((usuarioId: persona.usuarioId, vacante: filas.first));
+    if (!mounted) return;
+    final result = comando.result;
+    comando.clearResult();
+    switch (result) {
+      case Ok():
+        widget.viewmodel.load.execute();
+        // Ya no cuenta en el número de "Faltas" ni en el del menú.
+        context.read<NotificationViewmodel>().load.execute();
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('Vacante solicitada a nombre de ${persona.jefeNombre}')),
+        );
+      case Error(:final error):
+        ScaffoldMessenger.of(context).showSnackBar(
+          errorSnackBar(context, 'No se pudo solicitar la vacante', error: error),
+        );
+      case null:
+        break;
+    }
+  }
+
   Future<void> _handleAdd() async {
     final filas = await showDialog<List<VacanteRowParams>>(
       context: context,
@@ -513,9 +573,19 @@ class _VacantesScreenState extends State<VacantesScreen> {
                 FieldSwitcher(
                   selectedIndex: _tabs.indexOf(_tab),
                   options: [for (final tab in _tabs) tab.label],
+                  // Mismos números que el de "Reclutamiento" en el menú,
+                  // repartidos entre las pestañas que los atienden.
+                  contadores: [
+                    for (final tab in _tabs)
+                      switch (tab) {
+                        _Tab.pendientes => context.watch<NotificationViewmodel>().pendingReclutamientoPendientes,
+                        _Tab.faltas => context.watch<NotificationViewmodel>().pendingReclutamientoFaltas,
+                        _ => 0,
+                      },
+                  ],
                   onSelected: (value) => setState(() => _tab = _tabs[value]),
-                  // En celular las 4 pestañas de RH no caben en una fila: van
-                  // en dos renglones de dos (Dirección tiene 2, en una fila).
+                  // En celular las pestañas de RH no caben en una fila: van
+                  // de dos en dos renglones (Dirección tiene 2, en una fila).
                   expandir: esNavegadorMovil,
                   porRenglon: esNavegadorMovil && _tabs.length > 2 ? 2 : null,
                 ),
@@ -530,6 +600,11 @@ class _VacantesScreenState extends State<VacantesScreen> {
                 ContratosPorVencerSection(
                   viewmodel: widget.contratosPorVencerViewmodel,
                   onVerEnPendientes: _irATarjetaEmpleado,
+                )
+              else if (_tab == _Tab.faltas)
+                FaltasSection(
+                  viewmodel: widget.faltasViewmodel,
+                  onSolicitarVacante: _solicitarVacanteReemplazo,
                 )
               else ...[
               if (_tab == _Tab.pendientes)
@@ -1008,7 +1083,9 @@ enum _Tab {
   // ya se ven en "Altas IMSS").
   contratos('Contratos por vencer'),
   // Solicitudes que ya no tienen nada en proceso (ver SolicitudVacante.enHistorial).
-  historial('Historial');
+  historial('Historial'),
+  // Faltas injustificadas en 30 días (solo RH).
+  faltas('Faltas');
 
   const _Tab(this.label);
 
