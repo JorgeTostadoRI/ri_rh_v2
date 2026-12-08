@@ -71,6 +71,9 @@ _FormatoBaja _$FormatoBajaFromJson(Map<String, dynamic> json) => _FormatoBaja(
   finiquitoEnviadoEn: json['finiquito_enviado_en'] == null
       ? null
       : DateTime.parse(json['finiquito_enviado_en'] as String),
+  noRenovado: json['no_renovado'] as bool? ?? true,
+  motivoBaja: json['motivo_baja'] as String? ?? '',
+  cartaRenunciaUrl: json['carta_renuncia_url'] as String?,
 );
 
 Map<String, dynamic> _$FormatoBajaToJson(_FormatoBaja instance) =>
@@ -84,4 +87,7 @@ Map<String, dynamic> _$FormatoBajaToJson(_FormatoBaja instance) =>
       'formato_lleno_url': instance.formatoLlenoUrl,
       'finiquito_url': instance.finiquitoUrl,
       'finiquito_enviado_en': instance.finiquitoEnviadoEn?.toIso8601String(),
+      'no_renovado': instance.noRenovado,
+      'motivo_baja': instance.motivoBaja,
+      'carta_renuncia_url': instance.cartaRenunciaUrl,
     };

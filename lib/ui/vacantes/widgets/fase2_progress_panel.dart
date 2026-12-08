@@ -13,22 +13,55 @@ import 'package:ri_rh_v2/utils/plataforma.dart';
 
 const _fase2StepLabelsIndeterminado = ['Solicitud enviada', 'Alta archivada'];
 
+/// Estatus de la baja de un no renovado con las palabras de RH (actividad 6):
+/// es la etiqueta del punto verde en el que va y el texto junto a los pasos.
+extension FormatoBajaEstatus on FormatoBajaEstado {
+  String get estatus => switch (this) {
+    FormatoBajaEstado.pendiente => 'Evaluación recibida',
+    FormatoBajaEstado.conAbogadas => 'Proporcionales solicitados',
+    FormatoBajaEstado.conContadores => 'Finiquito solicitado',
+    FormatoBajaEstado.finiquitoRecibido => 'Convenio solicitado',
+  };
+
+  /// Qué falta o a quién se espera.
+  String get detalle => switch (this) {
+    FormatoBajaEstado.pendiente => 'falta llenar el formato de baja para solicitar los proporcionales',
+    FormatoBajaEstado.conAbogadas => 'esperando que las abogadas suban el formato lleno',
+    FormatoBajaEstado.conContadores => 'esperando que los contadores suban el finiquito',
+    FormatoBajaEstado.finiquitoRecibido => 'el finiquito ya se envió a las abogadas',
+  };
+
+  /// Ej. "Finiquito solicitado: esperando que los contadores suban el finiquito".
+  String get texto => '$estatus: $detalle';
+
+  /// Las etiquetas de los puntos, una por estado, en orden.
+  static final pasos = [for (final estado in FormatoBajaEstado.values) estado.estatus];
+}
+
 List<String> _fase2StepLabels(int totalSteps, EvaluacionRespuesta? respuesta, {FormatoBajaEstado? formatoBaja}) {
   if (totalSteps != 4) return _fase2StepLabelsIndeterminado;
   final resultado = switch (respuesta) {
     // Igual que al renovar, el paso que sigue es el documento que sube RH.
-    EvaluacionRespuesta.noRenovar => 'Formato de baja enviado',
+    // Los avisados antes de que existiera el formato (sin estado) se quedan
+    // con el nombre de antes.
+    EvaluacionRespuesta.noRenovar when formatoBaja == null => 'Formato de baja enviado',
+    EvaluacionRespuesta.noRenovar => FormatoBajaEstado.conAbogadas.estatus,
     EvaluacionRespuesta.renovar => 'Contrato definitivo firmado',
     null => 'Resultado',
   };
   return [
-    'Solicitud enviada', 'Alta archivada', 'Evaluación', resultado,
+    'Solicitud enviada', 'Alta archivada',
+    if (respuesta == EvaluacionRespuesta.noRenovar && formatoBaja != null)
+      FormatoBajaEstado.pendiente.estatus
+    else
+      'Evaluación',
+    resultado,
     // Las abogadas llenan el punto 3, se les pide el finiquito a los
     // contadores y lo suben. Los avisados antes de que existiera el formato
     // (sin estado) se quedan en 4 pasos.
     if (respuesta == EvaluacionRespuesta.noRenovar && formatoBaja != null) ...[
-      'Finiquito solicitado',
-      'Finiquito recibido',
+      FormatoBajaEstado.conContadores.estatus,
+      FormatoBajaEstado.finiquitoRecibido.estatus,
     ],
   ];
 }
@@ -200,14 +233,7 @@ class _Fase2ProgressPanelState extends State<Fase2ProgressPanel> {
     Fase2Stage.evaluacionPendiente => 'Alta archivada, esperando que el jefe directo conteste la evaluación',
     Fase2Stage.evaluacionRespondida => 'Evaluación contestada, pendiente el contrato definitivo',
     Fase2Stage.contratoFirmado => 'Contrato definitivo firmado y archivado',
-    Fase2Stage.bajaIniciada when item.formatoBaja == FormatoBajaEstado.pendiente =>
-      'No se renueva -- falta llenar el formato de baja para avisar a las abogadas',
-    Fase2Stage.bajaIniciada when item.formatoBaja == FormatoBajaEstado.conAbogadas =>
-      'No se renueva -- esperando que las abogadas suban el formato lleno',
-    Fase2Stage.bajaIniciada when item.formatoBaja == FormatoBajaEstado.conContadores =>
-      'No se renueva -- esperando que los contadores suban el finiquito',
-    Fase2Stage.bajaIniciada when item.formatoBaja == FormatoBajaEstado.finiquitoRecibido =>
-      'No se renueva -- finiquito recibido y enviado a las abogadas',
+    Fase2Stage.bajaIniciada when item.formatoBaja != null => 'No se renueva -- ${item.formatoBaja!.texto}',
     Fase2Stage.bajaIniciada => 'No se renueva -- pasa a proceso de finiquito el día que vence su periodo',
   };
 
@@ -405,13 +431,7 @@ class Fase2PasosSinLaborar extends StatelessWidget {
         color: Colors.blue,
       );
     }
-    final textoFormato = switch (formatoBaja) {
-      FormatoBajaEstado.pendiente => 'Falta llenar el formato de baja para avisar a las abogadas',
-      FormatoBajaEstado.conAbogadas => 'Esperando que las abogadas suban el formato lleno',
-      FormatoBajaEstado.conContadores => 'Esperando que los contadores suban el finiquito',
-      FormatoBajaEstado.finiquitoRecibido => 'Finiquito recibido y enviado a las abogadas',
-      null => null,
-    };
+    final textoFormato = formatoBaja?.texto;
     final pendiente = textoFormato == null
         ? null
         : Text(textoFormato, style: TextStyle(fontSize: 11, color: context.rh.etiqueta));

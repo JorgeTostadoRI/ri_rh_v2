@@ -338,7 +338,12 @@ mixin _$FormatoBaja {
  List<String> get faltantes;@JsonKey(name: 'motivo_jefe') String get motivoJefe;@JsonKey(name: 'enviado_en') DateTime? get enviadoEn;/// El que se mandó a las abogadas (punto 3 en blanco).
 @JsonKey(name: 'formato_url') String? get formatoUrl;/// El que subieron las abogadas con el punto 3 lleno.
 @JsonKey(name: 'formato_lleno_url') String? get formatoLlenoUrl;/// El finiquito que subieron los contadores (PDF o Excel).
-@JsonKey(name: 'finiquito_url') String? get finiquitoUrl;@JsonKey(name: 'finiquito_enviado_en') DateTime? get finiquitoEnviadoEn;
+@JsonKey(name: 'finiquito_url') String? get finiquitoUrl;@JsonKey(name: 'finiquito_enviado_en') DateTime? get finiquitoEnviadoEn;/// Es una no renovación (el jefe no renovó). Si no (renuncia, mutuo
+/// acuerdo... desde la sección Bajas), se muestra [motivoBaja]. Un
+/// backend viejo no lo manda: antes solo existía la no renovación.
+@JsonKey(name: 'no_renovado') bool get noRenovado;/// El que capturó RH al pasarlo a proceso de finiquito.
+@JsonKey(name: 'motivo_baja') String get motivoBaja;/// La carta de renuncia ya subida (va adjunta en el aviso a las abogadas).
+@JsonKey(name: 'carta_renuncia_url') String? get cartaRenunciaUrl;
 /// Create a copy of FormatoBaja
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -351,16 +356,16 @@ $FormatoBajaCopyWith<FormatoBaja> get copyWith => _$FormatoBajaCopyWithImpl<Form
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is FormatoBaja&&(identical(other.estado, estado) || other.estado == estado)&&(identical(other.datos, datos) || other.datos == datos)&&const DeepCollectionEquality().equals(other.faltantes, faltantes)&&(identical(other.motivoJefe, motivoJefe) || other.motivoJefe == motivoJefe)&&(identical(other.enviadoEn, enviadoEn) || other.enviadoEn == enviadoEn)&&(identical(other.formatoUrl, formatoUrl) || other.formatoUrl == formatoUrl)&&(identical(other.formatoLlenoUrl, formatoLlenoUrl) || other.formatoLlenoUrl == formatoLlenoUrl)&&(identical(other.finiquitoUrl, finiquitoUrl) || other.finiquitoUrl == finiquitoUrl)&&(identical(other.finiquitoEnviadoEn, finiquitoEnviadoEn) || other.finiquitoEnviadoEn == finiquitoEnviadoEn));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is FormatoBaja&&(identical(other.estado, estado) || other.estado == estado)&&(identical(other.datos, datos) || other.datos == datos)&&const DeepCollectionEquality().equals(other.faltantes, faltantes)&&(identical(other.motivoJefe, motivoJefe) || other.motivoJefe == motivoJefe)&&(identical(other.enviadoEn, enviadoEn) || other.enviadoEn == enviadoEn)&&(identical(other.formatoUrl, formatoUrl) || other.formatoUrl == formatoUrl)&&(identical(other.formatoLlenoUrl, formatoLlenoUrl) || other.formatoLlenoUrl == formatoLlenoUrl)&&(identical(other.finiquitoUrl, finiquitoUrl) || other.finiquitoUrl == finiquitoUrl)&&(identical(other.finiquitoEnviadoEn, finiquitoEnviadoEn) || other.finiquitoEnviadoEn == finiquitoEnviadoEn)&&(identical(other.noRenovado, noRenovado) || other.noRenovado == noRenovado)&&(identical(other.motivoBaja, motivoBaja) || other.motivoBaja == motivoBaja)&&(identical(other.cartaRenunciaUrl, cartaRenunciaUrl) || other.cartaRenunciaUrl == cartaRenunciaUrl));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,estado,datos,const DeepCollectionEquality().hash(faltantes),motivoJefe,enviadoEn,formatoUrl,formatoLlenoUrl,finiquitoUrl,finiquitoEnviadoEn);
+int get hashCode => Object.hash(runtimeType,estado,datos,const DeepCollectionEquality().hash(faltantes),motivoJefe,enviadoEn,formatoUrl,formatoLlenoUrl,finiquitoUrl,finiquitoEnviadoEn,noRenovado,motivoBaja,cartaRenunciaUrl);
 
 @override
 String toString() {
-  return 'FormatoBaja(estado: $estado, datos: $datos, faltantes: $faltantes, motivoJefe: $motivoJefe, enviadoEn: $enviadoEn, formatoUrl: $formatoUrl, formatoLlenoUrl: $formatoLlenoUrl, finiquitoUrl: $finiquitoUrl, finiquitoEnviadoEn: $finiquitoEnviadoEn)';
+  return 'FormatoBaja(estado: $estado, datos: $datos, faltantes: $faltantes, motivoJefe: $motivoJefe, enviadoEn: $enviadoEn, formatoUrl: $formatoUrl, formatoLlenoUrl: $formatoLlenoUrl, finiquitoUrl: $finiquitoUrl, finiquitoEnviadoEn: $finiquitoEnviadoEn, noRenovado: $noRenovado, motivoBaja: $motivoBaja, cartaRenunciaUrl: $cartaRenunciaUrl)';
 }
 
 
@@ -371,7 +376,7 @@ abstract mixin class $FormatoBajaCopyWith<$Res>  {
   factory $FormatoBajaCopyWith(FormatoBaja value, $Res Function(FormatoBaja) _then) = _$FormatoBajaCopyWithImpl;
 @useResult
 $Res call({
- String estado, FormatoBajaDatos datos, List<String> faltantes,@JsonKey(name: 'motivo_jefe') String motivoJefe,@JsonKey(name: 'enviado_en') DateTime? enviadoEn,@JsonKey(name: 'formato_url') String? formatoUrl,@JsonKey(name: 'formato_lleno_url') String? formatoLlenoUrl,@JsonKey(name: 'finiquito_url') String? finiquitoUrl,@JsonKey(name: 'finiquito_enviado_en') DateTime? finiquitoEnviadoEn
+ String estado, FormatoBajaDatos datos, List<String> faltantes,@JsonKey(name: 'motivo_jefe') String motivoJefe,@JsonKey(name: 'enviado_en') DateTime? enviadoEn,@JsonKey(name: 'formato_url') String? formatoUrl,@JsonKey(name: 'formato_lleno_url') String? formatoLlenoUrl,@JsonKey(name: 'finiquito_url') String? finiquitoUrl,@JsonKey(name: 'finiquito_enviado_en') DateTime? finiquitoEnviadoEn,@JsonKey(name: 'no_renovado') bool noRenovado,@JsonKey(name: 'motivo_baja') String motivoBaja,@JsonKey(name: 'carta_renuncia_url') String? cartaRenunciaUrl
 });
 
 
@@ -388,7 +393,7 @@ class _$FormatoBajaCopyWithImpl<$Res>
 
 /// Create a copy of FormatoBaja
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? estado = null,Object? datos = null,Object? faltantes = null,Object? motivoJefe = null,Object? enviadoEn = freezed,Object? formatoUrl = freezed,Object? formatoLlenoUrl = freezed,Object? finiquitoUrl = freezed,Object? finiquitoEnviadoEn = freezed,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? estado = null,Object? datos = null,Object? faltantes = null,Object? motivoJefe = null,Object? enviadoEn = freezed,Object? formatoUrl = freezed,Object? formatoLlenoUrl = freezed,Object? finiquitoUrl = freezed,Object? finiquitoEnviadoEn = freezed,Object? noRenovado = null,Object? motivoBaja = null,Object? cartaRenunciaUrl = freezed,}) {
   return _then(FormatoBaja(
 estado: null == estado ? _self.estado : estado // ignore: cast_nullable_to_non_nullable
 as String,datos: null == datos ? _self.datos : datos // ignore: cast_nullable_to_non_nullable
@@ -399,7 +404,10 @@ as DateTime?,formatoUrl: freezed == formatoUrl ? _self.formatoUrl : formatoUrl /
 as String?,formatoLlenoUrl: freezed == formatoLlenoUrl ? _self.formatoLlenoUrl : formatoLlenoUrl // ignore: cast_nullable_to_non_nullable
 as String?,finiquitoUrl: freezed == finiquitoUrl ? _self.finiquitoUrl : finiquitoUrl // ignore: cast_nullable_to_non_nullable
 as String?,finiquitoEnviadoEn: freezed == finiquitoEnviadoEn ? _self.finiquitoEnviadoEn : finiquitoEnviadoEn // ignore: cast_nullable_to_non_nullable
-as DateTime?,
+as DateTime?,noRenovado: null == noRenovado ? _self.noRenovado : noRenovado // ignore: cast_nullable_to_non_nullable
+as bool,motivoBaja: null == motivoBaja ? _self.motivoBaja : motivoBaja // ignore: cast_nullable_to_non_nullable
+as String,cartaRenunciaUrl: freezed == cartaRenunciaUrl ? _self.cartaRenunciaUrl : cartaRenunciaUrl // ignore: cast_nullable_to_non_nullable
+as String?,
   ));
 }
 /// Create a copy of FormatoBaja
@@ -493,10 +501,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String estado,  FormatoBajaDatos datos,  List<String> faltantes, @JsonKey(name: 'motivo_jefe')  String motivoJefe, @JsonKey(name: 'enviado_en')  DateTime? enviadoEn, @JsonKey(name: 'formato_url')  String? formatoUrl, @JsonKey(name: 'formato_lleno_url')  String? formatoLlenoUrl, @JsonKey(name: 'finiquito_url')  String? finiquitoUrl, @JsonKey(name: 'finiquito_enviado_en')  DateTime? finiquitoEnviadoEn)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String estado,  FormatoBajaDatos datos,  List<String> faltantes, @JsonKey(name: 'motivo_jefe')  String motivoJefe, @JsonKey(name: 'enviado_en')  DateTime? enviadoEn, @JsonKey(name: 'formato_url')  String? formatoUrl, @JsonKey(name: 'formato_lleno_url')  String? formatoLlenoUrl, @JsonKey(name: 'finiquito_url')  String? finiquitoUrl, @JsonKey(name: 'finiquito_enviado_en')  DateTime? finiquitoEnviadoEn, @JsonKey(name: 'no_renovado')  bool noRenovado, @JsonKey(name: 'motivo_baja')  String motivoBaja, @JsonKey(name: 'carta_renuncia_url')  String? cartaRenunciaUrl)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _FormatoBaja() when $default != null:
-return $default(_that.estado,_that.datos,_that.faltantes,_that.motivoJefe,_that.enviadoEn,_that.formatoUrl,_that.formatoLlenoUrl,_that.finiquitoUrl,_that.finiquitoEnviadoEn);case _:
+return $default(_that.estado,_that.datos,_that.faltantes,_that.motivoJefe,_that.enviadoEn,_that.formatoUrl,_that.formatoLlenoUrl,_that.finiquitoUrl,_that.finiquitoEnviadoEn,_that.noRenovado,_that.motivoBaja,_that.cartaRenunciaUrl);case _:
   return orElse();
 
 }
@@ -514,10 +522,10 @@ return $default(_that.estado,_that.datos,_that.faltantes,_that.motivoJefe,_that.
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String estado,  FormatoBajaDatos datos,  List<String> faltantes, @JsonKey(name: 'motivo_jefe')  String motivoJefe, @JsonKey(name: 'enviado_en')  DateTime? enviadoEn, @JsonKey(name: 'formato_url')  String? formatoUrl, @JsonKey(name: 'formato_lleno_url')  String? formatoLlenoUrl, @JsonKey(name: 'finiquito_url')  String? finiquitoUrl, @JsonKey(name: 'finiquito_enviado_en')  DateTime? finiquitoEnviadoEn)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String estado,  FormatoBajaDatos datos,  List<String> faltantes, @JsonKey(name: 'motivo_jefe')  String motivoJefe, @JsonKey(name: 'enviado_en')  DateTime? enviadoEn, @JsonKey(name: 'formato_url')  String? formatoUrl, @JsonKey(name: 'formato_lleno_url')  String? formatoLlenoUrl, @JsonKey(name: 'finiquito_url')  String? finiquitoUrl, @JsonKey(name: 'finiquito_enviado_en')  DateTime? finiquitoEnviadoEn, @JsonKey(name: 'no_renovado')  bool noRenovado, @JsonKey(name: 'motivo_baja')  String motivoBaja, @JsonKey(name: 'carta_renuncia_url')  String? cartaRenunciaUrl)  $default,) {final _that = this;
 switch (_that) {
 case _FormatoBaja():
-return $default(_that.estado,_that.datos,_that.faltantes,_that.motivoJefe,_that.enviadoEn,_that.formatoUrl,_that.formatoLlenoUrl,_that.finiquitoUrl,_that.finiquitoEnviadoEn);case _:
+return $default(_that.estado,_that.datos,_that.faltantes,_that.motivoJefe,_that.enviadoEn,_that.formatoUrl,_that.formatoLlenoUrl,_that.finiquitoUrl,_that.finiquitoEnviadoEn,_that.noRenovado,_that.motivoBaja,_that.cartaRenunciaUrl);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -534,10 +542,10 @@ return $default(_that.estado,_that.datos,_that.faltantes,_that.motivoJefe,_that.
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String estado,  FormatoBajaDatos datos,  List<String> faltantes, @JsonKey(name: 'motivo_jefe')  String motivoJefe, @JsonKey(name: 'enviado_en')  DateTime? enviadoEn, @JsonKey(name: 'formato_url')  String? formatoUrl, @JsonKey(name: 'formato_lleno_url')  String? formatoLlenoUrl, @JsonKey(name: 'finiquito_url')  String? finiquitoUrl, @JsonKey(name: 'finiquito_enviado_en')  DateTime? finiquitoEnviadoEn)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String estado,  FormatoBajaDatos datos,  List<String> faltantes, @JsonKey(name: 'motivo_jefe')  String motivoJefe, @JsonKey(name: 'enviado_en')  DateTime? enviadoEn, @JsonKey(name: 'formato_url')  String? formatoUrl, @JsonKey(name: 'formato_lleno_url')  String? formatoLlenoUrl, @JsonKey(name: 'finiquito_url')  String? finiquitoUrl, @JsonKey(name: 'finiquito_enviado_en')  DateTime? finiquitoEnviadoEn, @JsonKey(name: 'no_renovado')  bool noRenovado, @JsonKey(name: 'motivo_baja')  String motivoBaja, @JsonKey(name: 'carta_renuncia_url')  String? cartaRenunciaUrl)?  $default,) {final _that = this;
 switch (_that) {
 case _FormatoBaja() when $default != null:
-return $default(_that.estado,_that.datos,_that.faltantes,_that.motivoJefe,_that.enviadoEn,_that.formatoUrl,_that.formatoLlenoUrl,_that.finiquitoUrl,_that.finiquitoEnviadoEn);case _:
+return $default(_that.estado,_that.datos,_that.faltantes,_that.motivoJefe,_that.enviadoEn,_that.formatoUrl,_that.formatoLlenoUrl,_that.finiquitoUrl,_that.finiquitoEnviadoEn,_that.noRenovado,_that.motivoBaja,_that.cartaRenunciaUrl);case _:
   return null;
 
 }
@@ -549,7 +557,7 @@ return $default(_that.estado,_that.datos,_that.faltantes,_that.motivoJefe,_that.
 @JsonSerializable()
 
 class _FormatoBaja implements FormatoBaja {
-  const _FormatoBaja({required this.estado, required this.datos,  List<String> faltantes = const <String>[], @JsonKey(name: 'motivo_jefe') this.motivoJefe = '', @JsonKey(name: 'enviado_en') this.enviadoEn, @JsonKey(name: 'formato_url') this.formatoUrl, @JsonKey(name: 'formato_lleno_url') this.formatoLlenoUrl, @JsonKey(name: 'finiquito_url') this.finiquitoUrl, @JsonKey(name: 'finiquito_enviado_en') this.finiquitoEnviadoEn}): _faltantes = faltantes;
+  const _FormatoBaja({required this.estado, required this.datos,  List<String> faltantes = const <String>[], @JsonKey(name: 'motivo_jefe') this.motivoJefe = '', @JsonKey(name: 'enviado_en') this.enviadoEn, @JsonKey(name: 'formato_url') this.formatoUrl, @JsonKey(name: 'formato_lleno_url') this.formatoLlenoUrl, @JsonKey(name: 'finiquito_url') this.finiquitoUrl, @JsonKey(name: 'finiquito_enviado_en') this.finiquitoEnviadoEn, @JsonKey(name: 'no_renovado') this.noRenovado = true, @JsonKey(name: 'motivo_baja') this.motivoBaja = '', @JsonKey(name: 'carta_renuncia_url') this.cartaRenunciaUrl}): _faltantes = faltantes;
   factory _FormatoBaja.fromJson(Map<String, dynamic> json) => _$FormatoBajaFromJson(json);
 
 /// 'pendiente' (RH no lo envía), 'con_abogadas' (falta que suban el punto
@@ -576,6 +584,14 @@ class _FormatoBaja implements FormatoBaja {
 /// El finiquito que subieron los contadores (PDF o Excel).
 @override@JsonKey(name: 'finiquito_url') final  String? finiquitoUrl;
 @override@JsonKey(name: 'finiquito_enviado_en') final  DateTime? finiquitoEnviadoEn;
+/// Es una no renovación (el jefe no renovó). Si no (renuncia, mutuo
+/// acuerdo... desde la sección Bajas), se muestra [motivoBaja]. Un
+/// backend viejo no lo manda: antes solo existía la no renovación.
+@override@JsonKey(name: 'no_renovado') final  bool noRenovado;
+/// El que capturó RH al pasarlo a proceso de finiquito.
+@override@JsonKey(name: 'motivo_baja') final  String motivoBaja;
+/// La carta de renuncia ya subida (va adjunta en el aviso a las abogadas).
+@override@JsonKey(name: 'carta_renuncia_url') final  String? cartaRenunciaUrl;
 
 /// Create a copy of FormatoBaja
 /// with the given fields replaced by the non-null parameter values.
@@ -590,16 +606,16 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _FormatoBaja&&(identical(other.estado, estado) || other.estado == estado)&&(identical(other.datos, datos) || other.datos == datos)&&const DeepCollectionEquality().equals(other._faltantes, _faltantes)&&(identical(other.motivoJefe, motivoJefe) || other.motivoJefe == motivoJefe)&&(identical(other.enviadoEn, enviadoEn) || other.enviadoEn == enviadoEn)&&(identical(other.formatoUrl, formatoUrl) || other.formatoUrl == formatoUrl)&&(identical(other.formatoLlenoUrl, formatoLlenoUrl) || other.formatoLlenoUrl == formatoLlenoUrl)&&(identical(other.finiquitoUrl, finiquitoUrl) || other.finiquitoUrl == finiquitoUrl)&&(identical(other.finiquitoEnviadoEn, finiquitoEnviadoEn) || other.finiquitoEnviadoEn == finiquitoEnviadoEn));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is _FormatoBaja&&(identical(other.estado, estado) || other.estado == estado)&&(identical(other.datos, datos) || other.datos == datos)&&const DeepCollectionEquality().equals(other._faltantes, _faltantes)&&(identical(other.motivoJefe, motivoJefe) || other.motivoJefe == motivoJefe)&&(identical(other.enviadoEn, enviadoEn) || other.enviadoEn == enviadoEn)&&(identical(other.formatoUrl, formatoUrl) || other.formatoUrl == formatoUrl)&&(identical(other.formatoLlenoUrl, formatoLlenoUrl) || other.formatoLlenoUrl == formatoLlenoUrl)&&(identical(other.finiquitoUrl, finiquitoUrl) || other.finiquitoUrl == finiquitoUrl)&&(identical(other.finiquitoEnviadoEn, finiquitoEnviadoEn) || other.finiquitoEnviadoEn == finiquitoEnviadoEn)&&(identical(other.noRenovado, noRenovado) || other.noRenovado == noRenovado)&&(identical(other.motivoBaja, motivoBaja) || other.motivoBaja == motivoBaja)&&(identical(other.cartaRenunciaUrl, cartaRenunciaUrl) || other.cartaRenunciaUrl == cartaRenunciaUrl));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,estado,datos,const DeepCollectionEquality().hash(_faltantes),motivoJefe,enviadoEn,formatoUrl,formatoLlenoUrl,finiquitoUrl,finiquitoEnviadoEn);
+int get hashCode => Object.hash(runtimeType,estado,datos,const DeepCollectionEquality().hash(_faltantes),motivoJefe,enviadoEn,formatoUrl,formatoLlenoUrl,finiquitoUrl,finiquitoEnviadoEn,noRenovado,motivoBaja,cartaRenunciaUrl);
 
 @override
 String toString() {
-  return 'FormatoBaja(estado: $estado, datos: $datos, faltantes: $faltantes, motivoJefe: $motivoJefe, enviadoEn: $enviadoEn, formatoUrl: $formatoUrl, formatoLlenoUrl: $formatoLlenoUrl, finiquitoUrl: $finiquitoUrl, finiquitoEnviadoEn: $finiquitoEnviadoEn)';
+  return 'FormatoBaja(estado: $estado, datos: $datos, faltantes: $faltantes, motivoJefe: $motivoJefe, enviadoEn: $enviadoEn, formatoUrl: $formatoUrl, formatoLlenoUrl: $formatoLlenoUrl, finiquitoUrl: $finiquitoUrl, finiquitoEnviadoEn: $finiquitoEnviadoEn, noRenovado: $noRenovado, motivoBaja: $motivoBaja, cartaRenunciaUrl: $cartaRenunciaUrl)';
 }
 
 
@@ -610,7 +626,7 @@ abstract mixin class _$FormatoBajaCopyWith<$Res> implements $FormatoBajaCopyWith
   factory _$FormatoBajaCopyWith(_FormatoBaja value, $Res Function(_FormatoBaja) _then) = __$FormatoBajaCopyWithImpl;
 @override @useResult
 $Res call({
- String estado, FormatoBajaDatos datos, List<String> faltantes,@JsonKey(name: 'motivo_jefe') String motivoJefe,@JsonKey(name: 'enviado_en') DateTime? enviadoEn,@JsonKey(name: 'formato_url') String? formatoUrl,@JsonKey(name: 'formato_lleno_url') String? formatoLlenoUrl,@JsonKey(name: 'finiquito_url') String? finiquitoUrl,@JsonKey(name: 'finiquito_enviado_en') DateTime? finiquitoEnviadoEn
+ String estado, FormatoBajaDatos datos, List<String> faltantes,@JsonKey(name: 'motivo_jefe') String motivoJefe,@JsonKey(name: 'enviado_en') DateTime? enviadoEn,@JsonKey(name: 'formato_url') String? formatoUrl,@JsonKey(name: 'formato_lleno_url') String? formatoLlenoUrl,@JsonKey(name: 'finiquito_url') String? finiquitoUrl,@JsonKey(name: 'finiquito_enviado_en') DateTime? finiquitoEnviadoEn,@JsonKey(name: 'no_renovado') bool noRenovado,@JsonKey(name: 'motivo_baja') String motivoBaja,@JsonKey(name: 'carta_renuncia_url') String? cartaRenunciaUrl
 });
 
 
@@ -627,7 +643,7 @@ class __$FormatoBajaCopyWithImpl<$Res>
 
 /// Create a copy of FormatoBaja
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? estado = null,Object? datos = null,Object? faltantes = null,Object? motivoJefe = null,Object? enviadoEn = freezed,Object? formatoUrl = freezed,Object? formatoLlenoUrl = freezed,Object? finiquitoUrl = freezed,Object? finiquitoEnviadoEn = freezed,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? estado = null,Object? datos = null,Object? faltantes = null,Object? motivoJefe = null,Object? enviadoEn = freezed,Object? formatoUrl = freezed,Object? formatoLlenoUrl = freezed,Object? finiquitoUrl = freezed,Object? finiquitoEnviadoEn = freezed,Object? noRenovado = null,Object? motivoBaja = null,Object? cartaRenunciaUrl = freezed,}) {
   return _then(_FormatoBaja(
 estado: null == estado ? _self.estado : estado // ignore: cast_nullable_to_non_nullable
 as String,datos: null == datos ? _self.datos : datos // ignore: cast_nullable_to_non_nullable
@@ -638,7 +654,10 @@ as DateTime?,formatoUrl: freezed == formatoUrl ? _self.formatoUrl : formatoUrl /
 as String?,formatoLlenoUrl: freezed == formatoLlenoUrl ? _self.formatoLlenoUrl : formatoLlenoUrl // ignore: cast_nullable_to_non_nullable
 as String?,finiquitoUrl: freezed == finiquitoUrl ? _self.finiquitoUrl : finiquitoUrl // ignore: cast_nullable_to_non_nullable
 as String?,finiquitoEnviadoEn: freezed == finiquitoEnviadoEn ? _self.finiquitoEnviadoEn : finiquitoEnviadoEn // ignore: cast_nullable_to_non_nullable
-as DateTime?,
+as DateTime?,noRenovado: null == noRenovado ? _self.noRenovado : noRenovado // ignore: cast_nullable_to_non_nullable
+as bool,motivoBaja: null == motivoBaja ? _self.motivoBaja : motivoBaja // ignore: cast_nullable_to_non_nullable
+as String,cartaRenunciaUrl: freezed == cartaRenunciaUrl ? _self.cartaRenunciaUrl : cartaRenunciaUrl // ignore: cast_nullable_to_non_nullable
+as String?,
   ));
 }
 

@@ -2,6 +2,7 @@ import 'dart:async';
 import 'package:camera_platform_interface/camera_platform_interface.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:ri_rh_v2/data/repositories/bajas/bajas_repository_local.dart';
 import 'package:ri_rh_v2/domain/models/empleados/datos_contrato.dart';
 import 'package:ri_rh_v2/domain/models/empleados/tipo_contrato.dart';
 import 'package:ri_rh_v2/domain/models/vacantes/formato_baja.dart';
@@ -831,6 +832,7 @@ Future<void> _abrir(
           incidenciasRepository: incidencias,
           empleadosRepository: _Empleados(),
           vacantesRepository: _Vacantes(),
+          bajasRepository: BajasRepositoryLocal(),
         ),
       ),
     ],
@@ -1554,7 +1556,7 @@ void main() {
       await abrirReclutamiento(tester, movil: movil);
       final boton = find.text('Llenar formato de baja', skipOffstage: false);
       expect(boton, findsOneWidget, reason: movil ? 'celular' : 'computadora');
-      expect(find.text('Falta llenar el formato de baja para avisar a las abogadas', skipOffstage: false), findsOneWidget);
+      expect(find.text('Evaluación recibida: falta llenar el formato de baja para solicitar los proporcionales', skipOffstage: false), findsOneWidget);
       // Estatus de la evaluación: el motivo del jefe.
       expect(find.text('El jefe decidió no renovar: No cumplió con las metas.', skipOffstage: false), findsOneWidget);
       // La baja todavía no inicia: se queda en la evaluación.
@@ -1570,7 +1572,7 @@ void main() {
     await abrirReclutamiento(tester, movil: true, depto: 'Direccion');
     await pestana(tester, 'Historial');
     expect(find.text('Llenar formato de baja', skipOffstage: false), findsNothing);
-    expect(find.text('Falta llenar el formato de baja para avisar a las abogadas', skipOffstage: false), findsOneWidget);
+    expect(find.text('Evaluación recibida: falta llenar el formato de baja para solicitar los proporcionales', skipOffstage: false), findsOneWidget);
     await _cerrar(tester);
   });
 
@@ -1583,13 +1585,13 @@ void main() {
 
     _formatoBajaEstado = 'con_abogadas';
     await abrirReclutamiento(tester, movil: false);
-    expect(find.text('Esperando que las abogadas suban el formato lleno', skipOffstage: false), findsOneWidget);
+    expect(find.text('Proporcionales solicitados: esperando que las abogadas suban el formato lleno', skipOffstage: false), findsOneWidget);
     // Ya enviado: RH lo puede ver (y corregir) en Revisar.
     expect(find.text('Llenar formato de baja', skipOffstage: false), findsNothing);
     expect(find.text('Ver formato de baja', skipOffstage: false), findsOneWidget);
     expect(pasos().stepLabels, [
-      'Solicitud enviada', 'Alta archivada', 'Evaluación', 'Formato de baja enviado', 'Finiquito solicitado',
-      'Finiquito recibido',
+      'Solicitud enviada', 'Alta archivada', 'Evaluación recibida', 'Proporcionales solicitados',
+      'Finiquito solicitado', 'Convenio solicitado',
     ]);
     expect(pasos().currentStep, 3);
     await _cerrar(tester);
@@ -1597,7 +1599,7 @@ void main() {
     _formatoBajaEstado = 'con_contadores';
     for (final movil in [false, true]) {
       await abrirReclutamiento(tester, movil: movil);
-      expect(find.text('Esperando que los contadores suban el finiquito', skipOffstage: false), findsOneWidget);
+      expect(find.text('Finiquito solicitado: esperando que los contadores suban el finiquito', skipOffstage: false), findsOneWidget);
       expect(find.text('Ver formato lleno', skipOffstage: false), findsOneWidget);
       expect(pasos().currentStep, 4);
       expect(tester.takeException(), isNull);
@@ -1607,7 +1609,7 @@ void main() {
     _formatoBajaEstado = 'finiquito_recibido';
     for (final movil in [false, true]) {
       await abrirReclutamiento(tester, movil: movil);
-      expect(find.text('Finiquito recibido y enviado a las abogadas', skipOffstage: false), findsOneWidget);
+      expect(find.text('Convenio solicitado: el finiquito ya se envió a las abogadas', skipOffstage: false), findsOneWidget);
       expect(find.text('Ver finiquito', skipOffstage: false), findsOneWidget);
       expect(pasos().currentStep, 5);
       expect(tester.takeException(), isNull);
@@ -1659,8 +1661,8 @@ void main() {
       expect(find.text('Vence el 04/12/2026'), findsOneWidget);
       expect(find.textContaining('Faltan sus datos del contrato'), findsOneWidget);
       expect(find.textContaining('Solicitud de contrato enviada a las abogadas el 02/12/2026'), findsOneWidget);
-      expect(find.textContaining('Falta llenar el formato de baja para avisar a las abogadas'), findsOneWidget);
-      expect(find.textContaining('Esperando que los contadores suban el finiquito'), findsOneWidget);
+      expect(find.textContaining('Evaluación recibida: falta llenar el formato de baja para solicitar los proporcionales'), findsOneWidget);
+      expect(find.textContaining('Finiquito solicitado: esperando que los contadores suban el finiquito'), findsOneWidget);
       expect(find.text('Proceso de finiquito'), findsOneWidget);
       for (final boton in ['Datos del contrato', 'Ver datos', 'Subir contrato firmado', 'Llenar formato de baja']) {
         expect(find.text(boton), findsNothing, reason: boton);
@@ -1759,13 +1761,13 @@ void main() {
       // No renovados: falta el formato, o esperando a los contadores.
       expect(en('Karla Daniela Fuentes Rivera', 'No renovar'), findsOneWidget);
       expect(en('Karla Daniela Fuentes Rivera', 'Llenar formato de baja'), findsOneWidget);
-      expect(en('Rosa Elena Vargas Núñez', 'Esperando que los contadores suban el finiquito'), findsOneWidget);
+      expect(en('Rosa Elena Vargas Núñez', 'Finiquito solicitado: esperando que los contadores suban el finiquito'), findsOneWidget);
       expect(en('Rosa Elena Vargas Núñez', 'Ver formato lleno'), findsOneWidget);
       final pasos = tester.widget<StepTimeline>(
         find.descendant(of: tarjetaDe('Rosa Elena Vargas Núñez'), matching: find.byType(StepTimeline)),
       );
       expect(pasos.currentStep, 3);
-      expect(pasos.stepLabels!.last, 'Finiquito recibido');
+      expect(pasos.stepLabels!.last, 'Convenio solicitado');
       expect(tester.takeException(), isNull);
       await _cerrar(tester);
     }

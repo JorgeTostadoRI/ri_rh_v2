@@ -123,12 +123,7 @@ class _ContratoRow extends StatelessWidget {
                 'Falta subir el contrato firmado.',
       EtapaContratoPorVencer.noRenovar => [
         'El jefe contestó$respondida que no se renueva. Motivo: ${item.evaluacionMotivo}',
-        switch (item.formatoBaja) {
-          FormatoBajaEstado.pendiente || null => 'Falta llenar el formato de baja para avisar a las abogadas',
-          FormatoBajaEstado.conAbogadas => 'Esperando que las abogadas suban el formato lleno',
-          FormatoBajaEstado.conContadores => 'Esperando que los contadores suban el finiquito',
-          FormatoBajaEstado.finiquitoRecibido => 'Finiquito recibido y enviado a las abogadas',
-        },
+        (item.formatoBaja ?? FormatoBajaEstado.pendiente).texto,
         if (!item.enProcesoFiniquito) 'Pasa a proceso de finiquito el día que vence su contrato',
       ].join('. '),
     };

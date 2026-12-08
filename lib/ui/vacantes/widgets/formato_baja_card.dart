@@ -1,3 +1,4 @@
+import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:ri_rh_v2/data/repositories/vacantes/vacantes_repository.dart';
@@ -42,12 +43,18 @@ class FormatoBajaCard extends StatefulWidget {
     required this.guardar,
     required this.vistaPrevia,
     required this.enviar,
+    this.subirCartaRenuncia,
   });
 
   final FormatoBaja formato;
   final Command1<FormatoBaja, FormatoBajaDatos> guardar;
   final Command1<VistaPreviaDocumentos, FormatoBajaDatos> vistaPrevia;
   final Command1<FormatoBaja, FormatoBajaDatos> enviar;
+
+  /// Desde la sección Bajas: subir (o cambiar) la carta de renuncia, que va
+  /// adjunta en el aviso a las abogadas. Sin esto (Reclutamiento) no se
+  /// muestra.
+  final Command1<FormatoBaja, PlatformFile>? subirCartaRenuncia;
 
   @override
   State<FormatoBajaCard> createState() => _FormatoBajaCardState();
@@ -89,6 +96,15 @@ class _FormatoBajaCardState extends State<FormatoBajaCard> {
   }
 
   @override
+  void didUpdateWidget(FormatoBajaCard oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    // Recién subida la carta: se marca "Renuncia firmada" en el punto 4.
+    if (oldWidget.formato.cartaRenunciaUrl == null && widget.formato.cartaRenunciaUrl != null) {
+      setState(() => _documentos.add('renuncia'));
+    }
+  }
+
+  @override
   void dispose() {
     for (final c in [_nombre, _puesto, _empresa, _descripcion, _especificar, _responsable]) {
       c.dispose();
@@ -97,6 +113,10 @@ class _FormatoBajaCardState extends State<FormatoBajaCard> {
   }
 
   bool get _conAbogadas => widget.formato.estado == 'con_abogadas';
+
+  /// Renuncia sin la carta: el backend no deja enviarlo.
+  bool get _faltaCarta =>
+      widget.subirCartaRenuncia != null && _causa == 'renuncia' && widget.formato.cartaRenunciaUrl == null;
   /// Las abogadas ya subieron el punto 3: ya no se cambia.
   bool get _terminado => const {'con_contadores', 'finiquito_recibido'}.contains(widget.formato.estado);
 
@@ -150,7 +170,12 @@ class _FormatoBajaCardState extends State<FormatoBajaCard> {
         content: Text(
           _conAbogadas
               ? 'Se les enviará el formato corregido y el botón del correo anterior dejará de servir. ¿Continuar?'
-              : 'Se enviará a las abogadas el aviso de no renovación con el motivo y este formato adjunto, '
+              : widget.formato.noRenovado
+              ? 'Se enviará a las abogadas el aviso de no renovación con el motivo y este formato adjunto, '
+                    'para que llenen el punto 3 y lo suban. En cuanto lo suban se mandará a los contadores. '
+                    '¿Continuar?'
+              : 'Se enviará a las abogadas el aviso de baja con el motivo y este formato'
+                    '${widget.formato.cartaRenunciaUrl != null ? ' y la carta de renuncia' : ''} adjuntos, '
                     'para que llenen el punto 3 y lo suban. En cuanto lo suban se mandará a los contadores. '
                     '¿Continuar?',
         ),
@@ -166,6 +191,27 @@ class _FormatoBajaCardState extends State<FormatoBajaCard> {
       error: 'No se pudo enviar el formato',
       exito: _conAbogadas ? 'Formato corregido reenviado a las abogadas' : 'Formato de baja enviado a las abogadas',
     );
+  }
+
+  Future<void> _subirCarta() async {
+    final comando = widget.subirCartaRenuncia!;
+    final resultado = await FilePicker.pickFiles(
+      type: FileType.custom,
+      withData: true,
+      allowedExtensions: ['pdf', 'jpg', 'jpeg', 'png'],
+    );
+    if (resultado == null || resultado.files.isEmpty || !mounted) return;
+    final messenger = ScaffoldMessenger.of(context);
+    await comando.execute(resultado.files.first);
+    final respuesta = comando.result;
+    comando.clearResult();
+    switch (respuesta) {
+      case Ok():
+        messenger.showSnackBar(const SnackBar(content: Text('Carta de renuncia subida')));
+      case Error(error: final causa):
+        if (mounted) messenger.showSnackBar(errorSnackBar(context, 'No se pudo subir la carta', error: causa));
+      case null:
+    }
   }
 
   Future<void> _elegirFecha(DateTime? actual, void Function(DateTime) onElegida) async {
@@ -196,7 +242,11 @@ class _FormatoBajaCardState extends State<FormatoBajaCard> {
         children: [
           _Aviso(
             color: c.acentoSuave,
-            texto: formato.motivoJefe.isEmpty
+            texto: !formato.noRenovado
+                ? (formato.motivoBaja.isEmpty
+                      ? 'En proceso de finiquito.'
+                      : 'En proceso de finiquito. Motivo: ${formato.motivoBaja}')
+                : formato.motivoJefe.isEmpty
                 ? 'El jefe decidió no renovar el contrato.'
                 : 'El jefe decidió no renovar el contrato. Motivo: ${formato.motivoJefe}',
           ),
@@ -259,7 +309,7 @@ class _FormatoBajaCardState extends State<FormatoBajaCard> {
                 ListenableBuilder(
                   listenable: widget.enviar,
                   builder: (context, _) => ElevatedButton.icon(
-                    onPressed: widget.enviar.running ? null : _enviar,
+                    onPressed: widget.enviar.running || _faltaCarta ? null : _enviar,
                     icon: const Icon(Icons.send_outlined),
                     label: Text(_conAbogadas ? 'Reenviar a abogadas' : 'Enviar a abogadas'),
                   ),
@@ -337,6 +387,7 @@ class _FormatoBajaCardState extends State<FormatoBajaCard> {
               ),
           ],
         ),
+        if (widget.subirCartaRenuncia != null) _cartaRenuncia(),
         SizedBox(width: _ancho(420), child: _texto(_especificar, 'Especificar')),
         const _Seccion('5. Autorización y entrega a nómina'),
         Wrap(
@@ -360,6 +411,53 @@ class _FormatoBajaCardState extends State<FormatoBajaCard> {
           ),
         ),
       ],
+    );
+  }
+
+  /// Estado de la carta de renuncia con su botón; en rojo si la causa es
+  /// renuncia y todavía no se sube.
+  Widget _cartaRenuncia() {
+    final url = widget.formato.cartaRenunciaUrl;
+    final comando = widget.subirCartaRenuncia!;
+    final c = context.rh;
+    return ListenableBuilder(
+      listenable: comando,
+      builder: (context, _) => Wrap(
+        spacing: 8,
+        runSpacing: 4,
+        crossAxisAlignment: WrapCrossAlignment.center,
+        children: [
+          Icon(
+            url != null ? Icons.check_circle_outline : Icons.error_outline,
+            size: 18,
+            color: url != null ? c.exitoTexto : (_faltaCarta ? c.falloTexto : c.etiqueta),
+          ),
+          Text(
+            url != null
+                ? 'Carta de renuncia subida: va adjunta en el aviso a las abogadas.'
+                : _faltaCarta
+                ? 'Falta la carta de renuncia: súbela para poder enviar el formato.'
+                : 'Carta de renuncia (si la hay, va adjunta en el aviso a las abogadas).',
+            style: TextStyle(
+              fontSize: 13,
+              color: url == null && _faltaCarta ? c.falloTexto : null,
+              fontWeight: url == null && _faltaCarta ? .w600 : null,
+            ),
+          ),
+          if (url != null)
+            TextButton(
+              onPressed: () => verPdf(context, nombre: 'Carta de renuncia', url: url),
+              child: const Text('Ver'),
+            ),
+          TextButton.icon(
+            onPressed: comando.running ? null : _subirCarta,
+            icon: comando.running
+                ? const SizedBox(width: 14, height: 14, child: CircularProgressIndicator(strokeWidth: 2))
+                : const Icon(Icons.upload_file_outlined, size: 18),
+            label: Text(url != null ? 'Cambiar' : 'Subir carta'),
+          ),
+        ],
+      ),
     );
   }
 

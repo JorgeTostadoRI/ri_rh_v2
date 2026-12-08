@@ -342,12 +342,7 @@ class _ContratosManualesPendientesState extends State<ContratosManualesPendiente
       FormatoBajaEstado.conContadores => 3,
       FormatoBajaEstado.finiquitoRecibido => 4,
     };
-    final textoFormato = switch (formato) {
-      FormatoBajaEstado.pendiente => 'Falta llenar el formato de baja para avisar a las abogadas',
-      FormatoBajaEstado.conAbogadas => 'Esperando que las abogadas suban el formato lleno',
-      FormatoBajaEstado.conContadores => 'Esperando que los contadores suban el finiquito',
-      FormatoBajaEstado.finiquitoRecibido => 'Finiquito recibido y enviado a las abogadas',
-    };
+    final textoFormato = formato.texto;
     final accion = switch (formato) {
       FormatoBajaEstado.finiquitoRecibido when item.finiquitoUrl != null => VerFiniquitoBoton(url: item.finiquitoUrl!),
       FormatoBajaEstado.conContadores when item.formatoBajaLlenoUrl != null =>
@@ -363,7 +358,7 @@ class _ContratosManualesPendientesState extends State<ContratosManualesPendiente
     final pasos = StepTimeline(
       length: 5,
       currentStep: paso,
-      stepLabels: const ['Contrato', 'Evaluación', 'Formato de baja enviado', 'Finiquito solicitado', 'Finiquito recibido'],
+      stepLabels: ['Contrato', ...FormatoBajaEstatus.pasos],
       color: Colors.blue,
     );
 

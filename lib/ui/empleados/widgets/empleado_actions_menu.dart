@@ -53,7 +53,7 @@ class EmpleadoActionsMenu extends StatelessWidget {
       items.add(PopupMenuItem(
         value: () => showDialog(
           context: context,
-          builder: (context) => _ConfirmProcesoFiniquitoDialog(empleado: empleado, cambiarEstatus: cambiarEstatus),
+          builder: (context) => ProcesoFiniquitoDialog(empleado: empleado, cambiarEstatus: cambiarEstatus),
         ),
         child: Text('Pasar a proceso de finiquito'),
       ));
@@ -61,7 +61,7 @@ class EmpleadoActionsMenu extends StatelessWidget {
       items.add(PopupMenuItem(
         value: () => showDialog(
           context: context,
-          builder: (context) => _FiniquitadoDialog(empleado: empleado, cambiarEstatus: cambiarEstatus),
+          builder: (context) => FiniquitadoDialog(empleado: empleado, cambiarEstatus: cambiarEstatus),
         ),
         child: Text('Marcar como finiquitado'),
       ));
@@ -215,8 +215,11 @@ mixin _CambiarEstatusResultHandler<T extends StatefulWidget> on State<T> {
   }
 }
 
-class _ConfirmProcesoFiniquitoDialog extends StatefulWidget {
-  const _ConfirmProcesoFiniquitoDialog({
+/// "Pasar a proceso de finiquito": motivo y fecha de baja. También lo usa
+/// "Iniciar baja" de la sección Bajas.
+class ProcesoFiniquitoDialog extends StatefulWidget {
+  const ProcesoFiniquitoDialog({
+    super.key,
     required this.empleado,
     required this.cambiarEstatus,
   });
@@ -225,11 +228,11 @@ class _ConfirmProcesoFiniquitoDialog extends StatefulWidget {
   final Command1<String, CambiarEstatusEmpleadoParams> cambiarEstatus;
 
   @override
-  State<_ConfirmProcesoFiniquitoDialog> createState() => _ConfirmProcesoFiniquitoDialogState();
+  State<ProcesoFiniquitoDialog> createState() => _ProcesoFiniquitoDialogState();
 }
 
-class _ConfirmProcesoFiniquitoDialogState extends State<_ConfirmProcesoFiniquitoDialog>
-    with _CambiarEstatusResultHandler<_ConfirmProcesoFiniquitoDialog> {
+class _ProcesoFiniquitoDialogState extends State<ProcesoFiniquitoDialog>
+    with _CambiarEstatusResultHandler<ProcesoFiniquitoDialog> {
   @override
   Command1<String, CambiarEstatusEmpleadoParams> get cambiarEstatus => widget.cambiarEstatus;
 
@@ -318,21 +321,27 @@ class _ConfirmProcesoFiniquitoDialogState extends State<_ConfirmProcesoFiniquito
   }
 }
 
-class _FiniquitadoDialog extends StatefulWidget {
-  const _FiniquitadoDialog({
+/// "Marcar como finiquitado" con los 5 documentos de separación. Desde la
+/// sección Bajas se pueden haber subido antes algunos ([documentosSubidos],
+/// por campo del backend, ej. `carta_renuncia`): esos ya no se piden.
+class FiniquitadoDialog extends StatefulWidget {
+  const FiniquitadoDialog({
+    super.key,
     required this.empleado,
     required this.cambiarEstatus,
+    this.documentosSubidos = const {},
   });
 
   final Empleado empleado;
   final Command1<String, CambiarEstatusEmpleadoParams> cambiarEstatus;
+  final Set<String> documentosSubidos;
 
   @override
-  State<_FiniquitadoDialog> createState() => _FiniquitadoDialogState();
+  State<FiniquitadoDialog> createState() => _FiniquitadoDialogState();
 }
 
-class _FiniquitadoDialogState extends State<_FiniquitadoDialog>
-    with _CambiarEstatusResultHandler<_FiniquitadoDialog> {
+class _FiniquitadoDialogState extends State<FiniquitadoDialog>
+    with _CambiarEstatusResultHandler<FiniquitadoDialog> {
   @override
   Command1<String, CambiarEstatusEmpleadoParams> get cambiarEstatus => widget.cambiarEstatus;
 
@@ -345,12 +354,14 @@ class _FiniquitadoDialogState extends State<_FiniquitadoDialog>
   PlatformFile? _comprobanteTransferencia;
   PlatformFile? _convenioTerminacion;
 
+  bool _yaSubido(String campo) => widget.documentosSubidos.contains(campo);
+
   bool get _allDocumentsAttached =>
-      _cartaRenuncia != null &&
-      _finiquitoFirmado != null &&
-      _bajaImss != null &&
-      _comprobanteTransferencia != null &&
-      _convenioTerminacion != null;
+      (_cartaRenuncia != null || _yaSubido('carta_renuncia')) &&
+      (_finiquitoFirmado != null || _yaSubido('finiquito_firmado')) &&
+      (_bajaImss != null || _yaSubido('baja_imss')) &&
+      (_comprobanteTransferencia != null || _yaSubido('comprobante_transferencia_finiquito')) &&
+      (_convenioTerminacion != null || _yaSubido('convenio_terminacion'));
 
   @override
   void initState() {
@@ -375,9 +386,16 @@ class _FiniquitadoDialogState extends State<_FiniquitadoDialog>
     }
   }
 
-  Widget _docPicker(String label, PlatformFile? file, ValueChanged<PlatformFile> onPicked, bool running) {
+  Widget _docPicker(
+    String label,
+    PlatformFile? file,
+    ValueChanged<PlatformFile> onPicked,
+    bool running, {
+    String? campo,
+  }) {
     return DocumentPickerRow(
-      label: label,
+      // Ya se subió desde Bajas: no hace falta, pero se puede reemplazar.
+      label: file == null && campo != null && _yaSubido(campo) ? '$label (ya subido)' : label,
       file: file,
       enabled: !running,
       onPick: () => _pickFile(onPicked),
@@ -404,7 +422,9 @@ class _FiniquitadoDialogState extends State<_FiniquitadoDialog>
                 crossAxisAlignment: .start,
                 spacing: 12,
                 children: [
-                  Text('Adjunta los 5 documentos de separación laboral para completar el proceso.'),
+                  Text(widget.documentosSubidos.isEmpty
+                      ? 'Adjunta los 5 documentos de separación laboral para completar el proceso.'
+                      : 'Adjunta los documentos de separación laboral que faltan para completar el proceso.'),
                   DateFormField(
                     // La que se capturó al pasarlo a proceso de finiquito.
                     initialValue: widget.empleado.base.finalizadoEn == null
@@ -413,11 +433,11 @@ class _FiniquitadoDialogState extends State<_FiniquitadoDialog>
                     decoration: InputDecoration(labelText: 'FECHA DE BAJA'),
                     onDateSaved: (value) => _fechaBaja = value,
                   ),
-                  _docPicker('Carta de renuncia', _cartaRenuncia, (f) => _cartaRenuncia = f, running),
-                  _docPicker('Finiquito firmado', _finiquitoFirmado, (f) => _finiquitoFirmado = f, running),
-                  _docPicker('Baja IMSS', _bajaImss, (f) => _bajaImss = f, running),
-                  _docPicker('Comprobante de transferencia', _comprobanteTransferencia, (f) => _comprobanteTransferencia = f, running),
-                  _docPicker('Convenio de terminación', _convenioTerminacion, (f) => _convenioTerminacion = f, running),
+                  _docPicker('Carta de renuncia', _cartaRenuncia, (f) => _cartaRenuncia = f, running, campo: 'carta_renuncia'),
+                  _docPicker('Finiquito firmado', _finiquitoFirmado, (f) => _finiquitoFirmado = f, running, campo: 'finiquito_firmado'),
+                  _docPicker('Baja IMSS', _bajaImss, (f) => _bajaImss = f, running, campo: 'baja_imss'),
+                  _docPicker('Comprobante de transferencia', _comprobanteTransferencia, (f) => _comprobanteTransferencia = f, running, campo: 'comprobante_transferencia_finiquito'),
+                  _docPicker('Convenio de terminación', _convenioTerminacion, (f) => _convenioTerminacion = f, running, campo: 'convenio_terminacion'),
                 ],
               ),
             ),
