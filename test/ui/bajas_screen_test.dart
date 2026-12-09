@@ -136,7 +136,7 @@ class _Practicantes implements PracticantesRepository {
 class _BajasLentas implements BajasRepository {
   Baja _baja(int id, String nombre, String estatus) => Baja(
     tipo: TipoBaja.empleado, id: id, nombre: nombre, puesto: 'Técnico', estatus: estatus, motivoBaja: 'Renuncia',
-    documentos: const [], pasos: const [], faltantes: const [], pendienteRh: false,
+    documentos: const [], pasos: const [], faltantes: const [],
   );
 
   @override
@@ -220,20 +220,21 @@ void main() {
     await tester.pumpAndSettle();
   }
 
-  testWidgets('muestra a todos los que están en proceso, con lo que le toca a RH', (tester) async {
+  testWidgets('muestra a todos los que están en proceso, con sus pasos y documentos', (tester) async {
     await abrir(tester);
 
     expect(find.byType(BajaCard), findsNWidgets(5));
-    expect(find.text('En proceso de finiquito'), findsNWidgets(3));
+    // El mismo estatus que en Empleados y Practicantes.
+    expect(find.text('EN PROCESO DE FINIQUITO'), findsNWidgets(3));
     expect(find.textContaining('No renovado · vence'), findsOneWidget);
-    expect(find.text('En proceso de baja'), findsOneWidget);
-    // Laura (formato sin enviar), Jorge (ya llegó el finiquito) y Diego (ya es su fecha).
-    expect(find.text('Pendiente'), findsNWidgets(3));
+    expect(find.text('EN PROCESO DE BAJA'), findsOneWidget);
+    // Sin etiqueta "Pendiente": el número del menú cuenta los formatos por llenar.
+    expect(find.text('Pendiente'), findsNothing);
 
     // Los documentos que faltan, en rojo.
     final laura = _tarjeta('Laura Méndez Ortiz');
     expect(find.descendant(of: laura, matching: find.byTooltip('Falta subirlo')), findsNWidgets(5));
-    expect(find.descendant(of: laura, matching: find.textContaining('Causa: Renuncia voluntaria', findRichText: true)), findsOneWidget);
+    expect(find.descendant(of: laura, matching: find.textContaining('Causa: se elige en el formato de baja', findRichText: true)), findsOneWidget);
   });
 
   testWidgets('filtra por tipo y busca por nombre', (tester) async {
@@ -277,21 +278,24 @@ void main() {
     expect(archivos.every((archivo) => archivo == null), isTrue);
   });
 
-  testWidgets('un no renovado sigue los pasos: documentos y finiquitado hasta que llega el finiquito', (tester) async {
+  testWidgets('los botones no dependen del paso: finiquitar y abandono a quien está en proceso de finiquito', (tester) async {
     await abrir(tester);
 
     Finder boton(String nombre, String texto) =>
         find.descendant(of: _tarjeta(nombre), matching: find.text(texto));
 
-    // Ana todavía no vence y Pedro espera el finiquito de los contadores.
-    for (final nombre in ['Ana Torres Vega', 'Pedro Castro Ruiz']) {
-      expect(boton(nombre, 'Formato de baja'), findsOneWidget);
-      expect(boton(nombre, 'Subir documentos'), findsNothing);
-      expect(boton(nombre, 'Marcar como finiquitado'), findsNothing);
-      expect(boton(nombre, 'Forzar baja por abandono'), findsNothing);
+    // Pedro (no renovado) espera el finiquito y aun así tiene los de Empleados.
+    for (final nombre in ['Pedro Castro Ruiz', 'Jorge Ramírez Salas']) {
+      expect(boton(nombre, 'Subir documentos'), findsOneWidget);
+      expect(boton(nombre, 'Marcar como finiquitado'), findsOneWidget);
+      expect(boton(nombre, 'Forzar baja por abandono'), findsOneWidget);
     }
-    // Una renuncia (Jorge) sí puede tener baja por abandono.
-    expect(boton('Jorge Ramírez Salas', 'Forzar baja por abandono'), findsOneWidget);
+    // Ana todavía no vence (sigue activa): solo el formato y sus documentos.
+    expect(boton('Ana Torres Vega', 'Ver formato de baja'), findsOneWidget);
+    expect(find.descendant(of: _tarjeta('Jorge Ramírez Salas'), matching: find.textContaining('Causa: Renuncia voluntaria', findRichText: true)), findsOneWidget);
+    expect(boton('Ana Torres Vega', 'Subir documentos'), findsOneWidget);
+    expect(boton('Ana Torres Vega', 'Marcar como finiquitado'), findsNothing);
+    expect(boton('Ana Torres Vega', 'Forzar baja por abandono'), findsNothing);
   });
 
   testWidgets('entrar y salir de diálogos y del formato no deja la lista cargando ni la recarga de más', (tester) async {

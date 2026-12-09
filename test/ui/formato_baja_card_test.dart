@@ -154,7 +154,7 @@ void main() {
     final subirCarta = Command1<FormatoBaja, PlatformFile>((_) async => throw UnimplementedError());
     final enviar = find.widgetWithText(ElevatedButton, 'Enviar a abogadas');
 
-    testWidgets('sin la carta de renuncia no deja enviar', (tester) async {
+    testWidgets('sin la carta de renuncia sí deja enviar (se adjunta si la hay)', (tester) async {
       await abrir(
         tester,
         FormatoBaja(
@@ -168,14 +168,19 @@ void main() {
 
       expect(find.text('En proceso de finiquito. Motivo: Renuncia voluntaria: se cambia de ciudad.'), findsOneWidget);
       expect(find.textContaining('decidió no renovar'), findsNothing);
-      expect(find.text('Falta la carta de renuncia: súbela para poder enviar el formato.'), findsOneWidget);
+      expect(find.text('Carta de renuncia (si la hay, va adjunta en el aviso a las abogadas).'), findsOneWidget);
       expect(find.text('Subir carta'), findsOneWidget);
-      expect(tester.widget<ElevatedButton>(enviar).onPressed, isNull);
+      expect(tester.widget<ElevatedButton>(enviar).onPressed, isNotNull);
+      // Aquí es donde RH elige el tipo de baja.
+      expect(
+        find.text('La causa define el aviso a las abogadas (ej. "Aviso de baja por renuncia voluntaria").'),
+        findsOneWidget,
+      );
 
-      // Con otra causa ya no hace falta.
+      // Con otra causa la carta no aplica.
       await tester.tap(find.widgetWithText(ChoiceChip, 'Mutuo consentimiento / convenio'));
       await tester.pump();
-      expect(tester.widget<ElevatedButton>(enviar).onPressed, isNotNull);
+      expect(find.text('Subir carta'), findsNothing);
     });
 
     testWidgets('con la carta subida se envía y lo dice', (tester) async {

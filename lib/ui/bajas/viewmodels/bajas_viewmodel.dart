@@ -84,9 +84,6 @@ class BajasViewmodel extends ChangeNotifier {
     ];
   }
 
-  /// Cuántas de la pestaña "En proceso" le tocan a RH.
-  int get pendientesRh => (_bajas[VistaBajas.enProceso] ?? const []).where((baja) => baja.pendienteRh).length;
-
   bool _pasaFiltro(Baja baja) => switch (_filtro) {
     FiltroBajas.todos => true,
     FiltroBajas.empleados => baja.esEmpleado,

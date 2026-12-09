@@ -2,8 +2,12 @@ import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:ri_rh_v2/domain/models/bajas/baja.dart';
+import 'package:ri_rh_v2/domain/models/empleados/empleado.dart';
+import 'package:ri_rh_v2/domain/models/practicante/practicante.dart';
 import 'package:ri_rh_v2/ui/core/themes/app_theme_provider.dart';
 import 'package:ri_rh_v2/ui/core/ui/step_timeline.dart';
+import 'package:ri_rh_v2/ui/empleados/widgets/empleado_status_chip.dart';
+import 'package:ri_rh_v2/ui/practicantes/widgets/practicante_status_chip.dart';
 import 'package:ri_rh_v2/utils/plataforma.dart';
 import 'package:url_launcher/url_launcher.dart';
 
@@ -25,18 +29,24 @@ class BajaCard extends StatelessWidget {
     TipoBaja.practicante => baja.tipoPracticante == 'residente' ? 'Residente' : 'Practicante',
   };
 
-  /// Etiqueta de dónde va: ej. "En proceso de finiquito".
-  String get _estatus => switch (baja.estatus) {
-    'proceso_finiquito' => 'En proceso de finiquito',
-    'finiquitado' => 'Finiquitado',
-    'proceso_baja' => 'En proceso de baja',
-    'baja' => 'Baja',
-    // No renovado que todavía no vence.
-    'activo' => baja.fechaVencimiento == null
-        ? 'No renovado'
-        : 'No renovado · vence ${_fecha.format(baja.fechaVencimiento!)}',
-    _ => baja.estatus,
-  };
+  /// El mismo estatus (texto y color) que en Empleados y Practicantes.
+  Widget get _estatus => baja.esEmpleado
+      ? EmpleadoStatusChip(
+          status: switch (baja.estatus) {
+            'proceso_finiquito' => EmpleadoEstatus.procesoFiniquito,
+            'finiquitado' => EmpleadoEstatus.finiquitado,
+            _ => EmpleadoEstatus.activo,
+          },
+          porAbandono: baja.bajaPorAbandono,
+        )
+      : PracticanteStatusChip(
+          status: switch (baja.estatus) {
+            'proceso_baja' => StatusPracticante.procesoBaja,
+            'baja' => StatusPracticante.baja,
+            _ => StatusPracticante.alta,
+          },
+          porAbandono: baja.bajaPorAbandono,
+        );
 
   @override
   Widget build(BuildContext context) {
@@ -50,22 +60,31 @@ class BajaCard extends StatelessWidget {
       crossAxisAlignment: WrapCrossAlignment.center,
       children: [
         Text(baja.nombre, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700)),
-        baja.terminada
-            ? _Etiqueta(texto: _estatus, color: c.exitoTexto, fondo: c.exitoFondo)
-            : _Etiqueta(texto: _estatus, color: c.avisoTexto, fondo: c.avisoFondo),
-        if (baja.bajaPorAbandono) _Etiqueta(texto: 'Por abandono', color: c.falloTexto, fondo: c.falloFondo),
-        if (baja.pendienteRh)
-          _Etiqueta(texto: 'Pendiente', color: c.falloTexto, fondo: c.falloFondo, icono: LucideIcons.bellRing),
+        _estatus,
+        // No renovado que todavía no vence: sigue activo hasta esa fecha.
+        if (baja.estatus == 'activo' && baja.noRenovado)
+          _Etiqueta(
+            texto: baja.fechaVencimiento == null
+                ? 'No renovado'
+                : 'No renovado · vence ${_fecha.format(baja.fechaVencimiento!)}',
+            color: c.avisoTexto,
+            fondo: c.avisoFondo,
+          ),
       ],
     );
 
-    final datos = <(String, String)>[
-      if (baja.fechaBaja != null) ('Fecha de baja', _fecha.format(baja.fechaBaja!)),
-      if (baja.causaTexto != null) ('Causa', baja.causaTexto!),
-      if (baja.motivoBaja.isNotEmpty) ('Motivo', baja.motivoBaja)
-      else if (baja.motivoNoRenovacion.isNotEmpty) ('Motivo del jefe', baja.motivoNoRenovacion),
+    // (etiqueta, valor, si el valor es solo una indicación, en gris).
+    final datos = <(String, String, bool)>[
+      if (baja.fechaBaja != null) ('Fecha de baja', _fecha.format(baja.fechaBaja!), false),
+      if (baja.causaTexto != null)
+        ('Causa', baja.causaTexto!, false)
+      // La causa (el tipo de baja) la elige RH en el punto 2 del formato.
+      else if (baja.formatoBaja != null)
+        ('Causa', 'se elige en el formato de baja', true),
+      if (baja.motivoBaja.isNotEmpty) ('Motivo', baja.motivoBaja, false)
+      else if (baja.motivoNoRenovacion.isNotEmpty) ('Motivo del jefe', baja.motivoNoRenovacion, false),
       if (!baja.esEmpleado && baja.fechaTerminacion != null)
-        ('Terminación de prácticas', _fecha.format(baja.fechaTerminacion!)),
+        ('Terminación de prácticas', _fecha.format(baja.fechaTerminacion!), false),
     ];
 
     final hechos = baja.pasosHechos;
@@ -117,7 +136,7 @@ class BajaCard extends StatelessWidget {
       decoration: BoxDecoration(
         color: c.superficie,
         borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: baja.pendienteRh ? c.falloTexto.withValues(alpha: 0.35) : c.borde, width: 0.8),
+        border: Border.all(color: c.borde, width: 0.8),
       ),
       child: Column(
         crossAxisAlignment: .stretch,
@@ -136,12 +155,17 @@ class BajaCard extends StatelessWidget {
               spacing: 24,
               runSpacing: 6,
               children: [
-                for (final (etiqueta, valor) in datos)
+                for (final (etiqueta, valor, indicacion) in datos)
                   ConstrainedBox(
                     constraints: BoxConstraints(maxWidth: etiqueta.startsWith('Motivo') ? 520 : 260),
                     child: Text.rich(TextSpan(children: [
                       TextSpan(text: '$etiqueta: ', style: etiquetaDato),
-                      TextSpan(text: valor, style: const TextStyle(fontSize: 13)),
+                      TextSpan(
+                        text: valor,
+                        style: indicacion
+                            ? TextStyle(fontSize: 13, color: c.etiqueta, fontStyle: FontStyle.italic)
+                            : const TextStyle(fontSize: 13),
+                      ),
                     ])),
                   ),
               ],
@@ -163,26 +187,18 @@ class BajaCard extends StatelessWidget {
 }
 
 class _Etiqueta extends StatelessWidget {
-  const _Etiqueta({required this.texto, required this.color, required this.fondo, this.icono});
+  const _Etiqueta({required this.texto, required this.color, required this.fondo});
 
   final String texto;
   final Color color;
   final Color fondo;
-  final IconData? icono;
 
   @override
   Widget build(BuildContext context) {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 3),
       decoration: BoxDecoration(color: fondo, borderRadius: BorderRadius.circular(12)),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        spacing: 4,
-        children: [
-          if (icono != null) Icon(icono, size: 12, color: color),
-          Text(texto, style: TextStyle(fontSize: 12, color: color, fontWeight: FontWeight.w600)),
-        ],
-      ),
+      child: Text(texto, style: TextStyle(fontSize: 12, color: color, fontWeight: FontWeight.w600)),
     );
   }
 }

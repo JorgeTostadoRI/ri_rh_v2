@@ -13,7 +13,8 @@ class BajasRepositoryLocal implements BajasRepository {
         id: 1,
         nombre: 'Laura Méndez Ortiz',
         puesto: 'Auxiliar contable',
-        causa: 'renuncia',
+        // Todavía no elige la causa en el formato.
+        causa: '',
         motivo: 'Renuncia voluntaria: se cambia de ciudad.',
         fechaBaja: dia.subtract(const Duration(days: 2)),
         formato: EstadoFormatoBaja.pendiente,
@@ -70,7 +71,6 @@ class BajasRepositoryLocal implements BajasRepository {
           PasoBaja(clave: 'baja', nombre: 'Baja', hecho: false),
         ],
         faltantes: const ['Carta de liberación'],
-        pendienteRh: true,
       ),
     ];
   }
@@ -133,7 +133,6 @@ class BajasRepositoryLocal implements BajasRepository {
         for (final documento in documentos)
           if (!documento.subido) documento.nombre,
       ],
-      pendienteRh: formato == EstadoFormatoBaja.pendiente || formato == EstadoFormatoBaja.finiquitoRecibido,
     );
   }
 
@@ -143,7 +142,7 @@ class BajasRepositoryLocal implements BajasRepository {
 
   @override
   Future<Result<int>> getPendientesCount() async =>
-      Result.ok([..._enProceso, ..._practicantes].where((baja) => baja.pendienteRh).length);
+      Result.ok(_enProceso.where((baja) => baja.formatoBaja == EstadoFormatoBaja.pendiente).length);
 
   @override
   Future<Result<Baja>> subirDocumentosSeparacion(int empleadoId, Map<String, PlatformFile> archivos) async {

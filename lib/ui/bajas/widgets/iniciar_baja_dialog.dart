@@ -47,7 +47,10 @@ class _IniciarBajaDialogState extends State<IniciarBajaDialog> {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           spacing: 12,
           children: [
-            const Text('Busca a la persona. Después se piden el motivo y la fecha de baja.'),
+            const Text(
+              'Busca a la persona. Después se piden la fecha y el motivo; el tipo de baja (renuncia, mutuo '
+              'acuerdo…) se elige en el formato de baja.',
+            ),
             TextField(
               autofocus: true,
               decoration: const InputDecoration(labelText: 'Nombre', prefixIcon: Icon(Icons.search)),

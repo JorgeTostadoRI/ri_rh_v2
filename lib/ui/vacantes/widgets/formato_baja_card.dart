@@ -114,9 +114,6 @@ class _FormatoBajaCardState extends State<FormatoBajaCard> {
 
   bool get _conAbogadas => widget.formato.estado == 'con_abogadas';
 
-  /// Renuncia sin la carta: el backend no deja enviarlo.
-  bool get _faltaCarta =>
-      widget.subirCartaRenuncia != null && _causa == 'renuncia' && widget.formato.cartaRenunciaUrl == null;
   /// Las abogadas ya subieron el punto 3: ya no se cambia.
   bool get _terminado => const {'con_contadores', 'finiquito_recibido'}.contains(widget.formato.estado);
 
@@ -309,7 +306,7 @@ class _FormatoBajaCardState extends State<FormatoBajaCard> {
                 ListenableBuilder(
                   listenable: widget.enviar,
                   builder: (context, _) => ElevatedButton.icon(
-                    onPressed: widget.enviar.running || _faltaCarta ? null : _enviar,
+                    onPressed: widget.enviar.running ? null : _enviar,
                     icon: const Icon(Icons.send_outlined),
                     label: Text(_conAbogadas ? 'Reenviar a abogadas' : 'Enviar a abogadas'),
                   ),
@@ -350,6 +347,13 @@ class _FormatoBajaCardState extends State<FormatoBajaCard> {
           ],
         ),
         const _Seccion('2. Causa de terminación'),
+        // Una baja que no es no renovación (sección Bajas): aquí es donde RH
+        // dice qué tipo de baja es.
+        if (!widget.formato.noRenovado)
+          Text(
+            'La causa define el aviso a las abogadas (ej. "Aviso de baja por renuncia voluntaria").',
+            style: TextStyle(fontSize: 13, color: context.rh.etiqueta),
+          ),
         Wrap(
           spacing: 8,
           runSpacing: 8,
@@ -387,7 +391,8 @@ class _FormatoBajaCardState extends State<FormatoBajaCard> {
               ),
           ],
         ),
-        if (widget.subirCartaRenuncia != null) _cartaRenuncia(),
+        // La carta solo aplica a una renuncia.
+        if (widget.subirCartaRenuncia != null && _causa == 'renuncia') _cartaRenuncia(),
         SizedBox(width: _ancho(420), child: _texto(_especificar, 'Especificar')),
         const _Seccion('5. Autorización y entrega a nómina'),
         Wrap(
@@ -414,8 +419,8 @@ class _FormatoBajaCardState extends State<FormatoBajaCard> {
     );
   }
 
-  /// Estado de la carta de renuncia con su botón; en rojo si la causa es
-  /// renuncia y todavía no se sube.
+  /// Estado de la carta de renuncia con su botón (no es obligatoria: si la
+  /// hay, va adjunta).
   Widget _cartaRenuncia() {
     final url = widget.formato.cartaRenunciaUrl;
     final comando = widget.subirCartaRenuncia!;
@@ -428,21 +433,15 @@ class _FormatoBajaCardState extends State<FormatoBajaCard> {
         crossAxisAlignment: WrapCrossAlignment.center,
         children: [
           Icon(
-            url != null ? Icons.check_circle_outline : Icons.error_outline,
+            url != null ? Icons.check_circle_outline : Icons.description_outlined,
             size: 18,
-            color: url != null ? c.exitoTexto : (_faltaCarta ? c.falloTexto : c.etiqueta),
+            color: url != null ? c.exitoTexto : c.etiqueta,
           ),
           Text(
             url != null
                 ? 'Carta de renuncia subida: va adjunta en el aviso a las abogadas.'
-                : _faltaCarta
-                ? 'Falta la carta de renuncia: súbela para poder enviar el formato.'
                 : 'Carta de renuncia (si la hay, va adjunta en el aviso a las abogadas).',
-            style: TextStyle(
-              fontSize: 13,
-              color: url == null && _faltaCarta ? c.falloTexto : null,
-              fontWeight: url == null && _faltaCarta ? .w600 : null,
-            ),
+            style: const TextStyle(fontSize: 13),
           ),
           if (url != null)
             TextButton(

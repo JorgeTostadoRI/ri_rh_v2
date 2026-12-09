@@ -9,7 +9,8 @@ import 'package:ri_rh_v2/utils/result.dart';
 abstract class BajasRepository {
   Future<Result<List<Baja>>> getBajas(VistaBajas vista);
 
-  /// Número rojo de "Bajas" en el menú: lo que le toca a RH.
+  /// Número rojo de "Bajas" en el menú: los formatos de baja por llenar,
+  /// como el de Reclutamiento.
   Future<Result<int>> getPendientesCount();
 
   /// Sube uno o varios documentos de separación de un empleado (campo del

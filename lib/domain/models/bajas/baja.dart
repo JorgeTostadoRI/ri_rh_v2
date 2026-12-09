@@ -84,7 +84,6 @@ class Baja {
     required this.documentos,
     required this.pasos,
     required this.faltantes,
-    required this.pendienteRh,
     this.departamento = '',
     this.fechaBaja,
     this.noRenovado = false,
@@ -130,7 +129,6 @@ class Baja {
       for (final paso in (json['pasos'] as List? ?? const []).cast<Map<String, dynamic>>()) PasoBaja.fromJson(paso),
     ],
     faltantes: [for (final faltante in json['faltantes'] as List? ?? const []) faltante as String],
-    pendienteRh: json['pendiente_rh'] as bool? ?? false,
   );
 
   final TipoBaja tipo;
@@ -161,10 +159,6 @@ class Baja {
   final List<DocumentoBaja> documentos;
   final List<PasoBaja> pasos;
   final List<String> faltantes;
-
-  /// Le toca algo a RH (etiqueta "Pendiente"; cuenta en el número rojo del
-  /// menú).
-  final bool pendienteRh;
 
   bool get esEmpleado => tipo == TipoBaja.empleado;
 

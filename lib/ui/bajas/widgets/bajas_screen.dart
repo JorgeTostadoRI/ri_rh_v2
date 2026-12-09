@@ -75,10 +75,9 @@ class _BajasScreenState extends State<BajasScreen> {
     if (baja.terminada) return const [];
     if (baja.esEmpleado) {
       final empleado = _vm.empleadoDe(baja);
-      // Un no renovado sigue los pasos del formato: los documentos y el
-      // finiquitado hasta que los contadores mandan el finiquito, y nunca
-      // baja por abandono (su contrato terminó).
-      final documentosYFiniquitado = !baja.noRenovado || baja.formatoBaja == EstadoFormatoBaja.finiquitoRecibido;
+      // Finiquitar y la baja por abandono, como en Empleados: a quien está
+      // en proceso de finiquito.
+      final enProceso = baja.enProcesoFiniquito && empleado != null;
       return [
         if (baja.formatoBaja == EstadoFormatoBaja.pendiente)
           ElevatedButton.icon(
@@ -90,15 +89,14 @@ class _BajasScreenState extends State<BajasScreen> {
           OutlinedButton.icon(
             onPressed: () => _abrirFormato(baja),
             icon: const Icon(LucideIcons.fileText, size: 16),
-            label: const Text('Formato de baja'),
+            label: const Text('Ver formato de baja'),
           ),
-        if (documentosYFiniquitado)
-          OutlinedButton.icon(
-            onPressed: () => _abrir((_) => SubirDocumentosDialog(baja: baja, subirDocumentos: _vm.subirDocumentos)),
-            icon: const Icon(LucideIcons.upload, size: 16),
-            label: const Text('Subir documentos'),
-          ),
-        if (baja.enProcesoFiniquito && empleado != null && !baja.noRenovado)
+        OutlinedButton.icon(
+          onPressed: () => _abrir((_) => SubirDocumentosDialog(baja: baja, subirDocumentos: _vm.subirDocumentos)),
+          icon: const Icon(LucideIcons.upload, size: 16),
+          label: const Text('Subir documentos'),
+        ),
+        if (enProceso)
           OutlinedButton(
             onPressed: () => _abrir(
               (_) => BajaAbandonoDialog(
@@ -111,7 +109,7 @@ class _BajasScreenState extends State<BajasScreen> {
             ),
             child: const Text('Forzar baja por abandono'),
           ),
-        if (baja.enProcesoFiniquito && empleado != null && documentosYFiniquitado)
+        if (enProceso)
           ElevatedButton(
             onPressed: () => _abrir(
               (_) => FiniquitadoDialog(
@@ -171,7 +169,9 @@ class _BajasScreenState extends State<BajasScreen> {
                 children: [
                   const PageHeader(
                     title: 'Bajas',
-                    subtitle: 'Sigue el proceso de baja de cada persona: formato, finiquito y documentos.',
+                    subtitle:
+                        'Inicia la baja, llena el formato de baja (ahí se elige la causa), las abogadas y los '
+                        'contadores hacen su parte y al final se marca como finiquitado.',
                   ),
                   FieldSwitcher(
                     selectedIndex: VistaBajas.values.indexOf(_vm.vista),
