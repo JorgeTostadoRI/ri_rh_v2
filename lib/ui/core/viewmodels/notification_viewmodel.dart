@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/foundation.dart';
 import 'package:ri_rh_v2/data/repositories/auth/auth_repository.dart';
+import 'package:ri_rh_v2/data/repositories/bajas/bajas_repository.dart';
 import 'package:ri_rh_v2/data/repositories/empleados/empleados_repository.dart';
 import 'package:ri_rh_v2/data/repositories/incidencias/incidencias_repository.dart';
 import 'package:ri_rh_v2/data/repositories/vacantes/vacantes_repository.dart';
@@ -15,6 +16,7 @@ class NotificationViewmodel extends ChangeNotifier {
   final IncidenciasRepository _incidenciasRepository;
   final EmpleadosRepository _empleadosRepository;
   final VacantesRepository _vacantesRepository;
+  final BajasRepository _bajasRepository;
 
   NotificationViewmodel({
     required this._log,
@@ -22,6 +24,7 @@ class NotificationViewmodel extends ChangeNotifier {
     required this._incidenciasRepository,
     required this._empleadosRepository,
     required this._vacantesRepository,
+    required this._bajasRepository,
   }) {
     load = Command0(_load)..execute();
     clear = Command0(_clear);
@@ -50,6 +53,12 @@ class NotificationViewmodel extends ChangeNotifier {
 
   /// Pestaña "Pendientes": lo demás del número del menú.
   int get pendingReclutamientoPendientes => _pendingReclutamiento - _pendingReclutamientoFaltas;
+
+  /// Badge junto a "Bajas" (solo líder de RH): bajas con algo que le toca
+  /// a RH (formato sin enviar, finiquito recibido, practicante por dar de
+  /// baja).
+  int _pendingBajas = 0;
+  int get pendingBajas => _pendingBajas;
 
   Timer? _pollTimer;
 
@@ -100,6 +109,16 @@ class NotificationViewmodel extends ChangeNotifier {
         case null:
       }
 
+      // "Bajas" solo la ve el líder de RH (ver collapsible_sidebar.dart).
+      if (esLider && departamento == 'Recursos Humanos') {
+        switch (await _bajasRepository.getPendientesCount()) {
+          case Error(:final error):
+            _log.error('Failed to fetch pending bajas count', error: error);
+          case Ok(:final value):
+            _pendingBajas = value;
+        }
+      }
+
       notifyListeners();
       return Result.ok(null);
     } on Exception catch (e) {
@@ -112,6 +131,7 @@ class NotificationViewmodel extends ChangeNotifier {
     _pendingIncidenciasToReview = 0;
     _pendingReclutamiento = 0;
     _pendingReclutamientoFaltas = 0;
+    _pendingBajas = 0;
     notifyListeners();
     return const Result.ok(null);
   }

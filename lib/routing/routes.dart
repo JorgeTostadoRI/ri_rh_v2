@@ -22,6 +22,9 @@ abstract final class Routes {
   static const reportes = '/reportes';
   static const diasFestivos = '/dias-festivos';
   static const reclutamiento = '/reclutamiento';
+  // Sección Bajas (solo el líder de RH).
+  static const bajas = '/bajas';
+  static const formatoBajaDeBaja = ':empleadoId/formato-baja';
   static const revisionCandidato = 'candidatos/:candidatoId';
   // Empleado de alta manual que renueva: RH captura sus datos del contrato.
   static const datosContrato = 'contratos/:empleadoId/datos';
@@ -48,6 +51,8 @@ abstract final class Routes {
       '$reclutamiento/candidatos/$candidatoId${formatoBaja ? '?seccion=formato-baja' : ''}';
   static String datosContratoOfEmpleado(int empleadoId) => '$reclutamiento/contratos/$empleadoId/datos';
   static String formatoBajaOfEmpleado(int empleadoId) => '$reclutamiento/contratos/$empleadoId/formato-baja';
+  /// El formato de baja de un empleado desde la sección Bajas.
+  static String formatoBajaEnBajas(int empleadoId) => '$bajas/$empleadoId/formato-baja';
   static String evaluacionOfToken(String token) => '$evaluacion/$token';
   /// Reporte de asistencia ya en ese día y esa persona (vista Empleados),
   /// con "Volver a Faltas" (Reclutamiento > Faltas > ventana del día).

@@ -42,6 +42,8 @@ class _CollapsibleSidebarState extends State<CollapsibleSidebar> {
     final currentUser = auth.getCurrentUser();
     final puedeVerReclutamiento = currentUser?.rol == 'LIDER' &&
         ['Recursos Humanos', 'Direccion'].contains(currentUser?.departamento?.nombre);
+    // Sección Bajas (feat/2207): solo el líder de RH, como en el backend.
+    final puedeVerBajas = currentUser?.rol == 'LIDER' && currentUser?.departamento?.nombre == 'Recursos Humanos';
 
     return AnimatedContainer(
       duration: const Duration(milliseconds: 300),
@@ -195,6 +197,14 @@ class _CollapsibleSidebarState extends State<CollapsibleSidebar> {
                           isCollapsed: isCollapsed,
                           trailing: _EvaluacionesCountBadge(),
                         ),
+                      if (puedeVerBajas)
+                        _NavItem(
+                          icon: LucideIcons.userMinus,
+                          label: 'Bajas',
+                          route: Routes.bajas,
+                          isCollapsed: isCollapsed,
+                          trailing: _BajasCountBadge(),
+                        ),
                     ],
                   );
                 }
@@ -236,6 +246,14 @@ class _CollapsibleSidebarState extends State<CollapsibleSidebar> {
                       route: Routes.reclutamiento,
                       isCollapsed: isCollapsed,
                       trailing: _EvaluacionesCountBadge(),
+                    ),
+                  if (puedeVerBajas)
+                    _NavItem(
+                      icon: LucideIcons.userMinus,
+                      label: 'Bajas',
+                      route: Routes.bajas,
+                      isCollapsed: isCollapsed,
+                      trailing: _BajasCountBadge(),
                     ),
                 ],
               );
@@ -423,6 +441,28 @@ class _EvaluacionesCountBadge extends StatelessWidget {
           backgroundColor: Colors.orange,
         );
       }
+    );
+  }
+}
+
+/// Número rojo de "Bajas": lo que le toca a RH (ver
+/// NotificationViewmodel.pendingBajas).
+class _BajasCountBadge extends StatelessWidget {
+  @override
+  Widget build(BuildContext context) {
+    final viewmodel = context.watch<NotificationViewmodel>();
+    return ListenableBuilder(
+      listenable: viewmodel.load,
+      builder: (context, _) {
+        if (viewmodel.load.running || viewmodel.pendingBajas == 0) {
+          return SizedBox.shrink();
+        }
+        return Badge.count(
+          count: viewmodel.pendingBajas,
+          maxCount: 99,
+          backgroundColor: Colors.orange,
+        );
+      },
     );
   }
 }

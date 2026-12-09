@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
+import 'package:ri_rh_v2/data/repositories/bajas/bajas_repository_local.dart';
 import 'package:ri_rh_v2/data/repositories/auth/auth_repository.dart';
 import 'package:ri_rh_v2/data/repositories/empleados/empleados_repository.dart';
 import 'package:ri_rh_v2/data/repositories/incidencias/incidencias_repository.dart';
@@ -101,6 +102,7 @@ Future<void> _abrir(WidgetTester tester, {required bool esMovil, Size size = con
           incidenciasRepository: _NoUsadoIncidencias(),
           empleadosRepository: _NoUsadoEmpleados(),
           vacantesRepository: _NoUsadoVacantes(),
+          bajasRepository: BajasRepositoryLocal(),
         ),
       ),
     ],

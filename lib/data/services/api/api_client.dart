@@ -13,6 +13,7 @@ import 'package:ri_rh_v2/data/services/api/models/practicante/practicante_api_mo
 import 'package:ri_rh_v2/data/services/api/models/reportes/asistencia/reporte_asistencia_response.dart';
 import 'package:ri_rh_v2/data/services/api/models/reportes/incidencia_nomina/reporte_incidencia_nomina_response.dart';
 import 'package:ri_rh_v2/domain/models/avisos/aviso.dart';
+import 'package:ri_rh_v2/domain/models/bajas/baja.dart';
 import 'package:ri_rh_v2/domain/models/baja_abandono/revision_abandono.dart';
 import 'package:ri_rh_v2/domain/models/credenciales_generadas/credenciales_generadas.dart';
 import 'package:ri_rh_v2/domain/models/departamento/departamento.dart';
@@ -619,6 +620,63 @@ class ApiClient {
   }
 
   // SOLICITUDES DE VACANTE
+  // --- Sección "Bajas" (feat/2207) ---
+
+  Future<Result<List<Baja>>> getBajas(VistaBajas vista) async {
+    final dio = _dioFactory();
+    try {
+      _authHeader(dio);
+      final response = await dio.get('/api/rh/bajas/', queryParameters: {'vista': vista.valor});
+      final bajas = (response.data as Map<String, dynamic>)['bajas'] as List;
+      return Result.ok([for (final baja in bajas.cast<Map<String, dynamic>>()) Baja.fromJson(baja)]);
+    } on DioException catch (e) {
+      return Result.error(ApiException.fromDioException(e));
+    } on Exception catch (e) {
+      return Result.error(e);
+    } finally {
+      dio.close();
+    }
+  }
+
+  Future<Result<int>> getBajasPendientesCount() async {
+    final dio = _dioFactory();
+    try {
+      _authHeader(dio);
+      final response = await dio.get('/api/rh/bajas/pendientes-count/');
+      return Result.ok((response.data['total'] as num).toInt());
+    } on DioException catch (e) {
+      return Result.error(ApiException.fromDioException(e));
+    } on Exception catch (e) {
+      return Result.error(e);
+    } finally {
+      dio.close();
+    }
+  }
+
+  /// `archivos`: campo del backend (ej. `carta_renuncia`) → archivo.
+  Future<Result<Baja>> subirDocumentosSeparacion(int empleadoId, Map<String, PlatformFile> archivos) async {
+    final dio = _dioFactory();
+    try {
+      _authHeader(dio);
+      final formData = FormData.fromMap({
+        for (final MapEntry(key: campo, value: archivo) in archivos.entries)
+          campo: MultipartFile.fromBytes(
+            archivo.bytes!,
+            filename: archivo.name,
+            contentType: getMediaTypeFromExtension(archivo.extension!),
+          ),
+      });
+      final response = await dio.post('/api/rh/empleados/$empleadoId/documentos-separacion/', data: formData);
+      return Result.ok(Baja.fromJson(response.data as Map<String, dynamic>));
+    } on DioException catch (e) {
+      return Result.error(ApiException.fromDioException(e));
+    } on Exception catch (e) {
+      return Result.error(e);
+    } finally {
+      dio.close();
+    }
+  }
+
   Future<Result<int>> getSolicitudesVacantePendientesCount() async {
     final dio = _dioFactory();
     try {

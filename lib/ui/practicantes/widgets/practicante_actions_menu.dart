@@ -52,7 +52,7 @@ class PracticanteActionsMenu extends StatelessWidget {
       items.add(PopupMenuItem(
         value: () => showDialog(
           context: context,
-          builder: (context) => _ConfirmProcesoBajaDialog(practicante: practicante, cambiarEstado: cambiarEstado),
+          builder: (context) => ProcesoBajaPracticanteDialog(practicante: practicante, cambiarEstado: cambiarEstado),
         ),
         child: Text('Pasar a proceso de baja'),
       ));
@@ -65,7 +65,7 @@ class PracticanteActionsMenu extends StatelessWidget {
       items.add(PopupMenuItem(
         value: () => showDialog(
           context: context,
-          builder: (context) => _BajaDialog(practicante: practicante, cambiarEstado: cambiarEstado),
+          builder: (context) => BajaPracticanteDialog(practicante: practicante, cambiarEstado: cambiarEstado),
         ),
         child: Text('Pasar a inactivo'),
       ));
@@ -189,8 +189,11 @@ class _ConfirmRegenerarPasswordDialogState extends State<_ConfirmRegenerarPasswo
   }
 }
 
-class _ConfirmProcesoBajaDialog extends StatefulWidget {
-  const _ConfirmProcesoBajaDialog({
+/// "Pasar a proceso de baja": motivo y fecha de baja. También lo usa
+/// "Iniciar baja" de la sección Bajas.
+class ProcesoBajaPracticanteDialog extends StatefulWidget {
+  const ProcesoBajaPracticanteDialog({
+    super.key,
     required this.practicante,
     required this.cambiarEstado,
   });
@@ -199,10 +202,10 @@ class _ConfirmProcesoBajaDialog extends StatefulWidget {
   final Command1<String, CambiarEstadoPracticanteParams> cambiarEstado;
 
   @override
-  State<_ConfirmProcesoBajaDialog> createState() => _ConfirmProcesoBajaDialogState();
+  State<ProcesoBajaPracticanteDialog> createState() => _ProcesoBajaPracticanteDialogState();
 }
 
-class _ConfirmProcesoBajaDialogState extends State<_ConfirmProcesoBajaDialog> {
+class _ProcesoBajaPracticanteDialogState extends State<ProcesoBajaPracticanteDialog> {
   final _formKey = GlobalKey<FormState>();
   // Prellenado si su jefe ya contestó "Terminar" o Dirección rechazó su
   // contratación (ver Practicante.motivoBajaSugerido).
@@ -311,8 +314,11 @@ class _ConfirmProcesoBajaDialogState extends State<_ConfirmProcesoBajaDialog> {
   }
 }
 
-class _BajaDialog extends StatefulWidget {
-  const _BajaDialog({
+/// "Pasar a inactivo": fecha de baja y carta de liberación. También lo usa
+/// "Dar de baja" de la sección Bajas.
+class BajaPracticanteDialog extends StatefulWidget {
+  const BajaPracticanteDialog({
+    super.key,
     required this.practicante,
     required this.cambiarEstado,
   });
@@ -321,10 +327,10 @@ class _BajaDialog extends StatefulWidget {
   final Command1<String, CambiarEstadoPracticanteParams> cambiarEstado;
 
   @override
-  State<_BajaDialog> createState() => _BajaDialogState();
+  State<BajaPracticanteDialog> createState() => _BajaPracticanteDialogState();
 }
 
-class _BajaDialogState extends State<_BajaDialog> {
+class _BajaPracticanteDialogState extends State<BajaPracticanteDialog> {
   // La que se capturó al pasarlo a proceso de baja (DateFormField solo
   // avisa cuando cambia el texto).
   late DateTime? _fechaBaja = widget.practicante.base.finalizadoEn;

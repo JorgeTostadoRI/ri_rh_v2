@@ -5,9 +5,10 @@ import 'package:ri_rh_v2/ui/vacantes/viewmodels/formato_baja_empleado_viewmodel.
 import 'package:ri_rh_v2/ui/vacantes/widgets/formato_baja_card.dart';
 import 'package:ri_rh_v2/utils/plataforma.dart';
 
-/// Formato de baja de un empleado de alta manual al que su jefe no renovó
-/// (Reclutamiento → Contratos por vencer → "Llenar formato de baja"). La
-/// misma tarjeta que en Revisar de un candidato contratado.
+/// Formato de baja de un empleado: el de alta manual al que su jefe no
+/// renovó (Reclutamiento → Contratos por vencer → "Llenar formato de baja")
+/// o el de cualquier baja (sección Bajas → "Formato de baja"). La misma
+/// tarjeta que en Revisar de un candidato contratado.
 class FormatoBajaEmpleadoScreen extends StatelessWidget {
   const FormatoBajaEmpleadoScreen({super.key, required this.viewmodel});
 
@@ -58,6 +59,7 @@ class FormatoBajaEmpleadoScreen extends StatelessWidget {
                     guardar: viewmodel.guardar,
                     vistaPrevia: viewmodel.vistaPrevia,
                     enviar: viewmodel.enviar,
+                    subirCartaRenuncia: viewmodel.subirCartaRenuncia,
                   ),
                 ],
               );

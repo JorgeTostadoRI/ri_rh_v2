@@ -12,6 +12,8 @@ import 'package:ri_rh_v2/ui/auth/login/viewmodels/login_viewmodel.dart';
 import 'package:ri_rh_v2/ui/auth/login/widgets/login_screen.dart';
 import 'package:ri_rh_v2/ui/avisos/viewmodels/avisos_viewmodel.dart';
 import 'package:ri_rh_v2/ui/avisos/widgets/avisos_screen.dart';
+import 'package:ri_rh_v2/ui/bajas/viewmodels/bajas_viewmodel.dart';
+import 'package:ri_rh_v2/ui/bajas/widgets/bajas_screen.dart';
 import 'package:ri_rh_v2/ui/core/ui/main_scaffold.dart';
 import 'package:ri_rh_v2/ui/empleados/viewmodels/altas_imss_viewmodel.dart';
 import 'package:ri_rh_v2/ui/empleados/viewmodels/empleados_viewmodel.dart';
@@ -447,6 +449,38 @@ GoRouter router(AuthRepository authRepository) => GoRouter(
             ),
           ],
         ),
+        GoRoute(
+          path: Routes.bajas,
+          builder: (context, state) {
+            return BajasScreen(
+              viewmodel: BajasViewmodel(
+                log: context.read(),
+                bajasRepository: context.read(),
+                empleadosRepository: context.read(),
+                practicantesRepository: context.read(),
+              ),
+            );
+          },
+          routes: [
+            GoRoute(
+              path: Routes.formatoBajaDeBaja,
+              builder: (context, state) {
+                final empleadoId = int.tryParse(state.pathParameters['empleadoId']!);
+                if (empleadoId == null) {
+                  return const NotFoundScreen(message: 'Empleado no encontrado');
+                }
+                return FormatoBajaEmpleadoScreen(
+                  viewmodel: FormatoBajaEmpleadoViewmodel(
+                    empleadoId: empleadoId,
+                    log: context.read(),
+                    empleadosRepository: context.read(),
+                    bajasRepository: context.read(),
+                  ),
+                );
+              },
+            ),
+          ],
+        ),
         // Actividad 16: no se anida bajo Routes.reclutamiento a propósito --
         // cualquier usuario logueado puede entrar aquí (el jefe directo no
         // necesariamente tiene acceso a Reclutamiento), el backend es quien
@@ -556,6 +590,7 @@ bool _requiresLogin(String location) {
   if (path.startsWith(Routes.practicantes)) return true;
   if (path.startsWith(Routes.reportes)) return true;
   if (path.startsWith(Routes.reclutamiento)) return true;
+  if (path.startsWith(Routes.bajas)) return true;
   if (path.startsWith(Routes.evaluacion)) return true;
   if (path.startsWith(Routes.evaluacionPracticante)) return true;
 
@@ -568,6 +603,7 @@ bool _requiresRole(String location) {
 
   if (path.startsWith(Routes.empleados)) return true;
   if (path.startsWith(Routes.practicantes)) return true;
+  if (path.startsWith(Routes.bajas)) return true;
 
   return false;
 }

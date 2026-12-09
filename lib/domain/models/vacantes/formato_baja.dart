@@ -62,8 +62,9 @@ abstract class FormatoBajaDatos with _$FormatoBajaDatos {
   factory FormatoBajaDatos.fromJson(Map<String, Object?> json) => _$FormatoBajaDatosFromJson(json);
 }
 
-/// El formato de baja de un contratado al que su jefe no renovó, como está en
-/// el servidor.
+/// El formato de baja de un empleado, como está en el servidor: el de un
+/// contratado al que su jefe no renovó o el de cualquier otra baja (sección
+/// Bajas, feat/2207).
 @freezed
 abstract class FormatoBaja with _$FormatoBaja {
   const factory FormatoBaja({
@@ -84,6 +85,14 @@ abstract class FormatoBaja with _$FormatoBaja {
     /// El finiquito que subieron los contadores (PDF o Excel).
     @JsonKey(name: 'finiquito_url') String? finiquitoUrl,
     @JsonKey(name: 'finiquito_enviado_en') DateTime? finiquitoEnviadoEn,
+    /// Es una no renovación (el jefe no renovó). Si no (renuncia, mutuo
+    /// acuerdo... desde la sección Bajas), se muestra [motivoBaja]. Un
+    /// backend viejo no lo manda: antes solo existía la no renovación.
+    @JsonKey(name: 'no_renovado') @Default(true) bool noRenovado,
+    /// El que capturó RH al pasarlo a proceso de finiquito.
+    @JsonKey(name: 'motivo_baja') @Default('') String motivoBaja,
+    /// La carta de renuncia ya subida (va adjunta en el aviso a las abogadas).
+    @JsonKey(name: 'carta_renuncia_url') String? cartaRenunciaUrl,
   }) = _FormatoBaja;
 
   factory FormatoBaja.fromJson(Map<String, Object?> json) => _$FormatoBajaFromJson(json);

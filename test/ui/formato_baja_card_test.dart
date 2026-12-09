@@ -1,3 +1,4 @@
+import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ri_rh_v2/data/repositories/vacantes/vacantes_repository.dart';
@@ -23,7 +24,11 @@ void main() {
   late List<FormatoBajaDatos> guardados;
   late List<FormatoBajaDatos> enviados;
 
-  Future<void> abrir(WidgetTester tester, FormatoBaja formato) async {
+  Future<void> abrir(
+    WidgetTester tester,
+    FormatoBaja formato, {
+    Command1<FormatoBaja, PlatformFile>? subirCartaRenuncia,
+  }) async {
     guardados = [];
     enviados = [];
     tester.view.physicalSize = const Size(1400, 2400);
@@ -46,6 +51,7 @@ void main() {
                 enviados.add(d);
                 return Result.ok(formato.copyWith(datos: d, estado: 'con_abogadas'));
               }),
+              subirCartaRenuncia: subirCartaRenuncia,
             ),
           ),
         ),
@@ -141,5 +147,68 @@ void main() {
     expect(find.text('Ver formato lleno'), findsOneWidget);
     expect(find.text('Ver finiquito'), findsOneWidget);
     expect(find.text('Guardar'), findsNothing);
+  });
+
+  group('desde la sección Bajas (renuncia)', () {
+    final renuncia = _datos.copyWith(causa: 'renuncia', descripcion: 'Renuncia voluntaria: se cambia de ciudad.');
+    final subirCarta = Command1<FormatoBaja, PlatformFile>((_) async => throw UnimplementedError());
+    final enviar = find.widgetWithText(ElevatedButton, 'Enviar a abogadas');
+
+    testWidgets('sin la carta de renuncia sí deja enviar (se adjunta si la hay)', (tester) async {
+      await abrir(
+        tester,
+        FormatoBaja(
+          estado: 'pendiente',
+          datos: renuncia,
+          noRenovado: false,
+          motivoBaja: 'Renuncia voluntaria: se cambia de ciudad.',
+        ),
+        subirCartaRenuncia: subirCarta,
+      );
+
+      expect(find.text('En proceso de finiquito. Motivo: Renuncia voluntaria: se cambia de ciudad.'), findsOneWidget);
+      expect(find.textContaining('decidió no renovar'), findsNothing);
+      expect(find.text('Carta de renuncia (si la hay, va adjunta en el aviso a las abogadas).'), findsOneWidget);
+      expect(find.text('Subir carta'), findsOneWidget);
+      expect(tester.widget<ElevatedButton>(enviar).onPressed, isNotNull);
+      // Aquí es donde RH elige el tipo de baja.
+      expect(
+        find.text('La causa define el aviso a las abogadas (ej. "Aviso de baja por renuncia voluntaria").'),
+        findsOneWidget,
+      );
+
+      // Con otra causa la carta no aplica.
+      await tester.tap(find.widgetWithText(ChoiceChip, 'Mutuo consentimiento / convenio'));
+      await tester.pump();
+      expect(find.text('Subir carta'), findsNothing);
+    });
+
+    testWidgets('con la carta subida se envía y lo dice', (tester) async {
+      await abrir(
+        tester,
+        FormatoBaja(
+          estado: 'pendiente',
+          datos: renuncia,
+          noRenovado: false,
+          cartaRenunciaUrl: 'https://example.com/carta.pdf',
+        ),
+        subirCartaRenuncia: subirCarta,
+      );
+
+      expect(find.text('Carta de renuncia subida: va adjunta en el aviso a las abogadas.'), findsOneWidget);
+      expect(find.text('Cambiar'), findsOneWidget);
+      await tester.tap(enviar);
+      await tester.pumpAndSettle();
+      expect(find.textContaining('aviso de baja con el motivo y este formato y la carta de renuncia adjuntos'), findsOneWidget);
+      await tester.tap(find.widgetWithText(ElevatedButton, 'Enviar'));
+      await tester.pumpAndSettle();
+      expect(enviados.single.causa, 'renuncia');
+    });
+
+    testWidgets('en Reclutamiento no aparece la carta', (tester) async {
+      await abrir(tester, FormatoBaja(estado: 'pendiente', datos: renuncia));
+      expect(find.textContaining('Carta de renuncia'), findsNothing);
+      expect(tester.widget<ElevatedButton>(enviar).onPressed, isNotNull);
+    });
   });
 }

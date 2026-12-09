@@ -10,6 +10,9 @@ import 'package:ri_rh_v2/data/repositories/auth/auth_repository_remote.dart';
 import 'package:ri_rh_v2/data/repositories/avisos/avisos_repository.dart';
 import 'package:ri_rh_v2/data/repositories/avisos/avisos_repository_local.dart';
 import 'package:ri_rh_v2/data/repositories/avisos/avisos_repository_remote.dart';
+import 'package:ri_rh_v2/data/repositories/bajas/bajas_repository.dart';
+import 'package:ri_rh_v2/data/repositories/bajas/bajas_repository_local.dart';
+import 'package:ri_rh_v2/data/repositories/bajas/bajas_repository_remote.dart';
 import 'package:ri_rh_v2/data/repositories/dias_festivos/dias_festivos_repository.dart';
 import 'package:ri_rh_v2/data/repositories/dias_festivos/dias_festivos_repository_local.dart';
 import 'package:ri_rh_v2/data/repositories/dias_festivos/dias_festivos_repository_remote.dart';
@@ -97,6 +100,7 @@ List<SingleChildWidget> get _sharedViewmodels {
         incidenciasRepository: context.read(),
         empleadosRepository: context.read(),
         vacantesRepository: context.read(),
+        bajasRepository: context.read(),
       )
     ),
     ChangeNotifierProvider(create: (context) =>
@@ -155,6 +159,9 @@ Future<List<SingleChildWidget>> get providersLocal async {
     ),
     Provider(create: (context) =>
       VacantesRepositoryLocal() as VacantesRepository
+    ),
+    Provider(create: (context) =>
+      BajasRepositoryLocal() as BajasRepository
     ),
     Provider(create: (context) =>
       FingerprintRepositoryLocal(
@@ -251,6 +258,11 @@ Future<List<SingleChildWidget>> get providersRemote async {
       VacantesRepositoryRemote(
         apiClient: context.read(),
       ) as VacantesRepository
+    ),
+    Provider(create: (context) =>
+      BajasRepositoryRemote(
+        apiClient: context.read(),
+      ) as BajasRepository
     ),
     Provider(create: (context) =>
       FingerprintRepositoryRemote(
