@@ -13,4 +13,12 @@ void main() {
   test('si no llega el tipo, un mensaje general', () {
     expect(mensajeRegistro(null), 'Se registró tu asistencia');
   });
+
+  test('con nombre, va en otra línea', () {
+    expect(
+      mensajeRegistro(AsistenciaType.entry, nombre: 'Ana López'),
+      '¡Entrada registrada exitosamente!\nAna López',
+    );
+    expect(mensajeRegistro(AsistenciaType.exit, nombre: '  '), '¡Salida registrada exitosamente!');
+  });
 }

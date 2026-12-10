@@ -37,6 +37,16 @@ class AsistenciaViewmodel extends ChangeNotifier {
         // alguien más pone el dedo.
         _lecturas.add(null);
 
+        // Un dedo nuevo borra de inmediato el resultado de la persona
+        // anterior (verde o rojo). Sin esto, quien llega en los 2 s que dura
+        // el verde de alguien más lo veía mientras se tomaba su foto (o junto
+        // a "No se identificó tu huella") y podía irse creyendo que quedó
+        // registrado. No se toca un registro en curso: ese ya no tiene
+        // resultado que mostrar hasta que termine.
+        if (!register.running && register.result != null) {
+          register.clearResult();
+        }
+
         // Mientras haya un ciclo de match->foto->registro en curso, se
         // ignoran nuevas lecturas del sensor. Sin este candado, si alguien
         // más pone el dedo mientras se toma la foto de la persona anterior

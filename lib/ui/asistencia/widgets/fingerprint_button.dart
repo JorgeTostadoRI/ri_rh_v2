@@ -80,7 +80,9 @@ class _IconBuilder extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    if (register.completed) {
+    // La palomita verde solo si el registro terminó bien y no hay una huella
+    // sin reconocer en pantalla (esa siempre se ve en rojo).
+    if (register.completed && !scanFingerprint.error) {
       return Container(
         padding: EdgeInsets.all(48),
         decoration: BoxDecoration(
@@ -183,7 +185,12 @@ class _LabelBuilder extends StatelessWidget {
     }
     else if (register.completed) {
       return Text(
-        mensajeRegistro((register.result! as Ok<Asistencia>).value.type),
+        // Con el nombre de quien quedó registrado, para que nadie en la fila
+        // tome como suyo el verde de otra persona.
+        mensajeRegistro(
+          (register.result! as Ok<Asistencia>).value.type,
+          nombre: (register.result! as Ok<Asistencia>).value.user.nombre,
+        ),
         style: baseStyle?.copyWith(color: context.rh.exito),
         textAlign: .center,
       );

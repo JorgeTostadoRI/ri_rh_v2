@@ -18,6 +18,7 @@ import 'package:ri_rh_v2/ui/asistencia/widgets/motd_list.dart';
 import 'package:ri_rh_v2/ui/core/themes/app_theme_provider.dart';
 import 'package:ri_rh_v2/ui/asistencia/widgets/clock.dart';
 import 'package:ri_rh_v2/ui/core/ui/snack_bar.dart';
+import 'package:ri_rh_v2/utils/command.dart';
 import 'package:ri_rh_v2/utils/debouncer.dart';
 import 'package:ri_rh_v2/utils/plataforma.dart';
 
@@ -63,12 +64,12 @@ class _AsistenciaScreenState extends State<AsistenciaScreen> {
           ),
         );
       }
-      Future.delayed(const Duration(seconds: 2), () => _viewmodel.register.clearResult());
+      _limpiarEn2s(_viewmodel.register);
     }
 
     if (_viewmodel.register.error) {
       final error = (_viewmodel.register.result as result.Error).error;
-      Future.delayed(const Duration(seconds: 2), () => _viewmodel.register.clearResult());
+      _limpiarEn2s(_viewmodel.register);
 
       if (error is ApiException) {
         if (error.errorCode == ApiErrorCodes.earlyEntry) {
@@ -220,8 +221,19 @@ class _AsistenciaScreenState extends State<AsistenciaScreen> {
     }
 
     if (_viewmodel.scanFingerprint.error) {
-      Future.delayed(const Duration(seconds: 2), () => _viewmodel.scanFingerprint.clearResult());
+      _limpiarEn2s(_viewmodel.scanFingerprint);
     }
+  }
+
+  /// Quita el resultado (verde o rojo) a los 2 s, pero solo si sigue siendo
+  /// el mismo que se mostró: si para entonces ya es el de otra persona, ese
+  /// no se toca (antes el reloj de la persona anterior podía borrar el verde
+  /// de la siguiente antes de tiempo).
+  void _limpiarEn2s(Command command) {
+    final mostrado = command.result;
+    Future.delayed(const Duration(seconds: 2), () {
+      if (identical(command.result, mostrado)) command.clearResult();
+    });
   }
 
   Future<void> _initializeCamera() async {
