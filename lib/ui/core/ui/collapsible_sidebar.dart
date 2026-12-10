@@ -5,6 +5,7 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:provider/provider.dart';
 import 'package:ri_rh_v2/config/assets.dart';
 import 'package:ri_rh_v2/data/repositories/auth/auth_repository.dart';
+import 'package:ri_rh_v2/data/repositories/uso_ia/uso_ia_repository.dart';
 import 'package:ri_rh_v2/routing/routes.dart';
 import 'package:ri_rh_v2/ui/core/themes/app_theme_provider.dart';
 import 'package:ri_rh_v2/ui/core/viewmodels/notification_viewmodel.dart';
@@ -205,6 +206,8 @@ class _CollapsibleSidebarState extends State<CollapsibleSidebar> {
                           isCollapsed: isCollapsed,
                           trailing: _BajasCountBadge(),
                         ),
+                      if (currentUser != null)
+                        _UsoIANavItem(usuarioId: currentUser.id, isCollapsed: isCollapsed),
                     ],
                   );
                 }
@@ -255,6 +258,8 @@ class _CollapsibleSidebarState extends State<CollapsibleSidebar> {
                       isCollapsed: isCollapsed,
                       trailing: _BajasCountBadge(),
                     ),
+                  if (currentUser != null)
+                    _UsoIANavItem(usuarioId: currentUser.id, isCollapsed: isCollapsed),
                 ],
               );
             },
@@ -461,6 +466,36 @@ class _BajasCountBadge extends StatelessWidget {
           count: viewmodel.pendingBajas,
           maxCount: 99,
           backgroundColor: Colors.orange,
+        );
+      },
+    );
+  }
+}
+
+/// "Uso de IA": solo aparece si el servidor dice que este usuario puede verlo
+/// (RH_USO_IA_USUARIOS). Se pregunta una vez por usuario (ver
+/// UsoIARepositoryRemote.puedeVer).
+class _UsoIANavItem extends StatelessWidget {
+  const _UsoIANavItem({required this.usuarioId, required this.isCollapsed});
+
+  final int usuarioId;
+  final bool isCollapsed;
+
+  @override
+  Widget build(BuildContext context) {
+    // Nullable: donde no esté registrado (ej. pruebas de otras pantallas que
+    // arman el menú) simplemente no aparece, en vez de tronar.
+    final repositorio = context.read<UsoIARepository?>();
+    if (repositorio == null) return const SizedBox.shrink();
+    return FutureBuilder<bool>(
+      future: repositorio.puedeVer(usuarioId),
+      builder: (context, snapshot) {
+        if (snapshot.data != true) return const SizedBox.shrink();
+        return _NavItem(
+          icon: LucideIcons.cpu,
+          label: 'Uso de IA',
+          route: Routes.usoIA,
+          isCollapsed: isCollapsed,
         );
       },
     );

@@ -13,6 +13,9 @@ import 'package:ri_rh_v2/data/repositories/avisos/avisos_repository_remote.dart'
 import 'package:ri_rh_v2/data/repositories/bajas/bajas_repository.dart';
 import 'package:ri_rh_v2/data/repositories/bajas/bajas_repository_local.dart';
 import 'package:ri_rh_v2/data/repositories/bajas/bajas_repository_remote.dart';
+import 'package:ri_rh_v2/data/repositories/uso_ia/uso_ia_repository.dart';
+import 'package:ri_rh_v2/data/repositories/uso_ia/uso_ia_repository_local.dart';
+import 'package:ri_rh_v2/data/repositories/uso_ia/uso_ia_repository_remote.dart';
 import 'package:ri_rh_v2/data/repositories/dias_festivos/dias_festivos_repository.dart';
 import 'package:ri_rh_v2/data/repositories/dias_festivos/dias_festivos_repository_local.dart';
 import 'package:ri_rh_v2/data/repositories/dias_festivos/dias_festivos_repository_remote.dart';
@@ -164,6 +167,9 @@ Future<List<SingleChildWidget>> get providersLocal async {
       BajasRepositoryLocal() as BajasRepository
     ),
     Provider(create: (context) =>
+      UsoIARepositoryLocal() as UsoIARepository
+    ),
+    Provider(create: (context) =>
       FingerprintRepositoryLocal(
         log: context.read(),
         localDataService: context.read(),
@@ -263,6 +269,11 @@ Future<List<SingleChildWidget>> get providersRemote async {
       BajasRepositoryRemote(
         apiClient: context.read(),
       ) as BajasRepository
+    ),
+    Provider(create: (context) =>
+      UsoIARepositoryRemote(
+        apiClient: context.read(),
+      ) as UsoIARepository
     ),
     Provider(create: (context) =>
       FingerprintRepositoryRemote(

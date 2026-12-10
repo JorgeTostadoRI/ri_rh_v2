@@ -15,6 +15,8 @@ import 'package:ri_rh_v2/ui/avisos/widgets/avisos_screen.dart';
 import 'package:ri_rh_v2/ui/bajas/viewmodels/bajas_viewmodel.dart';
 import 'package:ri_rh_v2/ui/bajas/widgets/bajas_screen.dart';
 import 'package:ri_rh_v2/ui/core/ui/main_scaffold.dart';
+import 'package:ri_rh_v2/ui/uso_ia/viewmodels/uso_ia_viewmodel.dart';
+import 'package:ri_rh_v2/ui/uso_ia/widgets/uso_ia_screen.dart';
 import 'package:ri_rh_v2/ui/empleados/viewmodels/altas_imss_viewmodel.dart';
 import 'package:ri_rh_v2/ui/empleados/viewmodels/empleados_viewmodel.dart';
 import 'package:ri_rh_v2/ui/empleados/viewmodels/empleado_expediente_viewmodel.dart';
@@ -481,6 +483,12 @@ GoRouter router(AuthRepository authRepository) => GoRouter(
             ),
           ],
         ),
+        GoRoute(
+          path: Routes.usoIA,
+          builder: (context, state) => UsoIAScreen(
+            viewmodel: UsoIAViewmodel(log: context.read(), usoIARepository: context.read()),
+          ),
+        ),
         // Actividad 16: no se anida bajo Routes.reclutamiento a propósito --
         // cualquier usuario logueado puede entrar aquí (el jefe directo no
         // necesariamente tiene acceso a Reclutamiento), el backend es quien
@@ -591,6 +599,7 @@ bool _requiresLogin(String location) {
   if (path.startsWith(Routes.reportes)) return true;
   if (path.startsWith(Routes.reclutamiento)) return true;
   if (path.startsWith(Routes.bajas)) return true;
+  if (path.startsWith(Routes.usoIA)) return true;
   if (path.startsWith(Routes.evaluacion)) return true;
   if (path.startsWith(Routes.evaluacionPracticante)) return true;
 
