@@ -14,6 +14,7 @@ import 'package:ri_rh_v2/data/services/api/models/reportes/asistencia/reporte_as
 import 'package:ri_rh_v2/data/services/api/models/reportes/incidencia_nomina/reporte_incidencia_nomina_response.dart';
 import 'package:ri_rh_v2/domain/models/avisos/aviso.dart';
 import 'package:ri_rh_v2/domain/models/bajas/baja.dart';
+import 'package:ri_rh_v2/domain/models/uso_ia/uso_ia.dart';
 import 'package:ri_rh_v2/domain/models/baja_abandono/revision_abandono.dart';
 import 'package:ri_rh_v2/domain/models/credenciales_generadas/credenciales_generadas.dart';
 import 'package:ri_rh_v2/domain/models/departamento/departamento.dart';
@@ -610,6 +611,38 @@ class ApiClient {
       _authHeader(dio);
       await dio.delete('/api/rh/dias-festivos/$id/');
       return const Result.ok(null);
+    } on DioException catch (e) {
+      return Result.error(ApiException.fromDioException(e));
+    } on Exception catch (e) {
+      return Result.error(e);
+    } finally {
+      dio.close();
+    }
+  }
+
+  // --- Uso de la IA de RH (solo usuarios de RH_USO_IA_USUARIOS) ---
+
+  Future<Result<UsoIA>> getUsoIA() async {
+    final dio = _dioFactory();
+    try {
+      _authHeader(dio);
+      final response = await dio.get('/api/rh/uso-ia/');
+      return Result.ok(UsoIA.fromJson(response.data as Map<String, dynamic>));
+    } on DioException catch (e) {
+      return Result.error(ApiException.fromDioException(e));
+    } on Exception catch (e) {
+      return Result.error(e);
+    } finally {
+      dio.close();
+    }
+  }
+
+  Future<Result<bool>> getUsoIAAcceso() async {
+    final dio = _dioFactory();
+    try {
+      _authHeader(dio);
+      final response = await dio.get('/api/rh/uso-ia/acceso/');
+      return Result.ok(response.data['puede_ver'] == true);
     } on DioException catch (e) {
       return Result.error(ApiException.fromDioException(e));
     } on Exception catch (e) {

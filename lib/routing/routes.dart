@@ -24,6 +24,8 @@ abstract final class Routes {
   static const reclutamiento = '/reclutamiento';
   // Sección Bajas (solo el líder de RH).
   static const bajas = '/bajas';
+  // Uso de la IA de RH (solo usuarios de RH_USO_IA_USUARIOS en el servidor).
+  static const usoIA = '/uso-ia';
   static const formatoBajaDeBaja = ':empleadoId/formato-baja';
   static const revisionCandidato = 'candidatos/:candidatoId';
   // Empleado de alta manual que renueva: RH captura sus datos del contrato.
