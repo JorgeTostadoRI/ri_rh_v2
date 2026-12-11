@@ -1,0 +1,147 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:provider/provider.dart';
+import 'package:ri_rh_v2/data/services/api/models/reportes/incidencia_nomina/reporte_incidencia_nomina_response.dart';
+import 'package:ri_rh_v2/domain/models/reportes/horas_extra_semana.dart';
+import 'package:ri_rh_v2/domain/models/reportes/reporte_incidencia_nomina.dart';
+import 'package:ri_rh_v2/ui/core/themes/app_theme_provider.dart';
+import 'package:ri_rh_v2/ui/reportes/widgets/incidencia_nomina_table.dart';
+
+Map<String, Object?> _json({bool conDetalle = true}) => {
+  'id': 1,
+  'username': 'juan',
+  'nombre': 'Juan',
+  'full_name': 'Juan Pérez',
+  'is_practicante': false,
+  'departamento': null,
+  'dias': <Object?>[],
+  'minutes_late': 0,
+  // El backend manda enteros cuando no hay medias horas.
+  'extra_hours': 13,
+  if (conDetalle) ...{
+    'extra_hours_reales': 18,
+    'horas_extra_semanas': [
+      {
+        'semana': '2026-12-07',
+        'saldo_anterior': 0,
+        'reales': [6, 0, 5, 4, 3, 0, 0],
+        'reporte': [4, 0, 4, 4, 1, 0, 0],
+        'saldo': 5,
+      },
+    ],
+  },
+};
+
+ReporteIncidenciaNominaItem _delJson(Map<String, Object?> json) => ReporteIncidenciaNominaItem.fromApiModel(
+  ReporteIncidenciaNominaResponseItem.fromJson(json),
+  departamentos: [],
+);
+
+ReporteIncidenciaNominaItem _item({
+  double extra = 0,
+  double? reales,
+  List<HorasExtraSemana> semanas = const [],
+}) => ReporteIncidenciaNominaItem(
+  id: 2,
+  username: 'ana',
+  fullName: 'Ana López',
+  isPracticante: false,
+  codigosPorDia: {},
+  statusPorDia: {},
+  minutesLatePorDia: {},
+  minutesLate: 0,
+  extraHours: extra,
+  extraHoursReales: reales,
+  horasExtraSemanas: semanas,
+);
+
+Future<void> _mostrar(
+  WidgetTester tester,
+  ReporteIncidenciaNominaItem item, {
+  void Function(int, DateTime, double)? onEditHorasExtra,
+  Size tamano = const Size(1400, 900),
+}) async {
+  tester.view.physicalSize = tamano;
+  tester.view.devicePixelRatio = 1;
+  addTearDown(tester.view.reset);
+  final tema = AppThemeProvider();
+  await tester.pumpWidget(ChangeNotifierProvider.value(
+    value: tema,
+    child: MaterialApp(
+      theme: tema.appTheme,
+      home: Scaffold(
+        body: SingleChildScrollView(
+          child: IncidenciaNominaTable(
+            dates: [DateTime(2026, 12, 7)],
+            items: [item],
+            onEditHorasExtra: onEditHorasExtra,
+          ),
+        ),
+      ),
+    ),
+  ));
+}
+
+void main() {
+  test('lee el detalle de horas extra que manda el backend', () {
+    final item = _delJson(_json());
+    expect((item.extraHours, item.extraHoursReales), (13, 18));
+    final semana = item.horasExtraSemanas.single;
+    expect(semana.semana, DateTime(2026, 12, 7));
+    expect(semana.reales, [6, 0, 5, 4, 3, 0, 0]);
+    expect(semana.reporte, [4, 0, 4, 4, 1, 0, 0]);
+    expect((semana.saldoAnterior, semana.saldo), (0, 5));
+  });
+
+  test('sigue funcionando si el backend todavía no manda el detalle', () {
+    final item = _delJson(_json(conDetalle: false));
+    expect((item.extraHours, item.extraHoursReales), (13, null));
+    expect(item.horasExtraSemanas, isEmpty);
+  });
+
+  testWidgets('muestra las del reporte, lo que hizo y lo guardado', (tester) async {
+    await _mostrar(tester, _delJson(_json()));
+    expect(find.text('13 h'), findsOneWidget);
+    expect(find.text('Hizo 18 h · 5 h guardadas'), findsOneWidget);
+  });
+
+  testWidgets('sin nada movido ni guardado se ve como siempre', (tester) async {
+    await _mostrar(tester, _item(extra: 2.5, reales: 2.5));
+    expect(find.text('2.5 h'), findsOneWidget);
+    expect(find.textContaining('Hizo'), findsNothing);
+    expect(find.textContaining('guardadas'), findsNothing);
+  });
+
+  testWidgets('horas acomodadas en un día en que no hizo', (tester) async {
+    await _mostrar(tester, _item(extra: 2, reales: 0));
+    expect(find.text('Hizo 0 h'), findsOneWidget);
+  });
+
+  for (final tamano in const [Size(1400, 900), Size(380, 700)]) {
+    testWidgets('el clic abre el detalle por día (${tamano.width.toInt()})', (tester) async {
+      await _mostrar(tester, _delJson(_json()), tamano: tamano);
+      await tester.ensureVisible(find.text('13 h'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('13 h'));
+      await tester.pumpAndSettle();
+
+      expect(tester.takeException(), isNull);
+      final ventana = find.byType(AlertDialog);
+      Finder en(String texto) => find.descendant(of: ventana, matching: find.text(texto));
+      expect(en('Horas extra de Juan Pérez'), findsOneWidget);
+      expect(en('Semana del 07/12/2026 al 13/12/2026'), findsOneWidget);
+      expect(en('18 h'), findsOneWidget);
+      expect(en('13 h'), findsOneWidget);
+      expect(en('Traía guardadas: 0 h'), findsOneWidget);
+      expect(en('Quedan para la siguiente semana: 5 h'), findsOneWidget);
+      expect(en('Estas horas se pagan en el PDF de la semana siguiente.'), findsOneWidget);
+    });
+  }
+
+  testWidgets('el lápiz edita las horas que hizo, no las del reporte', (tester) async {
+    double? editar;
+    await _mostrar(tester, _delJson(_json()), onEditHorasExtra: (_, _, horas) => editar = horas);
+    await tester.tap(find.byType(IconButton));
+    expect(editar, 18);
+  });
+}

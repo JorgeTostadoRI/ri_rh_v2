@@ -1,6 +1,7 @@
 import 'package:ri_rh_v2/data/repositories/reportes/reportes_repository.dart';
 import 'package:ri_rh_v2/data/services/local/local_data_service.dart';
 import 'package:ri_rh_v2/domain/models/asistencia_daily/asistencia_daily.dart';
+import 'package:ri_rh_v2/domain/models/reportes/horas_extra_semana.dart';
 import 'package:ri_rh_v2/domain/models/reportes/reporte_asistencia.dart';
 import 'package:ri_rh_v2/domain/models/reportes/reporte_incidencia_nomina.dart';
 import 'package:ri_rh_v2/domain/models/user/user.dart';
@@ -68,7 +69,18 @@ class ReportesRepositoryLocal extends ReportesRepository {
               day.toShortIsoString(): _mockCodigos[(index + dayIdx) % _mockCodigos.length] == 'R' ? 12 : 0,
           },
           minutesLate: _mockCodigos[index % _mockCodigos.length] == 'R' ? 12 : 0,
-          extraHours: index % 4 == 0 ? 2.5 : 0,
+          extraHours: index % 4 == 0 ? 13 : 0,
+          extraHoursReales: index % 4 == 0 ? 18 : 0,
+          horasExtraSemanas: [
+            if (index % 4 == 0)
+              HorasExtraSemana(
+                semana: start.subtract(Duration(days: start.weekday - 1)),
+                saldoAnterior: 0,
+                reales: const [6, 0, 5, 4, 3, 0, 0],
+                reporte: const [4, 0, 4, 4, 1, 0, 0],
+                saldo: 5,
+              ),
+          ],
         ),
     ];
 

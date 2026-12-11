@@ -169,7 +169,12 @@ class _IncidenciaNominaReportViewState extends State<IncidenciaNominaReportView>
     if (!_puedeCorregir()) return;
     final nuevo = await showDialog<String>(
       context: context,
-      builder: (context) => EditNumeroDialog(titulo: 'Horas extra', valorInicial: actual, decimales: true),
+      builder: (context) => EditNumeroDialog(
+        titulo: 'Horas extra',
+        valorInicial: actual,
+        decimales: true,
+        ayuda: 'Escribe las horas que hizo ese día. Si pasan del máximo, se acomodan solas.',
+      ),
     );
     if (nuevo == null || !mounted) return;
 
