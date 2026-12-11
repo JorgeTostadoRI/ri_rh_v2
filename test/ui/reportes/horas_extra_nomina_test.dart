@@ -99,17 +99,40 @@ void main() {
     expect(item.horasExtraSemanas, isEmpty);
   });
 
-  testWidgets('muestra las del reporte, lo que hizo y lo guardado', (tester) async {
+  testWidgets('muestra las del reporte, lo que hizo y lo que pasa a la siguiente', (tester) async {
     await _mostrar(tester, _delJson(_json()));
     expect(find.text('13 h'), findsOneWidget);
-    expect(find.text('Hizo 18 h · 5 h guardadas'), findsOneWidget);
+    expect(find.text('Hizo 18 h · 5 h pasan a la siguiente semana'), findsOneWidget);
+  });
+
+  HorasExtraSemana semana({double anterior = 0, List<double> reales = const [0, 0, 0, 0, 0, 0, 0], double saldo = 0}) =>
+      HorasExtraSemana(
+        semana: DateTime(2026, 12, 14),
+        saldoAnterior: anterior,
+        reales: reales,
+        reporte: const [4, 1, 0, 0, 0, 0, 0],
+        saldo: saldo,
+      );
+
+  testWidgets('la semana siguiente dice de dónde vienen, no "Hizo 0 h"', (tester) async {
+    await _mostrar(tester, _item(extra: 5, reales: 0, semanas: [semana(anterior: 5)]));
+    expect(find.text('5 h de la semana anterior'), findsOneWidget);
+    expect(find.textContaining('Hizo'), findsNothing);
+  });
+
+  testWidgets('si además hizo horas esa semana, salen las dos cosas', (tester) async {
+    await _mostrar(tester, _item(extra: 13, reales: 3, semanas: [semana(anterior: 13, saldo: 3)]));
+    expect(
+      find.text('Hizo 3 h · 13 h de la semana anterior · 3 h pasan a la siguiente semana'),
+      findsOneWidget,
+    );
   });
 
   testWidgets('sin nada movido ni guardado se ve como siempre', (tester) async {
     await _mostrar(tester, _item(extra: 2.5, reales: 2.5));
     expect(find.text('2.5 h'), findsOneWidget);
     expect(find.textContaining('Hizo'), findsNothing);
-    expect(find.textContaining('guardadas'), findsNothing);
+    expect(find.textContaining('semana'), findsNothing);
   });
 
   testWidgets('horas acomodadas en un día en que no hizo', (tester) async {
@@ -141,6 +164,9 @@ void main() {
   testWidgets('el lápiz edita las horas que hizo, no las del reporte', (tester) async {
     double? editar;
     await _mostrar(tester, _delJson(_json()), onEditHorasExtra: (_, _, horas) => editar = horas);
+    // La tabla se desliza de lado: el lápiz va al final.
+    await tester.ensureVisible(find.byType(IconButton));
+    await tester.pumpAndSettle();
     await tester.tap(find.byType(IconButton));
     expect(editar, 18);
   });

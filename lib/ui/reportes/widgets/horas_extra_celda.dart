@@ -14,7 +14,8 @@ String formatoHoras(double horas) {
 
 /// Horas extra de una persona en la tabla de incidencias de nómina: las que
 /// salen en el reporte (con los topes) y, si no son las mismas que hizo,
-/// cuántas hizo y cuántas quedan guardadas. Al dar clic, el detalle por día.
+/// cuántas hizo, cuántas vienen de la semana anterior y cuántas pasan a la
+/// siguiente. Al dar clic, el detalle por día.
 class HorasExtraCelda extends StatelessWidget {
   const HorasExtraCelda({super.key, required this.item});
 
@@ -22,10 +23,14 @@ class HorasExtraCelda extends StatelessWidget {
 
   String? get _nota {
     final reales = item.extraHoursReales ?? item.extraHours;
-    final guardadas = item.horasExtraSemanas.lastOrNull?.saldo ?? 0;
+    // Lo que traía de la semana anterior y lo que se pasa a la siguiente.
+    final anteriores = item.horasExtraSemanas.firstOrNull?.saldoAnterior ?? 0;
+    final siguiente = item.horasExtraSemanas.lastOrNull?.saldo ?? 0;
     final partes = [
-      if (reales != item.extraHours) 'Hizo ${reales == 0 ? '0 h' : formatoHoras(reales)}',
-      if (guardadas > 0) '${formatoHoras(guardadas)} guardadas',
+      if (reales != item.extraHours && (reales > 0 || anteriores == 0))
+        'Hizo ${reales == 0 ? '0 h' : formatoHoras(reales)}',
+      if (anteriores > 0) '${formatoHoras(anteriores)} de la semana anterior',
+      if (siguiente > 0) '${formatoHoras(siguiente)} pasan a la siguiente semana',
     ];
     return partes.isEmpty ? null : partes.join(' · ');
   }
