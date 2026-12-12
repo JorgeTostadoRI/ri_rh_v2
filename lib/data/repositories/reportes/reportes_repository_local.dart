@@ -2,6 +2,7 @@ import 'package:ri_rh_v2/data/repositories/reportes/reportes_repository.dart';
 import 'package:ri_rh_v2/data/services/local/local_data_service.dart';
 import 'package:ri_rh_v2/domain/models/asistencia_daily/asistencia_daily.dart';
 import 'package:ri_rh_v2/domain/models/reportes/horas_extra_semana.dart';
+import 'package:ri_rh_v2/domain/models/reportes/observaciones_nomina.dart';
 import 'package:ri_rh_v2/domain/models/reportes/reporte_asistencia.dart';
 import 'package:ri_rh_v2/domain/models/reportes/reporte_incidencia_nomina.dart';
 import 'package:ri_rh_v2/domain/models/user/user.dart';
@@ -105,6 +106,33 @@ class ReportesRepositoryLocal extends ReportesRepository {
   }) async {
     // No hay PDF real que generar en modo local/mock.
     return Result.ok(null);
+  }
+
+  // En memoria, por semana (lunes).
+  final Map<DateTime, String> _observaciones = {};
+
+  DateTime _lunes(DateTime fecha) {
+    final dia = DateTime(fecha.year, fecha.month, fecha.day);
+    return dia.subtract(Duration(days: dia.weekday - DateTime.monday));
+  }
+
+  @override
+  Future<Result<ObservacionesNomina>> getObservacionesNomina(DateTime semana) async {
+    final lunes = _lunes(semana);
+    return Result.ok(ObservacionesNomina(
+      semana: lunes,
+      texto: _observaciones[lunes] ?? '',
+      bajas: const [BajaDeLaSemana(nombre: 'Usuario de prueba', motivo: 'Renuncia voluntaria')],
+    ));
+  }
+
+  @override
+  Future<Result<ObservacionesNomina>> guardarObservacionesNomina({
+    required DateTime semana,
+    required String texto,
+  }) async {
+    _observaciones[_lunes(semana)] = texto.trim();
+    return getObservacionesNomina(semana);
   }
 
   Map<String, AsistenciaDaily> _generateCheckInsForUser(User user, List<DateTime> dates) {

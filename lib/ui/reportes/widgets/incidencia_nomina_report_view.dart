@@ -9,6 +9,7 @@ import 'package:ri_rh_v2/ui/core/ui/snack_bar.dart';
 import 'package:ri_rh_v2/ui/reportes/viewmodels/reporte_incidencia_nomina_viewmodel.dart';
 import 'package:ri_rh_v2/ui/reportes/widgets/asistencia_correccion_dialogs.dart';
 import 'package:ri_rh_v2/ui/reportes/widgets/incidencia_nomina_table.dart';
+import 'package:ri_rh_v2/ui/reportes/widgets/observaciones_nomina_dialog.dart';
 import 'package:ri_rh_v2/utils/datetime_extensions.dart';
 import 'package:ri_rh_v2/utils/debouncer.dart';
 import 'package:ri_rh_v2/utils/result.dart';
@@ -266,6 +267,10 @@ class _IncidenciaNominaReportViewState extends State<IncidenciaNominaReportView>
                     icon: Icon(LucideIcons.download),
                     label: Text('Descargar PDF'),
                   ),
+                // Texto libre de RH para el correo del viernes (solo si el
+                // rango cae en una misma semana).
+                if (widget.viewmodel.semanaDeObservaciones != null)
+                  ObservacionesNominaBoton(viewmodel: widget.viewmodel),
             ];
             // Navegador de celular: fecha, "Generar PDF" y "Descargar PDF"
             // juntos no caben; pasan al siguiente renglón.

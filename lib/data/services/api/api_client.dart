@@ -25,6 +25,7 @@ import 'package:ri_rh_v2/domain/models/empleados/tipo_contrato.dart';
 import 'package:ri_rh_v2/domain/models/horario/horario.dart';
 import 'package:ri_rh_v2/domain/models/practicante/practicante.dart';
 import 'package:ri_rh_v2/domain/models/puestos/puesto.dart';
+import 'package:ri_rh_v2/domain/models/reportes/observaciones_nomina.dart';
 import 'package:ri_rh_v2/domain/models/query/incidencia/incidencia_query.dart';
 import 'package:ri_rh_v2/domain/models/query/user/user_query.dart';
 import 'package:ri_rh_v2/domain/models/signature/signature.dart';
@@ -2502,6 +2503,49 @@ class ApiClient {
       final data = response.data;
       final pdf = data is Map ? data['pdf'] : null;
       return Result.ok(pdf is String ? pdf : null);
+    } on DioException catch (e) {
+      return Result.error(ApiException.fromDioException(e));
+    } on Exception catch (e) {
+      return Result.error(e);
+    } finally {
+      dio.close();
+    }
+  }
+
+  /// Observaciones del correo de nómina de la semana de [semana] (cualquier
+  /// día de ella): el texto de RH y las bajas que agrega el sistema.
+  Future<Result<ObservacionesNomina>> getObservacionesNomina(DateTime semana) async {
+    final dio = _dioFactory();
+    try {
+      _authHeader(dio);
+      final response = await dio.get(
+        '/api/rh/reportes/incidencias-nomina/observaciones/',
+        queryParameters: {'semana': semana.toShortIsoString()},
+      );
+      return Result.ok(ObservacionesNomina.fromJson(response.data));
+    } on DioException catch (e) {
+      return Result.error(ApiException.fromDioException(e));
+    } on Exception catch (e) {
+      return Result.error(e);
+    } finally {
+      dio.close();
+    }
+  }
+
+  /// Guarda el texto; el backend lo rechaza (409) si el correo de esa
+  /// semana ya salió.
+  Future<Result<ObservacionesNomina>> putObservacionesNomina({
+    required DateTime semana,
+    required String texto,
+  }) async {
+    final dio = _dioFactory();
+    try {
+      _authHeader(dio);
+      final response = await dio.put(
+        '/api/rh/reportes/incidencias-nomina/observaciones/',
+        data: {'semana': semana.toShortIsoString(), 'texto': texto},
+      );
+      return Result.ok(ObservacionesNomina.fromJson(response.data));
     } on DioException catch (e) {
       return Result.error(ApiException.fromDioException(e));
     } on Exception catch (e) {
