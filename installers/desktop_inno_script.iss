@@ -3,7 +3,7 @@
 ; Non-commercial use only
 
 #define MyAppName "RI Recursos Humanos"
-#define MyAppVersion "2.2.7"
+#define MyAppVersion "2.2.8"
 #define MyAppPublisher "RNTV Comercializadora de Componentes Industriales"
 #define MyAppExeName "ri_rh_v2.exe"
 
