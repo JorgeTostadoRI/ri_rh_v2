@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:ri_rh_v2/data/repositories/reportes/reportes_repository.dart';
+import 'package:ri_rh_v2/data/services/api/api_client.dart';
 import 'package:ri_rh_v2/data/services/logger/app_logger.dart';
+import 'package:ri_rh_v2/domain/models/reportes/observaciones_nomina.dart';
 import 'package:ri_rh_v2/domain/models/reportes/reporte_incidencia_nomina.dart';
 import 'package:ri_rh_v2/utils/command.dart';
 import 'package:ri_rh_v2/utils/result.dart';
@@ -25,11 +27,15 @@ class ReporteIncidenciaNominaViewmodel extends ChangeNotifier {
     load = Command0(_load)..execute();
     corregir = Command1(_corregir);
     generarPdf = Command0(_generarPdf);
+    cargarObservaciones = Command0(_cargarObservaciones);
+    guardarObservaciones = Command1(_guardarObservaciones);
   }
 
   late final Command0 load;
   late final Command1<void, AsistenciaCorreccionArgs> corregir;
   late final Command0<String?> generarPdf;
+  late final Command0 cargarObservaciones;
+  late final Command1<void, String> guardarObservaciones;
 
   late DateTimeRange _searchRange;
   DateTimeRange get searchRange => _searchRange;
@@ -38,6 +44,10 @@ class ReporteIncidenciaNominaViewmodel extends ChangeNotifier {
     // El PDF generado (si habia uno) ya no corresponde al rango
     // seleccionado.
     _pdfUrl = null;
+    // Las observaciones tambien son de otra semana; se vuelven a cargar
+    // junto con el reporte.
+    _observaciones = null;
+    _observacionesError = false;
     notifyListeners();
   }
 
@@ -66,6 +76,26 @@ class ReporteIncidenciaNominaViewmodel extends ChangeNotifier {
   String? _pdfUrl;
   String? get pdfUrl => _pdfUrl;
 
+  static DateTime _lunes(DateTime fecha) {
+    final dia = DateTime(fecha.year, fecha.month, fecha.day);
+    return dia.subtract(Duration(days: dia.weekday - DateTime.monday));
+  }
+
+  /// Lunes de la semana de las observaciones del correo de nomina, solo
+  /// cuando el rango elegido cae dentro de una misma semana (como el dia de
+  /// hoy, que es lo que se ve al abrir, o la semana completa). Con un rango
+  /// de varias semanas no se sabe de cual mostrarlas: null.
+  DateTime? get semanaDeObservaciones {
+    final lunes = _lunes(_searchRange.start);
+    return _lunes(_searchRange.end) == lunes ? lunes : null;
+  }
+
+  ObservacionesNomina? _observaciones;
+  ObservacionesNomina? get observaciones => _observaciones;
+
+  bool _observacionesError = false;
+  bool get observacionesError => _observacionesError;
+
   Future<Result<void>> _load() async {
     _log.debug('Search: $_searchRange');
 
@@ -85,7 +115,69 @@ class ReporteIncidenciaNominaViewmodel extends ChangeNotifier {
     _reporte = result.value;
 
     notifyListeners();
+    // Si fallan, el reporte se ve igual; la tarjeta ofrece reintentar.
+    await _cargarObservaciones();
     return const Result.ok(null);
+  }
+
+  Future<Result<void>> _cargarObservaciones() async {
+    final semana = semanaDeObservaciones;
+    if (semana == null) {
+      _observaciones = null;
+      _observacionesError = false;
+      notifyListeners();
+      return const Result.ok(null);
+    }
+
+    final result = await _reportesRepository.getObservacionesNomina(semana);
+    // Cambio la semana mientras se cargaban: ya no corresponden.
+    if (semanaDeObservaciones != semana) return const Result.ok(null);
+    switch (result) {
+      case Error():
+        _log.warning('Failed to fetch observaciones nomina', error: result.error);
+        _observaciones = null;
+        _observacionesError = true;
+        notifyListeners();
+        return Result.error(result.error);
+      case Ok():
+    }
+    _observaciones = result.value;
+    _observacionesError = false;
+    notifyListeners();
+    return const Result.ok(null);
+  }
+
+  Future<Result<void>> _guardarObservaciones(String texto) async {
+    final semana = _observaciones?.semana ?? semanaDeObservaciones;
+    if (semana == null) {
+      return Result.error(Exception('Elige una sola semana para escribir sus observaciones'));
+    }
+    final result = await _reportesRepository.guardarObservacionesNomina(semana: semana, texto: texto);
+    switch (result) {
+      case Error():
+        _log.warning('Failed to save observaciones nomina', error: result.error);
+        // Si fue porque el correo ya salio, se recargan para que la
+        // tarjeta quede como enviada.
+        if (result.error case ApiException(statusCode: 409)) {
+          await _cargarObservaciones();
+        }
+        return Result.error(result.error);
+      case Ok():
+    }
+    if (semanaDeObservaciones == semana) {
+      _observaciones = result.value;
+      _observacionesError = false;
+      notifyListeners();
+    }
+    return const Result.ok(null);
+  }
+
+  /// Mensaje para el usuario cuando no se pudieron guardar.
+  static String mensajeAlGuardarObservaciones(Object error) {
+    if (error case ApiException(statusCode: 409, data: {'message': final String mensaje})) {
+      return mensaje;
+    }
+    return 'No se pudieron guardar las observaciones';
   }
 
   Future<Result<void>> _corregir(AsistenciaCorreccionArgs args) async {

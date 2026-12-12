@@ -46,6 +46,12 @@ _$ReporteIncidenciaNominaResponseItemFromJson(Map<String, dynamic> json) =>
           .toList(),
       minutesLate: (json['minutes_late'] as num).toInt(),
       extraHours: (json['extra_hours'] as num).toDouble(),
+      extraHoursReales: (json['extra_hours_reales'] as num?)?.toDouble(),
+      horasExtraSemanas:
+          (json['horas_extra_semanas'] as List<dynamic>?)
+              ?.map((e) => HorasExtraSemana.fromJson(e as Map<String, dynamic>))
+              .toList() ??
+          const [],
     );
 
 Map<String, dynamic> _$ReporteIncidenciaNominaResponseItemToJson(
@@ -60,6 +66,8 @@ Map<String, dynamic> _$ReporteIncidenciaNominaResponseItemToJson(
   'dias': instance.dias,
   'minutes_late': instance.minutesLate,
   'extra_hours': instance.extraHours,
+  'extra_hours_reales': instance.extraHoursReales,
+  'horas_extra_semanas': instance.horasExtraSemanas,
 };
 
 _ReporteIncidenciaNominaResponseDia

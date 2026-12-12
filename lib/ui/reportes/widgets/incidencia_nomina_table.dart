@@ -5,6 +5,7 @@ import 'package:ri_rh_v2/domain/models/asistencia_daily/asistencia_daily.dart';
 import 'package:ri_rh_v2/domain/models/reportes/reporte_incidencia_nomina.dart';
 import 'package:ri_rh_v2/ui/core/themes/app_theme_provider.dart';
 import 'package:ri_rh_v2/ui/core/ui/frozen_column_table_wrapper.dart';
+import 'package:ri_rh_v2/ui/reportes/widgets/horas_extra_celda.dart';
 import 'package:ri_rh_v2/utils/datetime_extensions.dart';
 import 'package:ri_rh_v2/utils/plataforma.dart';
 
@@ -151,11 +152,15 @@ class IncidenciaNominaTable extends StatelessWidget {
               Row(
                 mainAxisSize: .min,
                 children: [
-                  Text(_formatHours(item.extraHours), style: textTheme.labelLarge),
+                  HorasExtraCelda(item: item),
                   if (_puedeEditarAgregados && onEditHorasExtra != null)
                     IconButton(
                       icon: Icon(LucideIcons.pencil, size: 14),
-                      onPressed: () => onEditHorasExtra!(item.id, dates.first, item.extraHours),
+                      onPressed: () => onEditHorasExtra!(
+                        item.id,
+                        dates.first,
+                        item.extraHoursReales ?? item.extraHours,
+                      ),
                     ),
                 ],
               ),
@@ -177,12 +182,6 @@ class IncidenciaNominaTable extends StatelessWidget {
       if (status.jsonValue == raw) return status;
     }
     return null;
-  }
-
-  String _formatHours(double hours) {
-    if (hours == 0) return '-';
-    final isWhole = hours == hours.roundToDouble();
-    return '${isWhole ? hours.toStringAsFixed(0) : hours.toStringAsFixed(1)} h';
   }
 }
 

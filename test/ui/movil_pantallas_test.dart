@@ -16,6 +16,7 @@ import 'package:ri_rh_v2/domain/models/vacantes/candidato.dart';
 import 'package:ri_rh_v2/domain/models/vacantes/solicitud_vacante.dart';
 import 'package:ri_rh_v2/utils/datetime_extensions.dart';
 import 'package:ri_rh_v2/domain/models/asistencia_daily/asistencia_daily.dart';
+import 'package:ri_rh_v2/domain/models/reportes/observaciones_nomina.dart';
 import 'package:ri_rh_v2/domain/models/reportes/reporte_incidencia_nomina.dart';
 import 'package:ri_rh_v2/domain/models/reportes/reporte_asistencia.dart';
 import 'package:ri_rh_v2/data/repositories/reportes/reportes_repository.dart';
@@ -620,6 +621,13 @@ class _Reportes implements ReportesRepository {
       item(3, 'Ana Sofía Ramírez Castañeda', true),
     ]));
   }
+
+  @override
+  Future<Result<ObservacionesNomina>> getObservacionesNomina(DateTime semana) async => Result.ok(ObservacionesNomina(
+    semana: semana,
+    texto: 'Juan Pérez: permiso especial autorizado por Dirección el martes.',
+    bajas: const [BajaDeLaSemana(nombre: 'Ana Sofía Ramírez Castañeda', motivo: 'Renuncia voluntaria')],
+  ));
 
   @override
   dynamic noSuchMethod(Invocation invocation) => throw UnimplementedError();

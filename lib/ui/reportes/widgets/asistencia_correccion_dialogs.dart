@@ -155,11 +155,15 @@ class EditNumeroDialog extends StatefulWidget {
     required this.titulo,
     required this.valorInicial,
     this.decimales = false,
+    this.ayuda,
   });
 
   final String titulo;
   final num valorInicial;
   final bool decimales;
+
+  /// Texto chico debajo del campo.
+  final String? ayuda;
 
   @override
   State<EditNumeroDialog> createState() => _EditNumeroDialogState();
@@ -195,6 +199,7 @@ class _EditNumeroDialogState extends State<EditNumeroDialog> {
           width: 300,
           child: TextFormField(
             controller: _controller,
+            decoration: InputDecoration(helperText: widget.ayuda, helperMaxLines: 3),
             keyboardType: TextInputType.numberWithOptions(decimal: widget.decimales),
             validator: (value) {
               if (value == null || value.isEmpty) return 'Ingrese un valor';

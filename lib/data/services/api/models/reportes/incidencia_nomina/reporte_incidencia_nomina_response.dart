@@ -1,4 +1,5 @@
 import 'package:freezed_annotation/freezed_annotation.dart';
+import 'package:ri_rh_v2/domain/models/reportes/horas_extra_semana.dart';
 
 part 'reporte_incidencia_nomina_response.freezed.dart';
 part 'reporte_incidencia_nomina_response.g.dart';
@@ -29,6 +30,8 @@ abstract class ReporteIncidenciaNominaResponseItem
     required List<ReporteIncidenciaNominaResponseDia> dias,
     @JsonKey(name: 'minutes_late') required int minutesLate,
     @JsonKey(name: 'extra_hours') required double extraHours,
+    @JsonKey(name: 'extra_hours_reales') double? extraHoursReales,
+    @JsonKey(name: 'horas_extra_semanas') @Default([]) List<HorasExtraSemana> horasExtraSemanas,
   }) = _ReporteIncidenciaNominaResponseItem;
 
   factory ReporteIncidenciaNominaResponseItem.fromJson(

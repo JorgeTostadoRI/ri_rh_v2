@@ -1,0 +1,34 @@
+import 'package:freezed_annotation/freezed_annotation.dart';
+
+part 'observaciones_nomina.freezed.dart';
+part 'observaciones_nomina.g.dart';
+
+/// Observaciones del correo de incidencias de nómina de una semana: el texto
+/// que escribe RH y las bajas que el sistema agrega solo (ver
+/// ri_rh/observaciones_nomina.py en el backend).
+@freezed
+abstract class ObservacionesNomina with _$ObservacionesNomina {
+  const factory ObservacionesNomina({
+    // Lunes de la semana.
+    required DateTime semana,
+    @Default('') String texto,
+    @Default([]) List<BajaDeLaSemana> bajas,
+    // El correo de esa semana ya salió: ya no se puede editar.
+    @Default(false) bool enviado,
+    DateTime? enviadoEn,
+    String? editadoPor,
+    DateTime? actualizadoEn,
+  }) = _ObservacionesNomina;
+
+  factory ObservacionesNomina.fromJson(Map<String, Object?> json) => _$ObservacionesNominaFromJson(json);
+}
+
+@freezed
+abstract class BajaDeLaSemana with _$BajaDeLaSemana {
+  const factory BajaDeLaSemana({
+    required String nombre,
+    required String motivo,
+  }) = _BajaDeLaSemana;
+
+  factory BajaDeLaSemana.fromJson(Map<String, Object?> json) => _$BajaDeLaSemanaFromJson(json);
+}

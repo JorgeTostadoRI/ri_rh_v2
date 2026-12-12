@@ -1,0 +1,232 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:intl/date_symbol_data_local.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
+import 'package:provider/provider.dart';
+import 'package:ri_rh_v2/data/repositories/reportes/reportes_repository.dart';
+import 'package:ri_rh_v2/data/services/api/api_client.dart';
+import 'package:ri_rh_v2/data/services/logger/app_logger.dart';
+import 'package:ri_rh_v2/domain/models/reportes/observaciones_nomina.dart';
+import 'package:ri_rh_v2/domain/models/reportes/reporte_asistencia.dart';
+import 'package:ri_rh_v2/domain/models/reportes/reporte_incidencia_nomina.dart';
+import 'package:ri_rh_v2/ui/core/themes/app_theme_provider.dart';
+import 'package:ri_rh_v2/ui/reportes/viewmodels/reporte_incidencia_nomina_viewmodel.dart';
+import 'package:ri_rh_v2/ui/reportes/widgets/observaciones_nomina_dialog.dart';
+import 'package:ri_rh_v2/utils/result.dart';
+
+final _lunes = DateTime(2026, 12, 7);
+
+class _Repo extends ReportesRepository {
+  _Repo(this.observaciones);
+
+  ObservacionesNomina observaciones;
+  final guardados = <String>[];
+  bool yaEnviado = false;
+  bool fallarAlCargar = false;
+
+  @override
+  Future<Result<ReporteIncidenciaNomina>> getReporteIncidenciaNomina(DateTime start, DateTime end) async =>
+      Result.ok(ReporteIncidenciaNomina(dates: [start], items: []));
+
+  @override
+  Future<Result<ObservacionesNomina>> getObservacionesNomina(DateTime semana) async {
+    if (fallarAlCargar) return Result.error(Exception('sin red'));
+    return Result.ok(observaciones);
+  }
+
+  @override
+  Future<Result<ObservacionesNomina>> guardarObservacionesNomina({
+    required DateTime semana,
+    required String texto,
+  }) async {
+    if (yaEnviado) {
+      observaciones = observaciones.copyWith(enviado: true, enviadoEn: DateTime(2026, 12, 11, 7, 21));
+      return Result.error(const ApiException(
+        '',
+        409,
+        data: {'message': 'El correo de nómina de esta semana ya se envió; las observaciones ya no se pueden cambiar.'},
+      ));
+    }
+    guardados.add(texto);
+    observaciones = observaciones.copyWith(texto: texto, editadoPor: 'Kenia');
+    return Result.ok(observaciones);
+  }
+
+  @override
+  Future<Result<ReporteAsistencia>> getReporteAsistencia(DateTime start, DateTime end) => throw UnimplementedError();
+
+  @override
+  Future<Result<void>> corregirAsistencia({
+    required int usuarioId,
+    required DateTime fecha,
+    required String campo,
+    required String valor,
+  }) => throw UnimplementedError();
+
+  @override
+  Future<Result<String?>> generarReporteIncidenciaNomina({required DateTime date, required bool force}) =>
+      throw UnimplementedError();
+}
+
+Future<ReporteIncidenciaNominaViewmodel> _mostrar(WidgetTester tester, _Repo repo, {DateTimeRange? rango}) async {
+  tester.view.physicalSize = const Size(1200, 900);
+  tester.view.devicePixelRatio = 1;
+  addTearDown(tester.view.reset);
+  final viewmodel = ReporteIncidenciaNominaViewmodel(
+    log: AppLogger(loggers: const []),
+    reportesRepository: repo,
+  );
+  await tester.pump();
+  viewmodel.searchRange = rango ?? DateTimeRange(start: _lunes, end: _lunes.add(const Duration(days: 6)));
+  await viewmodel.load.execute();
+  final tema = AppThemeProvider();
+  await tester.pumpWidget(ChangeNotifierProvider.value(
+    value: tema,
+    child: MaterialApp(
+      theme: tema.appTheme,
+      home: Scaffold(body: Center(child: ObservacionesNominaBoton(viewmodel: viewmodel))),
+    ),
+  ));
+  await tester.pumpAndSettle();
+  return viewmodel;
+}
+
+void main() {
+  setUpAll(() => initializeDateFormatting('es_ES'));
+
+  test('lee la respuesta del backend', () {
+    final o = ObservacionesNomina.fromJson({
+      'semana': '2026-12-07',
+      'texto': 'Juan: permiso especial.',
+      'bajas': [
+        {'nombre': 'Ana López', 'motivo': 'Renuncia voluntaria'},
+      ],
+      'enviado': true,
+      'enviado_en': '2026-12-11T07:21:00-06:00',
+      'editado_por': 'Kenia',
+      'actualizado_en': '2026-12-10T10:00:00-06:00',
+    });
+    expect(o.semana, DateTime(2026, 12, 7));
+    expect(o.bajas.single.motivo, 'Renuncia voluntaria');
+    expect(o.enviado, isTrue);
+    expect(o.enviadoEn, isNotNull);
+    expect(o.editadoPor, 'Kenia');
+  });
+
+  test('título de la semana', () async {
+    await initializeDateFormatting('es_ES');
+    expect(tituloSemana(DateTime(2026, 12, 7)), 'Semana del 7 al 13 de diciembre');
+    expect(tituloSemana(DateTime(2026, 12, 28)), 'Semana del 28 de diciembre al 3 de enero');
+  });
+
+  test('solo hay semana de observaciones si el rango cae en una misma semana', () async {
+    final viewmodel = ReporteIncidenciaNominaViewmodel(
+      log: AppLogger(loggers: const []),
+      reportesRepository: _Repo(ObservacionesNomina(semana: _lunes)),
+    );
+    viewmodel.searchRange = DateTimeRange(start: DateTime(2026, 12, 9), end: DateTime(2026, 12, 9));
+    expect(viewmodel.semanaDeObservaciones, _lunes);
+    viewmodel.searchRange = DateTimeRange(start: _lunes, end: DateTime(2026, 12, 13));
+    expect(viewmodel.semanaDeObservaciones, _lunes);
+    viewmodel.searchRange = DateTimeRange(start: _lunes, end: DateTime(2026, 12, 14));
+    expect(viewmodel.semanaDeObservaciones, isNull);
+  });
+
+  bool punto(WidgetTester tester) => tester.widget<Badge>(find.byType(Badge)).isLabelVisible;
+
+  Future<void> abrir(WidgetTester tester) async {
+    await tester.tap(find.text('Observaciones'));
+    await tester.pumpAndSettle();
+  }
+
+  testWidgets('sin observaciones: se agregan desde la ventana, que muestra las bajas', (tester) async {
+    final repo = _Repo(ObservacionesNomina(
+      semana: _lunes,
+      bajas: const [BajaDeLaSemana(nombre: 'Ana López', motivo: 'Renuncia voluntaria')],
+    ));
+    await _mostrar(tester, repo);
+    expect(punto(tester), isFalse);
+
+    await abrir(tester);
+    expect(find.text('Observaciones · Semana del 7 al 13 de diciembre'), findsOneWidget);
+    expect(find.text('El sistema agrega las bajas de la semana:'), findsOneWidget);
+    expect(find.textContaining('Ana López', findRichText: true), findsOneWidget);
+    expect(find.textContaining('viernes a las 7:20'), findsOneWidget);
+
+    await tester.enterText(find.byType(TextField), '  Juan Pérez: permiso especial.\nLuis: cambio de turno.  ');
+    await tester.tap(find.text('Guardar'));
+    await tester.pumpAndSettle();
+
+    expect(repo.guardados, ['Juan Pérez: permiso especial.\nLuis: cambio de turno.']);
+    expect(find.byType(AlertDialog), findsNothing);
+    expect(find.text('Observaciones guardadas'), findsOneWidget);
+    expect(punto(tester), isTrue);
+
+    // Al volver a abrir trae lo guardado y quién lo editó.
+    await abrir(tester);
+    expect(find.widgetWithText(TextField, 'Juan Pérez: permiso especial.\nLuis: cambio de turno.'), findsOneWidget);
+    expect(find.textContaining('Última edición: Kenia.'), findsOneWidget);
+  });
+
+  testWidgets('cancelar no guarda', (tester) async {
+    final repo = _Repo(ObservacionesNomina(semana: _lunes, texto: 'Texto anterior.'));
+    await _mostrar(tester, repo);
+    expect(punto(tester), isTrue);
+
+    await abrir(tester);
+    expect(find.widgetWithText(TextField, 'Texto anterior.'), findsOneWidget);
+    await tester.enterText(find.byType(TextField), 'Otro.');
+    await tester.tap(find.text('Cancelar'));
+    await tester.pumpAndSettle();
+    expect(repo.guardados, isEmpty);
+    expect(find.byType(AlertDialog), findsNothing);
+  });
+
+  testWidgets('ya enviado: candado y solo lectura', (tester) async {
+    final repo = _Repo(ObservacionesNomina(
+      semana: _lunes,
+      texto: 'Juan: permiso especial.',
+      enviado: true,
+      enviadoEn: DateTime(2026, 12, 11, 7, 21),
+    ));
+    await _mostrar(tester, repo);
+    expect(find.byIcon(LucideIcons.lock), findsOneWidget);
+
+    await abrir(tester);
+    expect(find.byType(TextField), findsNothing);
+    expect(find.text('Juan: permiso especial.'), findsOneWidget);
+    expect(find.text('Guardar'), findsNothing);
+    expect(find.textContaining('Ya se enviaron en el correo de nómina del viernes 11 de diciembre a las 7:21'), findsOneWidget);
+    await tester.tap(find.text('Cerrar'));
+    await tester.pumpAndSettle();
+    expect(find.byType(AlertDialog), findsNothing);
+  });
+
+  testWidgets('si el correo salió mientras escribía, avisa en la ventana y queda como enviado', (tester) async {
+    final repo = _Repo(ObservacionesNomina(semana: _lunes))..yaEnviado = true;
+    await _mostrar(tester, repo);
+
+    await abrir(tester);
+    await tester.enterText(find.byType(TextField), 'Tarde.');
+    await tester.tap(find.text('Guardar'));
+    await tester.pumpAndSettle();
+
+    expect(find.byType(AlertDialog), findsOneWidget);
+    expect(find.textContaining('ya se envió; las observaciones ya no se pueden cambiar'), findsOneWidget);
+    expect(find.byType(TextField), findsNothing);
+    expect(find.text('Cerrar'), findsOneWidget);
+  });
+
+  testWidgets('si no habían cargado, las vuelve a pedir al abrir', (tester) async {
+    final repo = _Repo(ObservacionesNomina(semana: _lunes, texto: 'Ya cargó.'))..fallarAlCargar = true;
+    await _mostrar(tester, repo);
+
+    await abrir(tester);
+    expect(find.byType(AlertDialog), findsNothing);
+    expect(find.text('No se pudieron cargar las observaciones'), findsOneWidget);
+
+    repo.fallarAlCargar = false;
+    await abrir(tester);
+    expect(find.widgetWithText(TextField, 'Ya cargó.'), findsOneWidget);
+  });
+}

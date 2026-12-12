@@ -1,3 +1,4 @@
+import 'package:ri_rh_v2/domain/models/reportes/observaciones_nomina.dart';
 import 'package:ri_rh_v2/domain/models/reportes/reporte_asistencia.dart';
 import 'package:ri_rh_v2/domain/models/reportes/reporte_incidencia_nomina.dart';
 import 'package:ri_rh_v2/utils/result.dart';
@@ -18,5 +19,14 @@ abstract class ReportesRepository {
   Future<Result<String?>> generarReporteIncidenciaNomina({
     required DateTime date,
     required bool force,
+  });
+
+  /// Observaciones del correo de nómina de la semana de [semana].
+  Future<Result<ObservacionesNomina>> getObservacionesNomina(DateTime semana);
+
+  /// Falla si el correo de esa semana ya salió.
+  Future<Result<ObservacionesNomina>> guardarObservacionesNomina({
+    required DateTime semana,
+    required String texto,
   });
 }

@@ -4,6 +4,7 @@ import 'package:ri_rh_v2/data/repositories/reportes/reportes_repository.dart';
 import 'package:ri_rh_v2/data/services/api/api_client.dart';
 import 'package:ri_rh_v2/data/services/logger/app_logger.dart';
 import 'package:ri_rh_v2/domain/models/departamento/departamento.dart';
+import 'package:ri_rh_v2/domain/models/reportes/observaciones_nomina.dart';
 import 'package:ri_rh_v2/domain/models/reportes/reporte_asistencia.dart';
 import 'package:ri_rh_v2/domain/models/reportes/reporte_incidencia_nomina.dart';
 import 'package:ri_rh_v2/utils/date.dart';
@@ -104,5 +105,18 @@ class ReportesRepositoryRemote extends ReportesRepository {
     required bool force,
   }) {
     return _apiClient.postGenerateIncidenciaNomina(date: date, force: force);
+  }
+
+  @override
+  Future<Result<ObservacionesNomina>> getObservacionesNomina(DateTime semana) {
+    return _apiClient.getObservacionesNomina(semana);
+  }
+
+  @override
+  Future<Result<ObservacionesNomina>> guardarObservacionesNomina({
+    required DateTime semana,
+    required String texto,
+  }) {
+    return _apiClient.putObservacionesNomina(semana: semana, texto: texto);
   }
 }

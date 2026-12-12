@@ -1,6 +1,7 @@
 import 'package:freezed_annotation/freezed_annotation.dart';
 import 'package:ri_rh_v2/data/services/api/models/reportes/incidencia_nomina/reporte_incidencia_nomina_response.dart';
 import 'package:ri_rh_v2/domain/models/departamento/departamento.dart';
+import 'package:ri_rh_v2/domain/models/reportes/horas_extra_semana.dart';
 import 'package:ri_rh_v2/utils/datetime_extensions.dart';
 import 'package:ri_rh_v2/utils/model_exception.dart';
 
@@ -38,7 +39,13 @@ abstract class ReporteIncidenciaNominaItem with _$ReporteIncidenciaNominaItem {
     // codigosPorDia/statusPorDia.
     required Map<String, int> minutesLatePorDia,
     required int minutesLate,
+    // Horas extra del rango como salen en el reporte de nómina (con los
+    // topes por día y por semana).
     required double extraHours,
+    // Las que hizo en realidad, sin topes; null si el backend no las manda.
+    double? extraHoursReales,
+    // Detalle por semana: qué hizo, qué sale en el reporte y qué se guarda.
+    @Default([]) List<HorasExtraSemana> horasExtraSemanas,
   }) = _ReporteIncidenciaNominaItem;
 
   factory ReporteIncidenciaNominaItem.fromApiModel(
@@ -83,6 +90,8 @@ abstract class ReporteIncidenciaNominaItem with _$ReporteIncidenciaNominaItem {
       minutesLatePorDia: minutesLatePorDia,
       minutesLate: model.minutesLate,
       extraHours: model.extraHours,
+      extraHoursReales: model.extraHoursReales,
+      horasExtraSemanas: model.horasExtraSemanas,
     );
   }
 }
