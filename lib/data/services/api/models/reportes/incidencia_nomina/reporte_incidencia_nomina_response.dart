@@ -32,6 +32,11 @@ abstract class ReporteIncidenciaNominaResponseItem
     @JsonKey(name: 'extra_hours') required double extraHours,
     @JsonKey(name: 'extra_hours_reales') double? extraHoursReales,
     @JsonKey(name: 'horas_extra_semanas') @Default([]) List<HorasExtraSemana> horasExtraSemanas,
+    // Solo en la semana en que un practicante pasó a empleado (sale en dos
+    // filas): qué días le tocan a esta fila y la fecha del cambio.
+    DateTime? desde,
+    DateTime? hasta,
+    @JsonKey(name: 'cambio_a_empleado') DateTime? cambioAEmpleado,
   }) = _ReporteIncidenciaNominaResponseItem;
 
   factory ReporteIncidenciaNominaResponseItem.fromJson(
