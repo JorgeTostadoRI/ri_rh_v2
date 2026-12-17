@@ -25,19 +25,6 @@ Widget _nombreMovil(Widget nombre) =>
 String textoCambioAEmpleado(DateTime fecha) =>
     'Pasó a empleado el ${DateFormat("EEEE d 'de' MMMM", 'es_ES').format(fecha)}';
 
-/// Nota bajo el nombre del practicante con "B" porque se inició su
-/// contratación como empleado.
-String textoInicioContratacion(DateTime fecha) =>
-    'Inició contratación el ${DateFormat("EEEE d 'de' MMMM", 'es_ES').format(fecha)}';
-
-/// La nota bajo el nombre: en la fila de practicante con la B, por qué la
-/// lleva; si no, desde cuándo es empleado.
-String? notaBajoElNombre(ReporteIncidenciaNominaItem item) {
-  if (item.inicioContratacion != null) return textoInicioContratacion(item.inicioContratacion!);
-  if (item.cambioAEmpleado != null) return textoCambioAEmpleado(item.cambioAEmpleado!);
-  return null;
-}
-
 class IncidenciaNominaTable extends StatelessWidget {
   final List<DateTime> dates;
   final List<ReporteIncidenciaNominaItem> items;
@@ -90,12 +77,12 @@ class IncidenciaNominaTable extends StatelessWidget {
                   Text(
                     item.fullName,
                     style: textTheme.headlineSmall?.copyWith(fontSize: 14),
-                    maxLines: esNavegadorMovil ? (notaBajoElNombre(item) != null ? 2 : 3) : null,
+                    maxLines: esNavegadorMovil ? (item.cambioAEmpleado != null ? 2 : 3) : null,
                     overflow: esNavegadorMovil ? TextOverflow.ellipsis : null,
                   ),
-                  if (notaBajoElNombre(item) != null)
+                  if (item.cambioAEmpleado != null)
                     Text(
-                      notaBajoElNombre(item)!,
+                      textoCambioAEmpleado(item.cambioAEmpleado!),
                       style: TextStyle(fontSize: 11, color: context.rh.etiquetaSuave),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
@@ -156,12 +143,10 @@ class IncidenciaNominaTable extends StatelessWidget {
               final statusActual = _parseStatus(item.statusPorDia[dayKey]) ?? AsistenciaStatus.absent;
 
               // Practicante que pasó a empleado: cada fila solo corrige sus
-              // días (los de la otra fila no). La "B" por iniciar su
-              // contratación tampoco se corrige.
-              final esBDeContratacion = item.inicioContratacion != null && codigo == 'B';
+              // días (los de la otra fila, y su "B", no).
               return DataCell(
                 InkWell(
-                  onTap: onEditCodigo == null || !item.esDeEstaFila(fecha) || esBDeContratacion
+                  onTap: onEditCodigo == null || !item.esDeEstaFila(fecha)
                       ? null
                       : () => onEditCodigo!(item.id, fecha, statusActual, minutosActual),
                   child: _CodigoChip(codigo: codigo),

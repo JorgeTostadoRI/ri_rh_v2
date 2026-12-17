@@ -37,9 +37,6 @@ abstract class ReporteIncidenciaNominaResponseItem
     DateTime? desde,
     DateTime? hasta,
     @JsonKey(name: 'cambio_a_empleado') DateTime? cambioAEmpleado,
-    // Practicante con "B" esta semana porque RH inició su contratación como
-    // empleado: el día en que se inició.
-    @JsonKey(name: 'inicio_contratacion') DateTime? inicioContratacion,
   }) = _ReporteIncidenciaNominaResponseItem;
 
   factory ReporteIncidenciaNominaResponseItem.fromJson(
