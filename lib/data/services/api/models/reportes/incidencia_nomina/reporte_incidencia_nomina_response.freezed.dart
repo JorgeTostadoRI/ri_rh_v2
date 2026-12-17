@@ -291,7 +291,7 @@ as List<ReporteIncidenciaNominaResponseItem>,
 /// @nodoc
 mixin _$ReporteIncidenciaNominaResponseItem {
 
- int get id; String get username; String get nombre;@JsonKey(name: 'full_name') String get fullName;@JsonKey(name: 'is_practicante') bool get isPracticante;@JsonKey(name: 'departamento') int? get departamentoRef; List<ReporteIncidenciaNominaResponseDia> get dias;@JsonKey(name: 'minutes_late') int get minutesLate;@JsonKey(name: 'extra_hours') double get extraHours;@JsonKey(name: 'extra_hours_reales') double? get extraHoursReales;@JsonKey(name: 'horas_extra_semanas') List<HorasExtraSemana> get horasExtraSemanas; DateTime? get desde; DateTime? get hasta;@JsonKey(name: 'cambio_a_empleado') DateTime? get cambioAEmpleado;
+ int get id; String get username; String get nombre;@JsonKey(name: 'full_name') String get fullName;@JsonKey(name: 'is_practicante') bool get isPracticante;@JsonKey(name: 'departamento') int? get departamentoRef; List<ReporteIncidenciaNominaResponseDia> get dias;@JsonKey(name: 'minutes_late') int get minutesLate;@JsonKey(name: 'extra_hours') double get extraHours;@JsonKey(name: 'extra_hours_reales') double? get extraHoursReales;@JsonKey(name: 'horas_extra_semanas') List<HorasExtraSemana> get horasExtraSemanas; DateTime? get desde; DateTime? get hasta;@JsonKey(name: 'cambio_a_empleado') DateTime? get cambioAEmpleado;@JsonKey(name: 'inicio_contratacion') DateTime? get inicioContratacion;
 /// Create a copy of ReporteIncidenciaNominaResponseItem
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -304,16 +304,16 @@ $ReporteIncidenciaNominaResponseItemCopyWith<ReporteIncidenciaNominaResponseItem
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is ReporteIncidenciaNominaResponseItem&&(identical(other.id, id) || other.id == id)&&(identical(other.username, username) || other.username == username)&&(identical(other.nombre, nombre) || other.nombre == nombre)&&(identical(other.fullName, fullName) || other.fullName == fullName)&&(identical(other.isPracticante, isPracticante) || other.isPracticante == isPracticante)&&(identical(other.departamentoRef, departamentoRef) || other.departamentoRef == departamentoRef)&&const DeepCollectionEquality().equals(other.dias, dias)&&(identical(other.minutesLate, minutesLate) || other.minutesLate == minutesLate)&&(identical(other.extraHours, extraHours) || other.extraHours == extraHours)&&(identical(other.extraHoursReales, extraHoursReales) || other.extraHoursReales == extraHoursReales)&&const DeepCollectionEquality().equals(other.horasExtraSemanas, horasExtraSemanas)&&(identical(other.desde, desde) || other.desde == desde)&&(identical(other.hasta, hasta) || other.hasta == hasta)&&(identical(other.cambioAEmpleado, cambioAEmpleado) || other.cambioAEmpleado == cambioAEmpleado));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is ReporteIncidenciaNominaResponseItem&&(identical(other.id, id) || other.id == id)&&(identical(other.username, username) || other.username == username)&&(identical(other.nombre, nombre) || other.nombre == nombre)&&(identical(other.fullName, fullName) || other.fullName == fullName)&&(identical(other.isPracticante, isPracticante) || other.isPracticante == isPracticante)&&(identical(other.departamentoRef, departamentoRef) || other.departamentoRef == departamentoRef)&&const DeepCollectionEquality().equals(other.dias, dias)&&(identical(other.minutesLate, minutesLate) || other.minutesLate == minutesLate)&&(identical(other.extraHours, extraHours) || other.extraHours == extraHours)&&(identical(other.extraHoursReales, extraHoursReales) || other.extraHoursReales == extraHoursReales)&&const DeepCollectionEquality().equals(other.horasExtraSemanas, horasExtraSemanas)&&(identical(other.desde, desde) || other.desde == desde)&&(identical(other.hasta, hasta) || other.hasta == hasta)&&(identical(other.cambioAEmpleado, cambioAEmpleado) || other.cambioAEmpleado == cambioAEmpleado)&&(identical(other.inicioContratacion, inicioContratacion) || other.inicioContratacion == inicioContratacion));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,id,username,nombre,fullName,isPracticante,departamentoRef,const DeepCollectionEquality().hash(dias),minutesLate,extraHours,extraHoursReales,const DeepCollectionEquality().hash(horasExtraSemanas),desde,hasta,cambioAEmpleado);
+int get hashCode => Object.hash(runtimeType,id,username,nombre,fullName,isPracticante,departamentoRef,const DeepCollectionEquality().hash(dias),minutesLate,extraHours,extraHoursReales,const DeepCollectionEquality().hash(horasExtraSemanas),desde,hasta,cambioAEmpleado,inicioContratacion);
 
 @override
 String toString() {
-  return 'ReporteIncidenciaNominaResponseItem(id: $id, username: $username, nombre: $nombre, fullName: $fullName, isPracticante: $isPracticante, departamentoRef: $departamentoRef, dias: $dias, minutesLate: $minutesLate, extraHours: $extraHours, extraHoursReales: $extraHoursReales, horasExtraSemanas: $horasExtraSemanas, desde: $desde, hasta: $hasta, cambioAEmpleado: $cambioAEmpleado)';
+  return 'ReporteIncidenciaNominaResponseItem(id: $id, username: $username, nombre: $nombre, fullName: $fullName, isPracticante: $isPracticante, departamentoRef: $departamentoRef, dias: $dias, minutesLate: $minutesLate, extraHours: $extraHours, extraHoursReales: $extraHoursReales, horasExtraSemanas: $horasExtraSemanas, desde: $desde, hasta: $hasta, cambioAEmpleado: $cambioAEmpleado, inicioContratacion: $inicioContratacion)';
 }
 
 
@@ -324,7 +324,7 @@ abstract mixin class $ReporteIncidenciaNominaResponseItemCopyWith<$Res>  {
   factory $ReporteIncidenciaNominaResponseItemCopyWith(ReporteIncidenciaNominaResponseItem value, $Res Function(ReporteIncidenciaNominaResponseItem) _then) = _$ReporteIncidenciaNominaResponseItemCopyWithImpl;
 @useResult
 $Res call({
- int id, String username, String nombre,@JsonKey(name: 'full_name') String fullName,@JsonKey(name: 'is_practicante') bool isPracticante,@JsonKey(name: 'departamento') int? departamentoRef, List<ReporteIncidenciaNominaResponseDia> dias,@JsonKey(name: 'minutes_late') int minutesLate,@JsonKey(name: 'extra_hours') double extraHours,@JsonKey(name: 'extra_hours_reales') double? extraHoursReales,@JsonKey(name: 'horas_extra_semanas') List<HorasExtraSemana> horasExtraSemanas, DateTime? desde, DateTime? hasta,@JsonKey(name: 'cambio_a_empleado') DateTime? cambioAEmpleado
+ int id, String username, String nombre,@JsonKey(name: 'full_name') String fullName,@JsonKey(name: 'is_practicante') bool isPracticante,@JsonKey(name: 'departamento') int? departamentoRef, List<ReporteIncidenciaNominaResponseDia> dias,@JsonKey(name: 'minutes_late') int minutesLate,@JsonKey(name: 'extra_hours') double extraHours,@JsonKey(name: 'extra_hours_reales') double? extraHoursReales,@JsonKey(name: 'horas_extra_semanas') List<HorasExtraSemana> horasExtraSemanas, DateTime? desde, DateTime? hasta,@JsonKey(name: 'cambio_a_empleado') DateTime? cambioAEmpleado,@JsonKey(name: 'inicio_contratacion') DateTime? inicioContratacion
 });
 
 
@@ -341,7 +341,7 @@ class _$ReporteIncidenciaNominaResponseItemCopyWithImpl<$Res>
 
 /// Create a copy of ReporteIncidenciaNominaResponseItem
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? username = null,Object? nombre = null,Object? fullName = null,Object? isPracticante = null,Object? departamentoRef = freezed,Object? dias = null,Object? minutesLate = null,Object? extraHours = null,Object? extraHoursReales = freezed,Object? horasExtraSemanas = null,Object? desde = freezed,Object? hasta = freezed,Object? cambioAEmpleado = freezed,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? username = null,Object? nombre = null,Object? fullName = null,Object? isPracticante = null,Object? departamentoRef = freezed,Object? dias = null,Object? minutesLate = null,Object? extraHours = null,Object? extraHoursReales = freezed,Object? horasExtraSemanas = null,Object? desde = freezed,Object? hasta = freezed,Object? cambioAEmpleado = freezed,Object? inicioContratacion = freezed,}) {
   return _then(ReporteIncidenciaNominaResponseItem(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as int,username: null == username ? _self.username : username // ignore: cast_nullable_to_non_nullable
@@ -357,6 +357,7 @@ as double?,horasExtraSemanas: null == horasExtraSemanas ? _self.horasExtraSemana
 as List<HorasExtraSemana>,desde: freezed == desde ? _self.desde : desde // ignore: cast_nullable_to_non_nullable
 as DateTime?,hasta: freezed == hasta ? _self.hasta : hasta // ignore: cast_nullable_to_non_nullable
 as DateTime?,cambioAEmpleado: freezed == cambioAEmpleado ? _self.cambioAEmpleado : cambioAEmpleado // ignore: cast_nullable_to_non_nullable
+as DateTime?,inicioContratacion: freezed == inicioContratacion ? _self.inicioContratacion : inicioContratacion // ignore: cast_nullable_to_non_nullable
 as DateTime?,
   ));
 }
@@ -442,10 +443,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( int id,  String username,  String nombre, @JsonKey(name: 'full_name')  String fullName, @JsonKey(name: 'is_practicante')  bool isPracticante, @JsonKey(name: 'departamento')  int? departamentoRef,  List<ReporteIncidenciaNominaResponseDia> dias, @JsonKey(name: 'minutes_late')  int minutesLate, @JsonKey(name: 'extra_hours')  double extraHours, @JsonKey(name: 'extra_hours_reales')  double? extraHoursReales, @JsonKey(name: 'horas_extra_semanas')  List<HorasExtraSemana> horasExtraSemanas,  DateTime? desde,  DateTime? hasta, @JsonKey(name: 'cambio_a_empleado')  DateTime? cambioAEmpleado)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( int id,  String username,  String nombre, @JsonKey(name: 'full_name')  String fullName, @JsonKey(name: 'is_practicante')  bool isPracticante, @JsonKey(name: 'departamento')  int? departamentoRef,  List<ReporteIncidenciaNominaResponseDia> dias, @JsonKey(name: 'minutes_late')  int minutesLate, @JsonKey(name: 'extra_hours')  double extraHours, @JsonKey(name: 'extra_hours_reales')  double? extraHoursReales, @JsonKey(name: 'horas_extra_semanas')  List<HorasExtraSemana> horasExtraSemanas,  DateTime? desde,  DateTime? hasta, @JsonKey(name: 'cambio_a_empleado')  DateTime? cambioAEmpleado, @JsonKey(name: 'inicio_contratacion')  DateTime? inicioContratacion)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _ReporteIncidenciaNominaResponseItem() when $default != null:
-return $default(_that.id,_that.username,_that.nombre,_that.fullName,_that.isPracticante,_that.departamentoRef,_that.dias,_that.minutesLate,_that.extraHours,_that.extraHoursReales,_that.horasExtraSemanas,_that.desde,_that.hasta,_that.cambioAEmpleado);case _:
+return $default(_that.id,_that.username,_that.nombre,_that.fullName,_that.isPracticante,_that.departamentoRef,_that.dias,_that.minutesLate,_that.extraHours,_that.extraHoursReales,_that.horasExtraSemanas,_that.desde,_that.hasta,_that.cambioAEmpleado,_that.inicioContratacion);case _:
   return orElse();
 
 }
@@ -463,10 +464,10 @@ return $default(_that.id,_that.username,_that.nombre,_that.fullName,_that.isPrac
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( int id,  String username,  String nombre, @JsonKey(name: 'full_name')  String fullName, @JsonKey(name: 'is_practicante')  bool isPracticante, @JsonKey(name: 'departamento')  int? departamentoRef,  List<ReporteIncidenciaNominaResponseDia> dias, @JsonKey(name: 'minutes_late')  int minutesLate, @JsonKey(name: 'extra_hours')  double extraHours, @JsonKey(name: 'extra_hours_reales')  double? extraHoursReales, @JsonKey(name: 'horas_extra_semanas')  List<HorasExtraSemana> horasExtraSemanas,  DateTime? desde,  DateTime? hasta, @JsonKey(name: 'cambio_a_empleado')  DateTime? cambioAEmpleado)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( int id,  String username,  String nombre, @JsonKey(name: 'full_name')  String fullName, @JsonKey(name: 'is_practicante')  bool isPracticante, @JsonKey(name: 'departamento')  int? departamentoRef,  List<ReporteIncidenciaNominaResponseDia> dias, @JsonKey(name: 'minutes_late')  int minutesLate, @JsonKey(name: 'extra_hours')  double extraHours, @JsonKey(name: 'extra_hours_reales')  double? extraHoursReales, @JsonKey(name: 'horas_extra_semanas')  List<HorasExtraSemana> horasExtraSemanas,  DateTime? desde,  DateTime? hasta, @JsonKey(name: 'cambio_a_empleado')  DateTime? cambioAEmpleado, @JsonKey(name: 'inicio_contratacion')  DateTime? inicioContratacion)  $default,) {final _that = this;
 switch (_that) {
 case _ReporteIncidenciaNominaResponseItem():
-return $default(_that.id,_that.username,_that.nombre,_that.fullName,_that.isPracticante,_that.departamentoRef,_that.dias,_that.minutesLate,_that.extraHours,_that.extraHoursReales,_that.horasExtraSemanas,_that.desde,_that.hasta,_that.cambioAEmpleado);case _:
+return $default(_that.id,_that.username,_that.nombre,_that.fullName,_that.isPracticante,_that.departamentoRef,_that.dias,_that.minutesLate,_that.extraHours,_that.extraHoursReales,_that.horasExtraSemanas,_that.desde,_that.hasta,_that.cambioAEmpleado,_that.inicioContratacion);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -483,10 +484,10 @@ return $default(_that.id,_that.username,_that.nombre,_that.fullName,_that.isPrac
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( int id,  String username,  String nombre, @JsonKey(name: 'full_name')  String fullName, @JsonKey(name: 'is_practicante')  bool isPracticante, @JsonKey(name: 'departamento')  int? departamentoRef,  List<ReporteIncidenciaNominaResponseDia> dias, @JsonKey(name: 'minutes_late')  int minutesLate, @JsonKey(name: 'extra_hours')  double extraHours, @JsonKey(name: 'extra_hours_reales')  double? extraHoursReales, @JsonKey(name: 'horas_extra_semanas')  List<HorasExtraSemana> horasExtraSemanas,  DateTime? desde,  DateTime? hasta, @JsonKey(name: 'cambio_a_empleado')  DateTime? cambioAEmpleado)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( int id,  String username,  String nombre, @JsonKey(name: 'full_name')  String fullName, @JsonKey(name: 'is_practicante')  bool isPracticante, @JsonKey(name: 'departamento')  int? departamentoRef,  List<ReporteIncidenciaNominaResponseDia> dias, @JsonKey(name: 'minutes_late')  int minutesLate, @JsonKey(name: 'extra_hours')  double extraHours, @JsonKey(name: 'extra_hours_reales')  double? extraHoursReales, @JsonKey(name: 'horas_extra_semanas')  List<HorasExtraSemana> horasExtraSemanas,  DateTime? desde,  DateTime? hasta, @JsonKey(name: 'cambio_a_empleado')  DateTime? cambioAEmpleado, @JsonKey(name: 'inicio_contratacion')  DateTime? inicioContratacion)?  $default,) {final _that = this;
 switch (_that) {
 case _ReporteIncidenciaNominaResponseItem() when $default != null:
-return $default(_that.id,_that.username,_that.nombre,_that.fullName,_that.isPracticante,_that.departamentoRef,_that.dias,_that.minutesLate,_that.extraHours,_that.extraHoursReales,_that.horasExtraSemanas,_that.desde,_that.hasta,_that.cambioAEmpleado);case _:
+return $default(_that.id,_that.username,_that.nombre,_that.fullName,_that.isPracticante,_that.departamentoRef,_that.dias,_that.minutesLate,_that.extraHours,_that.extraHoursReales,_that.horasExtraSemanas,_that.desde,_that.hasta,_that.cambioAEmpleado,_that.inicioContratacion);case _:
   return null;
 
 }
@@ -498,7 +499,7 @@ return $default(_that.id,_that.username,_that.nombre,_that.fullName,_that.isPrac
 @JsonSerializable()
 
 class _ReporteIncidenciaNominaResponseItem implements ReporteIncidenciaNominaResponseItem {
-  const _ReporteIncidenciaNominaResponseItem({required this.id, required this.username, required this.nombre, @JsonKey(name: 'full_name') required this.fullName, @JsonKey(name: 'is_practicante') required this.isPracticante, @JsonKey(name: 'departamento') this.departamentoRef, required  List<ReporteIncidenciaNominaResponseDia> dias, @JsonKey(name: 'minutes_late') required this.minutesLate, @JsonKey(name: 'extra_hours') required this.extraHours, @JsonKey(name: 'extra_hours_reales') this.extraHoursReales, @JsonKey(name: 'horas_extra_semanas')  List<HorasExtraSemana> horasExtraSemanas = const [], this.desde, this.hasta, @JsonKey(name: 'cambio_a_empleado') this.cambioAEmpleado}): _dias = dias,_horasExtraSemanas = horasExtraSemanas;
+  const _ReporteIncidenciaNominaResponseItem({required this.id, required this.username, required this.nombre, @JsonKey(name: 'full_name') required this.fullName, @JsonKey(name: 'is_practicante') required this.isPracticante, @JsonKey(name: 'departamento') this.departamentoRef, required  List<ReporteIncidenciaNominaResponseDia> dias, @JsonKey(name: 'minutes_late') required this.minutesLate, @JsonKey(name: 'extra_hours') required this.extraHours, @JsonKey(name: 'extra_hours_reales') this.extraHoursReales, @JsonKey(name: 'horas_extra_semanas')  List<HorasExtraSemana> horasExtraSemanas = const [], this.desde, this.hasta, @JsonKey(name: 'cambio_a_empleado') this.cambioAEmpleado, @JsonKey(name: 'inicio_contratacion') this.inicioContratacion}): _dias = dias,_horasExtraSemanas = horasExtraSemanas;
   factory _ReporteIncidenciaNominaResponseItem.fromJson(Map<String, dynamic> json) => _$ReporteIncidenciaNominaResponseItemFromJson(json);
 
 @override final  int id;
@@ -527,6 +528,7 @@ class _ReporteIncidenciaNominaResponseItem implements ReporteIncidenciaNominaRes
 @override final  DateTime? desde;
 @override final  DateTime? hasta;
 @override@JsonKey(name: 'cambio_a_empleado') final  DateTime? cambioAEmpleado;
+@override@JsonKey(name: 'inicio_contratacion') final  DateTime? inicioContratacion;
 
 /// Create a copy of ReporteIncidenciaNominaResponseItem
 /// with the given fields replaced by the non-null parameter values.
@@ -541,16 +543,16 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _ReporteIncidenciaNominaResponseItem&&(identical(other.id, id) || other.id == id)&&(identical(other.username, username) || other.username == username)&&(identical(other.nombre, nombre) || other.nombre == nombre)&&(identical(other.fullName, fullName) || other.fullName == fullName)&&(identical(other.isPracticante, isPracticante) || other.isPracticante == isPracticante)&&(identical(other.departamentoRef, departamentoRef) || other.departamentoRef == departamentoRef)&&const DeepCollectionEquality().equals(other._dias, _dias)&&(identical(other.minutesLate, minutesLate) || other.minutesLate == minutesLate)&&(identical(other.extraHours, extraHours) || other.extraHours == extraHours)&&(identical(other.extraHoursReales, extraHoursReales) || other.extraHoursReales == extraHoursReales)&&const DeepCollectionEquality().equals(other._horasExtraSemanas, _horasExtraSemanas)&&(identical(other.desde, desde) || other.desde == desde)&&(identical(other.hasta, hasta) || other.hasta == hasta)&&(identical(other.cambioAEmpleado, cambioAEmpleado) || other.cambioAEmpleado == cambioAEmpleado));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is _ReporteIncidenciaNominaResponseItem&&(identical(other.id, id) || other.id == id)&&(identical(other.username, username) || other.username == username)&&(identical(other.nombre, nombre) || other.nombre == nombre)&&(identical(other.fullName, fullName) || other.fullName == fullName)&&(identical(other.isPracticante, isPracticante) || other.isPracticante == isPracticante)&&(identical(other.departamentoRef, departamentoRef) || other.departamentoRef == departamentoRef)&&const DeepCollectionEquality().equals(other._dias, _dias)&&(identical(other.minutesLate, minutesLate) || other.minutesLate == minutesLate)&&(identical(other.extraHours, extraHours) || other.extraHours == extraHours)&&(identical(other.extraHoursReales, extraHoursReales) || other.extraHoursReales == extraHoursReales)&&const DeepCollectionEquality().equals(other._horasExtraSemanas, _horasExtraSemanas)&&(identical(other.desde, desde) || other.desde == desde)&&(identical(other.hasta, hasta) || other.hasta == hasta)&&(identical(other.cambioAEmpleado, cambioAEmpleado) || other.cambioAEmpleado == cambioAEmpleado)&&(identical(other.inicioContratacion, inicioContratacion) || other.inicioContratacion == inicioContratacion));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,id,username,nombre,fullName,isPracticante,departamentoRef,const DeepCollectionEquality().hash(_dias),minutesLate,extraHours,extraHoursReales,const DeepCollectionEquality().hash(_horasExtraSemanas),desde,hasta,cambioAEmpleado);
+int get hashCode => Object.hash(runtimeType,id,username,nombre,fullName,isPracticante,departamentoRef,const DeepCollectionEquality().hash(_dias),minutesLate,extraHours,extraHoursReales,const DeepCollectionEquality().hash(_horasExtraSemanas),desde,hasta,cambioAEmpleado,inicioContratacion);
 
 @override
 String toString() {
-  return 'ReporteIncidenciaNominaResponseItem(id: $id, username: $username, nombre: $nombre, fullName: $fullName, isPracticante: $isPracticante, departamentoRef: $departamentoRef, dias: $dias, minutesLate: $minutesLate, extraHours: $extraHours, extraHoursReales: $extraHoursReales, horasExtraSemanas: $horasExtraSemanas, desde: $desde, hasta: $hasta, cambioAEmpleado: $cambioAEmpleado)';
+  return 'ReporteIncidenciaNominaResponseItem(id: $id, username: $username, nombre: $nombre, fullName: $fullName, isPracticante: $isPracticante, departamentoRef: $departamentoRef, dias: $dias, minutesLate: $minutesLate, extraHours: $extraHours, extraHoursReales: $extraHoursReales, horasExtraSemanas: $horasExtraSemanas, desde: $desde, hasta: $hasta, cambioAEmpleado: $cambioAEmpleado, inicioContratacion: $inicioContratacion)';
 }
 
 
@@ -561,7 +563,7 @@ abstract mixin class _$ReporteIncidenciaNominaResponseItemCopyWith<$Res> impleme
   factory _$ReporteIncidenciaNominaResponseItemCopyWith(_ReporteIncidenciaNominaResponseItem value, $Res Function(_ReporteIncidenciaNominaResponseItem) _then) = __$ReporteIncidenciaNominaResponseItemCopyWithImpl;
 @override @useResult
 $Res call({
- int id, String username, String nombre,@JsonKey(name: 'full_name') String fullName,@JsonKey(name: 'is_practicante') bool isPracticante,@JsonKey(name: 'departamento') int? departamentoRef, List<ReporteIncidenciaNominaResponseDia> dias,@JsonKey(name: 'minutes_late') int minutesLate,@JsonKey(name: 'extra_hours') double extraHours,@JsonKey(name: 'extra_hours_reales') double? extraHoursReales,@JsonKey(name: 'horas_extra_semanas') List<HorasExtraSemana> horasExtraSemanas, DateTime? desde, DateTime? hasta,@JsonKey(name: 'cambio_a_empleado') DateTime? cambioAEmpleado
+ int id, String username, String nombre,@JsonKey(name: 'full_name') String fullName,@JsonKey(name: 'is_practicante') bool isPracticante,@JsonKey(name: 'departamento') int? departamentoRef, List<ReporteIncidenciaNominaResponseDia> dias,@JsonKey(name: 'minutes_late') int minutesLate,@JsonKey(name: 'extra_hours') double extraHours,@JsonKey(name: 'extra_hours_reales') double? extraHoursReales,@JsonKey(name: 'horas_extra_semanas') List<HorasExtraSemana> horasExtraSemanas, DateTime? desde, DateTime? hasta,@JsonKey(name: 'cambio_a_empleado') DateTime? cambioAEmpleado,@JsonKey(name: 'inicio_contratacion') DateTime? inicioContratacion
 });
 
 
@@ -578,7 +580,7 @@ class __$ReporteIncidenciaNominaResponseItemCopyWithImpl<$Res>
 
 /// Create a copy of ReporteIncidenciaNominaResponseItem
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? id = null,Object? username = null,Object? nombre = null,Object? fullName = null,Object? isPracticante = null,Object? departamentoRef = freezed,Object? dias = null,Object? minutesLate = null,Object? extraHours = null,Object? extraHoursReales = freezed,Object? horasExtraSemanas = null,Object? desde = freezed,Object? hasta = freezed,Object? cambioAEmpleado = freezed,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? id = null,Object? username = null,Object? nombre = null,Object? fullName = null,Object? isPracticante = null,Object? departamentoRef = freezed,Object? dias = null,Object? minutesLate = null,Object? extraHours = null,Object? extraHoursReales = freezed,Object? horasExtraSemanas = null,Object? desde = freezed,Object? hasta = freezed,Object? cambioAEmpleado = freezed,Object? inicioContratacion = freezed,}) {
   return _then(_ReporteIncidenciaNominaResponseItem(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as int,username: null == username ? _self.username : username // ignore: cast_nullable_to_non_nullable
@@ -594,6 +596,7 @@ as double?,horasExtraSemanas: null == horasExtraSemanas ? _self._horasExtraSeman
 as List<HorasExtraSemana>,desde: freezed == desde ? _self.desde : desde // ignore: cast_nullable_to_non_nullable
 as DateTime?,hasta: freezed == hasta ? _self.hasta : hasta // ignore: cast_nullable_to_non_nullable
 as DateTime?,cambioAEmpleado: freezed == cambioAEmpleado ? _self.cambioAEmpleado : cambioAEmpleado // ignore: cast_nullable_to_non_nullable
+as DateTime?,inicioContratacion: freezed == inicioContratacion ? _self.inicioContratacion : inicioContratacion // ignore: cast_nullable_to_non_nullable
 as DateTime?,
   ));
 }

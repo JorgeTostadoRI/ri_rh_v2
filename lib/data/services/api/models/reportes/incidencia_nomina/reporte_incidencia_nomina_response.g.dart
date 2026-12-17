@@ -58,6 +58,9 @@ _$ReporteIncidenciaNominaResponseItemFromJson(
   cambioAEmpleado: json['cambio_a_empleado'] == null
       ? null
       : DateTime.parse(json['cambio_a_empleado'] as String),
+  inicioContratacion: json['inicio_contratacion'] == null
+      ? null
+      : DateTime.parse(json['inicio_contratacion'] as String),
 );
 
 Map<String, dynamic> _$ReporteIncidenciaNominaResponseItemToJson(
@@ -77,6 +80,7 @@ Map<String, dynamic> _$ReporteIncidenciaNominaResponseItemToJson(
   'desde': instance.desde?.toIso8601String(),
   'hasta': instance.hasta?.toIso8601String(),
   'cambio_a_empleado': instance.cambioAEmpleado?.toIso8601String(),
+  'inicio_contratacion': instance.inicioContratacion?.toIso8601String(),
 };
 
 _ReporteIncidenciaNominaResponseDia

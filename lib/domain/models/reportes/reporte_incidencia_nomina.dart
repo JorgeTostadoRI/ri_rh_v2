@@ -53,6 +53,9 @@ abstract class ReporteIncidenciaNominaItem with _$ReporteIncidenciaNominaItem {
     DateTime? desde,
     DateTime? hasta,
     DateTime? cambioAEmpleado,
+    // Practicante con "B" esta semana porque RH inició su contratación como
+    // empleado: el día en que se inició (la B no se corrige).
+    DateTime? inicioContratacion,
   }) = _ReporteIncidenciaNominaItem;
 
   const ReporteIncidenciaNominaItem._();
@@ -112,6 +115,7 @@ abstract class ReporteIncidenciaNominaItem with _$ReporteIncidenciaNominaItem {
       desde: model.desde,
       hasta: model.hasta,
       cambioAEmpleado: model.cambioAEmpleado,
+      inicioContratacion: model.inicioContratacion,
     );
   }
 }
