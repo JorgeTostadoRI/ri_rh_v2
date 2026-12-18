@@ -287,7 +287,7 @@ as List<ReporteIncidenciaNominaItem>,
 /// @nodoc
 mixin _$ReporteIncidenciaNominaItem {
 
- int get id; String get username; String get fullName; bool get isPracticante; Departamento? get departamento; Map<String, String> get codigosPorDia; Map<String, String> get statusPorDia; Map<String, int> get minutesLatePorDia; int get minutesLate; double get extraHours; double? get extraHoursReales; List<HorasExtraSemana> get horasExtraSemanas;
+ int get id; String get username; String get fullName; bool get isPracticante; Departamento? get departamento; Map<String, String> get codigosPorDia; Map<String, String> get statusPorDia; Map<String, int> get minutesLatePorDia; int get minutesLate; double get extraHours; double? get extraHoursReales; List<HorasExtraSemana> get horasExtraSemanas; DateTime? get desde; DateTime? get hasta; DateTime? get cambioAEmpleado;
 /// Create a copy of ReporteIncidenciaNominaItem
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -298,16 +298,16 @@ $ReporteIncidenciaNominaItemCopyWith<ReporteIncidenciaNominaItem> get copyWith =
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is ReporteIncidenciaNominaItem&&(identical(other.id, id) || other.id == id)&&(identical(other.username, username) || other.username == username)&&(identical(other.fullName, fullName) || other.fullName == fullName)&&(identical(other.isPracticante, isPracticante) || other.isPracticante == isPracticante)&&(identical(other.departamento, departamento) || other.departamento == departamento)&&const DeepCollectionEquality().equals(other.codigosPorDia, codigosPorDia)&&const DeepCollectionEquality().equals(other.statusPorDia, statusPorDia)&&const DeepCollectionEquality().equals(other.minutesLatePorDia, minutesLatePorDia)&&(identical(other.minutesLate, minutesLate) || other.minutesLate == minutesLate)&&(identical(other.extraHours, extraHours) || other.extraHours == extraHours)&&(identical(other.extraHoursReales, extraHoursReales) || other.extraHoursReales == extraHoursReales)&&const DeepCollectionEquality().equals(other.horasExtraSemanas, horasExtraSemanas));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is ReporteIncidenciaNominaItem&&(identical(other.id, id) || other.id == id)&&(identical(other.username, username) || other.username == username)&&(identical(other.fullName, fullName) || other.fullName == fullName)&&(identical(other.isPracticante, isPracticante) || other.isPracticante == isPracticante)&&(identical(other.departamento, departamento) || other.departamento == departamento)&&const DeepCollectionEquality().equals(other.codigosPorDia, codigosPorDia)&&const DeepCollectionEquality().equals(other.statusPorDia, statusPorDia)&&const DeepCollectionEquality().equals(other.minutesLatePorDia, minutesLatePorDia)&&(identical(other.minutesLate, minutesLate) || other.minutesLate == minutesLate)&&(identical(other.extraHours, extraHours) || other.extraHours == extraHours)&&(identical(other.extraHoursReales, extraHoursReales) || other.extraHoursReales == extraHoursReales)&&const DeepCollectionEquality().equals(other.horasExtraSemanas, horasExtraSemanas)&&(identical(other.desde, desde) || other.desde == desde)&&(identical(other.hasta, hasta) || other.hasta == hasta)&&(identical(other.cambioAEmpleado, cambioAEmpleado) || other.cambioAEmpleado == cambioAEmpleado));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,id,username,fullName,isPracticante,departamento,const DeepCollectionEquality().hash(codigosPorDia),const DeepCollectionEquality().hash(statusPorDia),const DeepCollectionEquality().hash(minutesLatePorDia),minutesLate,extraHours,extraHoursReales,const DeepCollectionEquality().hash(horasExtraSemanas));
+int get hashCode => Object.hash(runtimeType,id,username,fullName,isPracticante,departamento,const DeepCollectionEquality().hash(codigosPorDia),const DeepCollectionEquality().hash(statusPorDia),const DeepCollectionEquality().hash(minutesLatePorDia),minutesLate,extraHours,extraHoursReales,const DeepCollectionEquality().hash(horasExtraSemanas),desde,hasta,cambioAEmpleado);
 
 @override
 String toString() {
-  return 'ReporteIncidenciaNominaItem(id: $id, username: $username, fullName: $fullName, isPracticante: $isPracticante, departamento: $departamento, codigosPorDia: $codigosPorDia, statusPorDia: $statusPorDia, minutesLatePorDia: $minutesLatePorDia, minutesLate: $minutesLate, extraHours: $extraHours, extraHoursReales: $extraHoursReales, horasExtraSemanas: $horasExtraSemanas)';
+  return 'ReporteIncidenciaNominaItem(id: $id, username: $username, fullName: $fullName, isPracticante: $isPracticante, departamento: $departamento, codigosPorDia: $codigosPorDia, statusPorDia: $statusPorDia, minutesLatePorDia: $minutesLatePorDia, minutesLate: $minutesLate, extraHours: $extraHours, extraHoursReales: $extraHoursReales, horasExtraSemanas: $horasExtraSemanas, desde: $desde, hasta: $hasta, cambioAEmpleado: $cambioAEmpleado)';
 }
 
 
@@ -318,7 +318,7 @@ abstract mixin class $ReporteIncidenciaNominaItemCopyWith<$Res>  {
   factory $ReporteIncidenciaNominaItemCopyWith(ReporteIncidenciaNominaItem value, $Res Function(ReporteIncidenciaNominaItem) _then) = _$ReporteIncidenciaNominaItemCopyWithImpl;
 @useResult
 $Res call({
- int id, String username, String fullName, bool isPracticante, Departamento? departamento, Map<String, String> codigosPorDia, Map<String, String> statusPorDia, Map<String, int> minutesLatePorDia, int minutesLate, double extraHours, double? extraHoursReales, List<HorasExtraSemana> horasExtraSemanas
+ int id, String username, String fullName, bool isPracticante, Departamento? departamento, Map<String, String> codigosPorDia, Map<String, String> statusPorDia, Map<String, int> minutesLatePorDia, int minutesLate, double extraHours, double? extraHoursReales, List<HorasExtraSemana> horasExtraSemanas, DateTime? desde, DateTime? hasta, DateTime? cambioAEmpleado
 });
 
 
@@ -335,7 +335,7 @@ class _$ReporteIncidenciaNominaItemCopyWithImpl<$Res>
 
 /// Create a copy of ReporteIncidenciaNominaItem
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? username = null,Object? fullName = null,Object? isPracticante = null,Object? departamento = freezed,Object? codigosPorDia = null,Object? statusPorDia = null,Object? minutesLatePorDia = null,Object? minutesLate = null,Object? extraHours = null,Object? extraHoursReales = freezed,Object? horasExtraSemanas = null,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? username = null,Object? fullName = null,Object? isPracticante = null,Object? departamento = freezed,Object? codigosPorDia = null,Object? statusPorDia = null,Object? minutesLatePorDia = null,Object? minutesLate = null,Object? extraHours = null,Object? extraHoursReales = freezed,Object? horasExtraSemanas = null,Object? desde = freezed,Object? hasta = freezed,Object? cambioAEmpleado = freezed,}) {
   return _then(ReporteIncidenciaNominaItem(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as int,username: null == username ? _self.username : username // ignore: cast_nullable_to_non_nullable
@@ -349,7 +349,10 @@ as Map<String, int>,minutesLate: null == minutesLate ? _self.minutesLate : minut
 as int,extraHours: null == extraHours ? _self.extraHours : extraHours // ignore: cast_nullable_to_non_nullable
 as double,extraHoursReales: freezed == extraHoursReales ? _self.extraHoursReales : extraHoursReales // ignore: cast_nullable_to_non_nullable
 as double?,horasExtraSemanas: null == horasExtraSemanas ? _self.horasExtraSemanas : horasExtraSemanas // ignore: cast_nullable_to_non_nullable
-as List<HorasExtraSemana>,
+as List<HorasExtraSemana>,desde: freezed == desde ? _self.desde : desde // ignore: cast_nullable_to_non_nullable
+as DateTime?,hasta: freezed == hasta ? _self.hasta : hasta // ignore: cast_nullable_to_non_nullable
+as DateTime?,cambioAEmpleado: freezed == cambioAEmpleado ? _self.cambioAEmpleado : cambioAEmpleado // ignore: cast_nullable_to_non_nullable
+as DateTime?,
   ));
 }
 /// Create a copy of ReporteIncidenciaNominaItem
@@ -446,10 +449,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( int id,  String username,  String fullName,  bool isPracticante,  Departamento? departamento,  Map<String, String> codigosPorDia,  Map<String, String> statusPorDia,  Map<String, int> minutesLatePorDia,  int minutesLate,  double extraHours,  double? extraHoursReales,  List<HorasExtraSemana> horasExtraSemanas)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( int id,  String username,  String fullName,  bool isPracticante,  Departamento? departamento,  Map<String, String> codigosPorDia,  Map<String, String> statusPorDia,  Map<String, int> minutesLatePorDia,  int minutesLate,  double extraHours,  double? extraHoursReales,  List<HorasExtraSemana> horasExtraSemanas,  DateTime? desde,  DateTime? hasta,  DateTime? cambioAEmpleado)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _ReporteIncidenciaNominaItem() when $default != null:
-return $default(_that.id,_that.username,_that.fullName,_that.isPracticante,_that.departamento,_that.codigosPorDia,_that.statusPorDia,_that.minutesLatePorDia,_that.minutesLate,_that.extraHours,_that.extraHoursReales,_that.horasExtraSemanas);case _:
+return $default(_that.id,_that.username,_that.fullName,_that.isPracticante,_that.departamento,_that.codigosPorDia,_that.statusPorDia,_that.minutesLatePorDia,_that.minutesLate,_that.extraHours,_that.extraHoursReales,_that.horasExtraSemanas,_that.desde,_that.hasta,_that.cambioAEmpleado);case _:
   return orElse();
 
 }
@@ -467,10 +470,10 @@ return $default(_that.id,_that.username,_that.fullName,_that.isPracticante,_that
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( int id,  String username,  String fullName,  bool isPracticante,  Departamento? departamento,  Map<String, String> codigosPorDia,  Map<String, String> statusPorDia,  Map<String, int> minutesLatePorDia,  int minutesLate,  double extraHours,  double? extraHoursReales,  List<HorasExtraSemana> horasExtraSemanas)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( int id,  String username,  String fullName,  bool isPracticante,  Departamento? departamento,  Map<String, String> codigosPorDia,  Map<String, String> statusPorDia,  Map<String, int> minutesLatePorDia,  int minutesLate,  double extraHours,  double? extraHoursReales,  List<HorasExtraSemana> horasExtraSemanas,  DateTime? desde,  DateTime? hasta,  DateTime? cambioAEmpleado)  $default,) {final _that = this;
 switch (_that) {
 case _ReporteIncidenciaNominaItem():
-return $default(_that.id,_that.username,_that.fullName,_that.isPracticante,_that.departamento,_that.codigosPorDia,_that.statusPorDia,_that.minutesLatePorDia,_that.minutesLate,_that.extraHours,_that.extraHoursReales,_that.horasExtraSemanas);case _:
+return $default(_that.id,_that.username,_that.fullName,_that.isPracticante,_that.departamento,_that.codigosPorDia,_that.statusPorDia,_that.minutesLatePorDia,_that.minutesLate,_that.extraHours,_that.extraHoursReales,_that.horasExtraSemanas,_that.desde,_that.hasta,_that.cambioAEmpleado);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -487,10 +490,10 @@ return $default(_that.id,_that.username,_that.fullName,_that.isPracticante,_that
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( int id,  String username,  String fullName,  bool isPracticante,  Departamento? departamento,  Map<String, String> codigosPorDia,  Map<String, String> statusPorDia,  Map<String, int> minutesLatePorDia,  int minutesLate,  double extraHours,  double? extraHoursReales,  List<HorasExtraSemana> horasExtraSemanas)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( int id,  String username,  String fullName,  bool isPracticante,  Departamento? departamento,  Map<String, String> codigosPorDia,  Map<String, String> statusPorDia,  Map<String, int> minutesLatePorDia,  int minutesLate,  double extraHours,  double? extraHoursReales,  List<HorasExtraSemana> horasExtraSemanas,  DateTime? desde,  DateTime? hasta,  DateTime? cambioAEmpleado)?  $default,) {final _that = this;
 switch (_that) {
 case _ReporteIncidenciaNominaItem() when $default != null:
-return $default(_that.id,_that.username,_that.fullName,_that.isPracticante,_that.departamento,_that.codigosPorDia,_that.statusPorDia,_that.minutesLatePorDia,_that.minutesLate,_that.extraHours,_that.extraHoursReales,_that.horasExtraSemanas);case _:
+return $default(_that.id,_that.username,_that.fullName,_that.isPracticante,_that.departamento,_that.codigosPorDia,_that.statusPorDia,_that.minutesLatePorDia,_that.minutesLate,_that.extraHours,_that.extraHoursReales,_that.horasExtraSemanas,_that.desde,_that.hasta,_that.cambioAEmpleado);case _:
   return null;
 
 }
@@ -501,8 +504,8 @@ return $default(_that.id,_that.username,_that.fullName,_that.isPracticante,_that
 /// @nodoc
 
 
-class _ReporteIncidenciaNominaItem implements ReporteIncidenciaNominaItem {
-  const _ReporteIncidenciaNominaItem({required this.id, required this.username, required this.fullName, required this.isPracticante, this.departamento, required  Map<String, String> codigosPorDia, required  Map<String, String> statusPorDia, required  Map<String, int> minutesLatePorDia, required this.minutesLate, required this.extraHours, this.extraHoursReales,  List<HorasExtraSemana> horasExtraSemanas = const []}): _codigosPorDia = codigosPorDia,_statusPorDia = statusPorDia,_minutesLatePorDia = minutesLatePorDia,_horasExtraSemanas = horasExtraSemanas;
+class _ReporteIncidenciaNominaItem extends ReporteIncidenciaNominaItem {
+  const _ReporteIncidenciaNominaItem({required this.id, required this.username, required this.fullName, required this.isPracticante, this.departamento, required  Map<String, String> codigosPorDia, required  Map<String, String> statusPorDia, required  Map<String, int> minutesLatePorDia, required this.minutesLate, required this.extraHours, this.extraHoursReales,  List<HorasExtraSemana> horasExtraSemanas = const [], this.desde, this.hasta, this.cambioAEmpleado}): _codigosPorDia = codigosPorDia,_statusPorDia = statusPorDia,_minutesLatePorDia = minutesLatePorDia,_horasExtraSemanas = horasExtraSemanas,super._();
   
 
 @override final  int id;
@@ -541,6 +544,9 @@ class _ReporteIncidenciaNominaItem implements ReporteIncidenciaNominaItem {
   return EqualUnmodifiableListView(_horasExtraSemanas);
 }
 
+@override final  DateTime? desde;
+@override final  DateTime? hasta;
+@override final  DateTime? cambioAEmpleado;
 
 /// Create a copy of ReporteIncidenciaNominaItem
 /// with the given fields replaced by the non-null parameter values.
@@ -552,16 +558,16 @@ _$ReporteIncidenciaNominaItemCopyWith<_ReporteIncidenciaNominaItem> get copyWith
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _ReporteIncidenciaNominaItem&&(identical(other.id, id) || other.id == id)&&(identical(other.username, username) || other.username == username)&&(identical(other.fullName, fullName) || other.fullName == fullName)&&(identical(other.isPracticante, isPracticante) || other.isPracticante == isPracticante)&&(identical(other.departamento, departamento) || other.departamento == departamento)&&const DeepCollectionEquality().equals(other._codigosPorDia, _codigosPorDia)&&const DeepCollectionEquality().equals(other._statusPorDia, _statusPorDia)&&const DeepCollectionEquality().equals(other._minutesLatePorDia, _minutesLatePorDia)&&(identical(other.minutesLate, minutesLate) || other.minutesLate == minutesLate)&&(identical(other.extraHours, extraHours) || other.extraHours == extraHours)&&(identical(other.extraHoursReales, extraHoursReales) || other.extraHoursReales == extraHoursReales)&&const DeepCollectionEquality().equals(other._horasExtraSemanas, _horasExtraSemanas));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is _ReporteIncidenciaNominaItem&&(identical(other.id, id) || other.id == id)&&(identical(other.username, username) || other.username == username)&&(identical(other.fullName, fullName) || other.fullName == fullName)&&(identical(other.isPracticante, isPracticante) || other.isPracticante == isPracticante)&&(identical(other.departamento, departamento) || other.departamento == departamento)&&const DeepCollectionEquality().equals(other._codigosPorDia, _codigosPorDia)&&const DeepCollectionEquality().equals(other._statusPorDia, _statusPorDia)&&const DeepCollectionEquality().equals(other._minutesLatePorDia, _minutesLatePorDia)&&(identical(other.minutesLate, minutesLate) || other.minutesLate == minutesLate)&&(identical(other.extraHours, extraHours) || other.extraHours == extraHours)&&(identical(other.extraHoursReales, extraHoursReales) || other.extraHoursReales == extraHoursReales)&&const DeepCollectionEquality().equals(other._horasExtraSemanas, _horasExtraSemanas)&&(identical(other.desde, desde) || other.desde == desde)&&(identical(other.hasta, hasta) || other.hasta == hasta)&&(identical(other.cambioAEmpleado, cambioAEmpleado) || other.cambioAEmpleado == cambioAEmpleado));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,id,username,fullName,isPracticante,departamento,const DeepCollectionEquality().hash(_codigosPorDia),const DeepCollectionEquality().hash(_statusPorDia),const DeepCollectionEquality().hash(_minutesLatePorDia),minutesLate,extraHours,extraHoursReales,const DeepCollectionEquality().hash(_horasExtraSemanas));
+int get hashCode => Object.hash(runtimeType,id,username,fullName,isPracticante,departamento,const DeepCollectionEquality().hash(_codigosPorDia),const DeepCollectionEquality().hash(_statusPorDia),const DeepCollectionEquality().hash(_minutesLatePorDia),minutesLate,extraHours,extraHoursReales,const DeepCollectionEquality().hash(_horasExtraSemanas),desde,hasta,cambioAEmpleado);
 
 @override
 String toString() {
-  return 'ReporteIncidenciaNominaItem(id: $id, username: $username, fullName: $fullName, isPracticante: $isPracticante, departamento: $departamento, codigosPorDia: $codigosPorDia, statusPorDia: $statusPorDia, minutesLatePorDia: $minutesLatePorDia, minutesLate: $minutesLate, extraHours: $extraHours, extraHoursReales: $extraHoursReales, horasExtraSemanas: $horasExtraSemanas)';
+  return 'ReporteIncidenciaNominaItem(id: $id, username: $username, fullName: $fullName, isPracticante: $isPracticante, departamento: $departamento, codigosPorDia: $codigosPorDia, statusPorDia: $statusPorDia, minutesLatePorDia: $minutesLatePorDia, minutesLate: $minutesLate, extraHours: $extraHours, extraHoursReales: $extraHoursReales, horasExtraSemanas: $horasExtraSemanas, desde: $desde, hasta: $hasta, cambioAEmpleado: $cambioAEmpleado)';
 }
 
 
@@ -572,7 +578,7 @@ abstract mixin class _$ReporteIncidenciaNominaItemCopyWith<$Res> implements $Rep
   factory _$ReporteIncidenciaNominaItemCopyWith(_ReporteIncidenciaNominaItem value, $Res Function(_ReporteIncidenciaNominaItem) _then) = __$ReporteIncidenciaNominaItemCopyWithImpl;
 @override @useResult
 $Res call({
- int id, String username, String fullName, bool isPracticante, Departamento? departamento, Map<String, String> codigosPorDia, Map<String, String> statusPorDia, Map<String, int> minutesLatePorDia, int minutesLate, double extraHours, double? extraHoursReales, List<HorasExtraSemana> horasExtraSemanas
+ int id, String username, String fullName, bool isPracticante, Departamento? departamento, Map<String, String> codigosPorDia, Map<String, String> statusPorDia, Map<String, int> minutesLatePorDia, int minutesLate, double extraHours, double? extraHoursReales, List<HorasExtraSemana> horasExtraSemanas, DateTime? desde, DateTime? hasta, DateTime? cambioAEmpleado
 });
 
 
@@ -589,7 +595,7 @@ class __$ReporteIncidenciaNominaItemCopyWithImpl<$Res>
 
 /// Create a copy of ReporteIncidenciaNominaItem
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? id = null,Object? username = null,Object? fullName = null,Object? isPracticante = null,Object? departamento = freezed,Object? codigosPorDia = null,Object? statusPorDia = null,Object? minutesLatePorDia = null,Object? minutesLate = null,Object? extraHours = null,Object? extraHoursReales = freezed,Object? horasExtraSemanas = null,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? id = null,Object? username = null,Object? fullName = null,Object? isPracticante = null,Object? departamento = freezed,Object? codigosPorDia = null,Object? statusPorDia = null,Object? minutesLatePorDia = null,Object? minutesLate = null,Object? extraHours = null,Object? extraHoursReales = freezed,Object? horasExtraSemanas = null,Object? desde = freezed,Object? hasta = freezed,Object? cambioAEmpleado = freezed,}) {
   return _then(_ReporteIncidenciaNominaItem(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as int,username: null == username ? _self.username : username // ignore: cast_nullable_to_non_nullable
@@ -603,7 +609,10 @@ as Map<String, int>,minutesLate: null == minutesLate ? _self.minutesLate : minut
 as int,extraHours: null == extraHours ? _self.extraHours : extraHours // ignore: cast_nullable_to_non_nullable
 as double,extraHoursReales: freezed == extraHoursReales ? _self.extraHoursReales : extraHoursReales // ignore: cast_nullable_to_non_nullable
 as double?,horasExtraSemanas: null == horasExtraSemanas ? _self._horasExtraSemanas : horasExtraSemanas // ignore: cast_nullable_to_non_nullable
-as List<HorasExtraSemana>,
+as List<HorasExtraSemana>,desde: freezed == desde ? _self.desde : desde // ignore: cast_nullable_to_non_nullable
+as DateTime?,hasta: freezed == hasta ? _self.hasta : hasta // ignore: cast_nullable_to_non_nullable
+as DateTime?,cambioAEmpleado: freezed == cambioAEmpleado ? _self.cambioAEmpleado : cambioAEmpleado // ignore: cast_nullable_to_non_nullable
+as DateTime?,
   ));
 }
 

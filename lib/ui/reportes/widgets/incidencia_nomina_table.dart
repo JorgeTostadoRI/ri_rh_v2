@@ -20,6 +20,11 @@ double? get _margenMovil => esNavegadorMovil ? 12 : null;
 Widget _nombreMovil(Widget nombre) =>
     esNavegadorMovil ? SizedBox(width: _anchoNombreMovil, child: nombre) : nombre;
 
+/// Nota bajo el nombre de quien pasó de practicante a empleado, en sus dos
+/// filas de la semana del cambio.
+String textoCambioAEmpleado(DateTime fecha) =>
+    'Pasó a empleado el ${DateFormat("EEEE d 'de' MMMM", 'es_ES').format(fecha)}';
+
 class IncidenciaNominaTable extends StatelessWidget {
   final List<DateTime> dates;
   final List<ReporteIncidenciaNominaItem> items;
@@ -64,11 +69,25 @@ class IncidenciaNominaTable extends StatelessWidget {
           color: WidgetStateProperty.resolveWith<Color?>((states) => rowColor(index)),
           cells: [
             DataCell(
-              _nombreMovil(Text(
-                item.fullName,
-                style: textTheme.headlineSmall?.copyWith(fontSize: 14),
-                maxLines: esNavegadorMovil ? 3 : null,
-                overflow: esNavegadorMovil ? TextOverflow.ellipsis : null,
+              _nombreMovil(Column(
+                mainAxisSize: .min,
+                mainAxisAlignment: .center,
+                crossAxisAlignment: .start,
+                children: [
+                  Text(
+                    item.fullName,
+                    style: textTheme.headlineSmall?.copyWith(fontSize: 14),
+                    maxLines: esNavegadorMovil ? (item.cambioAEmpleado != null ? 2 : 3) : null,
+                    overflow: esNavegadorMovil ? TextOverflow.ellipsis : null,
+                  ),
+                  if (item.cambioAEmpleado != null)
+                    Text(
+                      textoCambioAEmpleado(item.cambioAEmpleado!),
+                      style: TextStyle(fontSize: 11, color: context.rh.etiquetaSuave),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                ],
               )),
             ),
           ],
@@ -123,9 +142,11 @@ class IncidenciaNominaTable extends StatelessWidget {
               // deshabilitar la celda.
               final statusActual = _parseStatus(item.statusPorDia[dayKey]) ?? AsistenciaStatus.absent;
 
+              // Practicante que pasó a empleado: cada fila solo corrige sus
+              // días (los de la otra fila, y su "B", no).
               return DataCell(
                 InkWell(
-                  onTap: onEditCodigo == null
+                  onTap: onEditCodigo == null || !item.esDeEstaFila(fecha)
                       ? null
                       : () => onEditCodigo!(item.id, fecha, statusActual, minutosActual),
                   child: _CodigoChip(codigo: codigo),
@@ -140,7 +161,7 @@ class IncidenciaNominaTable extends StatelessWidget {
                     '${item.minutesLate} min',
                     style: TextStyle(color: context.rh.error, fontWeight: .w700),
                   ),
-                  if (_puedeEditarAgregados && onEditMinutosRetardo != null)
+                  if (_puedeEditarAgregados && onEditMinutosRetardo != null && item.esDeEstaFila(dates.first))
                     IconButton(
                       icon: Icon(LucideIcons.pencil, size: 14),
                       onPressed: () => onEditMinutosRetardo!(item.id, dates.first, item.minutesLate),
@@ -153,7 +174,7 @@ class IncidenciaNominaTable extends StatelessWidget {
                 mainAxisSize: .min,
                 children: [
                   HorasExtraCelda(item: item),
-                  if (_puedeEditarAgregados && onEditHorasExtra != null)
+                  if (_puedeEditarAgregados && onEditHorasExtra != null && item.esDeEstaFila(dates.first))
                     IconButton(
                       icon: Icon(LucideIcons.pencil, size: 14),
                       onPressed: () => onEditHorasExtra!(

@@ -46,7 +46,24 @@ abstract class ReporteIncidenciaNominaItem with _$ReporteIncidenciaNominaItem {
     double? extraHoursReales,
     // Detalle por semana: qué hizo, qué sale en el reporte y qué se guarda.
     @Default([]) List<HorasExtraSemana> horasExtraSemanas,
+    // Practicante que pasó a empleado: la semana del cambio sale en dos
+    // filas (una en cada lista) y cada una solo tiene sus días, de `desde` a
+    // `hasta` (null = sin límite). `cambioAEmpleado` es su primer día como
+    // empleado.
+    DateTime? desde,
+    DateTime? hasta,
+    DateTime? cambioAEmpleado,
   }) = _ReporteIncidenciaNominaItem;
+
+  const ReporteIncidenciaNominaItem._();
+
+  /// Si `fecha` es de esta fila (y por lo tanto se puede corregir aquí).
+  bool esDeEstaFila(DateTime fecha) {
+    final dia = DateTime(fecha.year, fecha.month, fecha.day);
+    if (desde != null && dia.isBefore(DateTime(desde!.year, desde!.month, desde!.day))) return false;
+    if (hasta != null && dia.isAfter(DateTime(hasta!.year, hasta!.month, hasta!.day))) return false;
+    return true;
+  }
 
   factory ReporteIncidenciaNominaItem.fromApiModel(
     ReporteIncidenciaNominaResponseItem model, {
@@ -92,6 +109,9 @@ abstract class ReporteIncidenciaNominaItem with _$ReporteIncidenciaNominaItem {
       extraHours: model.extraHours,
       extraHoursReales: model.extraHoursReales,
       horasExtraSemanas: model.horasExtraSemanas,
+      desde: model.desde,
+      hasta: model.hasta,
+      cambioAEmpleado: model.cambioAEmpleado,
     );
   }
 }
