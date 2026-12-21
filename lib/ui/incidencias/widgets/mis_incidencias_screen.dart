@@ -1,8 +1,10 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:ri_rh_v2/domain/models/incidencias/incidencia.dart';
+import 'package:ri_rh_v2/routing/routes.dart';
 import 'package:ri_rh_v2/ui/core/themes/app_theme_provider.dart';
 import 'package:ri_rh_v2/ui/core/ui/color_icon.dart';
 import 'package:ri_rh_v2/ui/core/ui/page_header.dart';
@@ -77,8 +79,16 @@ class _MisIncidenciasScreenState extends State<MisIncidenciasScreen> {
     // para consultar; registrar una incidencia siempre exige huella (o video
     // si es remoto), ver IncidenciaForm.
     final isAuthenticated = await _viewmodel.isAuthenticated;
-    final requiresFingerprint = !isAuthenticated || _viewmodel.scannerAvailable;
     if (!mounted) return;
+    // En el navegador nunca hay lector: sin sesion (ej. llego desde la
+    // campanita de Proyectos, que abre otra pestaña sin la sesion de RH) se
+    // pide iniciar sesion y se regresa aqui, en vez del aviso de que no hay
+    // escaner. La app de Windows (checador) sigue con la huella.
+    if (kIsWeb && !isAuthenticated) {
+      context.go(Routes.loginRegresandoA(Routes.misIncidencias));
+      return;
+    }
+    final requiresFingerprint = !isAuthenticated || _viewmodel.scannerAvailable;
 
     if (requiresFingerprint) {
       final authenticated = await showDialog<Result<bool>>(

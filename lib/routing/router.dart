@@ -96,6 +96,7 @@ GoRouter router(AuthRepository authRepository) => GoRouter(
                 log: context.read(),
                 authRepository: context.read(),
               ),
+              destino: _destinoTrasLogin(state.uri.queryParameters['from']),
             );
           }
         ),
@@ -565,15 +566,15 @@ Future<String?> _redirect(BuildContext context, GoRouterState state) async {
   // redirect if the user is not logged in and trying to access a protected route
   if (!loggedIn) {
     if (_requiresLogin(state.uri.toString())) {
-      return Routes.login;
+      return _loginRegresandoA(state.uri);
     }
     return null;
   }
 
   // if the user is logged in but still on the login page, send them to
-  // the home page
+  // the home page -- or back to the link they opened without a session
   if (loggingIn) {
-    return Routes.home;
+    return _destinoTrasLogin(state.uri.queryParameters['from']) ?? Routes.home;
   }
 
   if (_requiresRole(state.uri.toString()) && !isRH) {
@@ -582,6 +583,28 @@ Future<String?> _redirect(BuildContext context, GoRouterState state) async {
 
   // no need to redirect at all
   return null;
+}
+
+/// El login, recordando a donde iba si abrio sin sesion el enlace de una
+/// incidencia por revisar (ej. desde la campanita de Proyectos), para
+/// regresarlo ahi al iniciar sesion. Cualquier otra ruta, al login como
+/// siempre (y de ahi a Inicio). Mis incidencias no pasa por aqui: no pide
+/// sesion en el router (el checador entra con huella); su pantalla manda al
+/// login cuando se abre sin sesion en el navegador.
+String _loginRegresandoA(Uri uri) {
+  if (_destinoTrasLogin(uri.toString()) == null) return Routes.login;
+  return Routes.loginRegresandoA(uri.toString());
+}
+
+/// `from` solo si es el enlace de Incidencias por revisar o de Mis
+/// incidencias de esta misma app -- nunca otra direccion, para que el login
+/// no sirva para mandar a nadie a un sitio ajeno.
+String? _destinoTrasLogin(String? from) {
+  if (from == null || !from.startsWith('/') || from.startsWith('//')) return null;
+  final uri = Uri.tryParse(from);
+  if (uri == null || uri.hasScheme || uri.hasAuthority) return null;
+  if (uri.path != Routes.pendingIncidencias && uri.path != Routes.misIncidencias) return null;
+  return from;
 }
 
 bool _requiresLogin(String location) {
@@ -594,6 +617,10 @@ bool _requiresLogin(String location) {
   if (path.startsWith(Routes.evaluacionPracticantePublica)) return false;
 
   if (path == Routes.home) return true;
+  // Incidencias por revisar: sin sesion no hay nada que mostrar (la abre la
+  // campanita de Proyectos en otra pestaña, sin la sesion de RH). El resto
+  // de incidencias sigue sin pedirla: el checador entra con huella.
+  if (path.startsWith(Routes.pendingIncidencias)) return true;
   if (path.startsWith(Routes.empleados)) return true;
   if (path.startsWith(Routes.practicantes)) return true;
   if (path.startsWith(Routes.reportes)) return true;
