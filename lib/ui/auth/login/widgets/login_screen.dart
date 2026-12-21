@@ -19,9 +19,15 @@ class LoginScreen extends StatefulWidget {
   const LoginScreen({
     super.key,
     required this.viewmodel,
+    this.destino,
   });
 
   final LoginViewmodel viewmodel;
+
+  /// A donde regresa al iniciar sesion, en vez de Inicio. Hoy solo el enlace
+  /// de una incidencia por revisar que se abrio sin sesion (ej. desde la
+  /// campanita de Proyectos); el router ya lo valido.
+  final String? destino;
 
   @override
   State<LoginScreen> createState() => _LoginScreenState();
@@ -37,7 +43,7 @@ class _LoginScreenState extends State<LoginScreen> {
     if (widget.viewmodel.login.completed) {
       widget.viewmodel.login.clearResult();
       context.read<NotificationViewmodel>().load.execute(); // refresh notification count
-      context.go(Routes.home);
+      context.go(widget.destino ?? Routes.home);
     }
 
     if (widget.viewmodel.login.error) {
@@ -120,6 +126,13 @@ class _LoginScreenState extends State<LoginScreen> {
                       style: textTheme.labelLarge,
                     ),
                     const SizedBox(height: 36),
+                    if (widget.destino != null) ...[
+                      SizedBox(
+                        width: movil ? double.infinity : 400,
+                        child: const _AvisoIncidenciaSinSesion(),
+                      ),
+                      const SizedBox(height: 20),
+                    ],
                     SizedBox(
                       // En celular ocupa el ancho disponible (400 no cabe).
                       width: movil ? double.infinity : 400,
@@ -200,5 +213,39 @@ class _LoginScreenState extends State<LoginScreen> {
         _password.text,
       ));
     }
+  }
+}
+
+/// Por que se le pide iniciar sesion a quien abrio el enlace de una
+/// incidencia por revisar: la sesion de Recursos Humanos es aparte de la de
+/// los otros sistemas.
+class _AvisoIncidenciaSinSesion extends StatelessWidget {
+  const _AvisoIncidenciaSinSesion();
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+      decoration: BoxDecoration(
+        color: context.rh.segun(claro: const Color.fromARGB(255, 250, 231, 207), oscuro: const Color(0xFF2E2116)),
+        border: Border.fromBorderSide(BorderSide(
+          color: context.rh.segun(claro: const Color(0xFFF5CFA0), oscuro: const Color(0xFF5A3F22)),
+          width: 0.8,
+        )),
+        borderRadius: BorderRadius.circular(12),
+      ),
+      child: Row(
+        spacing: 12,
+        children: [
+          const Icon(LucideIcons.info, color: primaryColor),
+          Expanded(
+            child: Text(
+              'Para revisar la incidencia que abriste necesitas iniciar sesión en Recursos Humanos.',
+              style: TextTheme.of(context).bodyMedium,
+            ),
+          ),
+        ],
+      ),
+    );
   }
 }
