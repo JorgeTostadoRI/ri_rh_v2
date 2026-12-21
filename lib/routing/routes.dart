@@ -66,4 +66,9 @@ abstract final class Routes {
         'volver': pestanaFaltas,
       }).toString();
   static String evaluacionPracticanteOfToken(String token) => '$evaluacionPracticante/$token';
+  /// El login, para regresar a `destino` al iniciar sesion (ver
+  /// router.dart::_destinoTrasLogin, que solo acepta Incidencias por revisar
+  /// y Mis incidencias).
+  static String loginRegresandoA(String destino) =>
+      Uri(path: login, queryParameters: {'from': destino}).toString();
 }

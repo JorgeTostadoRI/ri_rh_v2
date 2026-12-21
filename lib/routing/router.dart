@@ -588,20 +588,22 @@ Future<String?> _redirect(BuildContext context, GoRouterState state) async {
 /// El login, recordando a donde iba si abrio sin sesion el enlace de una
 /// incidencia por revisar (ej. desde la campanita de Proyectos), para
 /// regresarlo ahi al iniciar sesion. Cualquier otra ruta, al login como
-/// siempre (y de ahi a Inicio).
+/// siempre (y de ahi a Inicio). Mis incidencias no pasa por aqui: no pide
+/// sesion en el router (el checador entra con huella); su pantalla manda al
+/// login cuando se abre sin sesion en el navegador.
 String _loginRegresandoA(Uri uri) {
   if (_destinoTrasLogin(uri.toString()) == null) return Routes.login;
-  return Uri(path: Routes.login, queryParameters: {'from': uri.toString()}).toString();
+  return Routes.loginRegresandoA(uri.toString());
 }
 
-/// `from` solo si es el enlace de incidencias por revisar de esta misma app
-/// -- nunca otra direccion, para que el login no sirva para mandar a nadie
-/// a un sitio ajeno.
+/// `from` solo si es el enlace de Incidencias por revisar o de Mis
+/// incidencias de esta misma app -- nunca otra direccion, para que el login
+/// no sirva para mandar a nadie a un sitio ajeno.
 String? _destinoTrasLogin(String? from) {
   if (from == null || !from.startsWith('/') || from.startsWith('//')) return null;
   final uri = Uri.tryParse(from);
   if (uri == null || uri.hasScheme || uri.hasAuthority) return null;
-  if (uri.path != Routes.pendingIncidencias) return null;
+  if (uri.path != Routes.pendingIncidencias && uri.path != Routes.misIncidencias) return null;
   return from;
 }
 

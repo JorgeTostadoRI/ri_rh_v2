@@ -24,8 +24,8 @@ class LoginScreen extends StatefulWidget {
 
   final LoginViewmodel viewmodel;
 
-  /// A donde regresa al iniciar sesion, en vez de Inicio. Hoy solo el enlace
-  /// de una incidencia por revisar que se abrio sin sesion (ej. desde la
+  /// A donde regresa al iniciar sesion, en vez de Inicio: Incidencias por
+  /// revisar o Mis incidencias que se abrieron sin sesion (ej. desde la
   /// campanita de Proyectos); el router ya lo valido.
   final String? destino;
 
@@ -129,7 +129,9 @@ class _LoginScreenState extends State<LoginScreen> {
                     if (widget.destino != null) ...[
                       SizedBox(
                         width: movil ? double.infinity : 400,
-                        child: const _AvisoIncidenciaSinSesion(),
+                        child: _AvisoIncidenciaSinSesion(
+                          misIncidencias: Uri.parse(widget.destino!).path == Routes.misIncidencias,
+                        ),
                       ),
                       const SizedBox(height: 20),
                     ],
@@ -217,10 +219,12 @@ class _LoginScreenState extends State<LoginScreen> {
 }
 
 /// Por que se le pide iniciar sesion a quien abrio el enlace de una
-/// incidencia por revisar: la sesion de Recursos Humanos es aparte de la de
-/// los otros sistemas.
+/// incidencia por revisar o de Mis incidencias: la sesion de Recursos
+/// Humanos es aparte de la de los otros sistemas.
 class _AvisoIncidenciaSinSesion extends StatelessWidget {
-  const _AvisoIncidenciaSinSesion();
+  const _AvisoIncidenciaSinSesion({required this.misIncidencias});
+
+  final bool misIncidencias;
 
   @override
   Widget build(BuildContext context) {
@@ -240,7 +244,9 @@ class _AvisoIncidenciaSinSesion extends StatelessWidget {
           const Icon(LucideIcons.info, color: primaryColor),
           Expanded(
             child: Text(
-              'Para revisar la incidencia que abriste necesitas iniciar sesión en Recursos Humanos.',
+              misIncidencias
+                  ? 'Para ver tus incidencias necesitas iniciar sesión en Recursos Humanos.'
+                  : 'Para revisar la incidencia que abriste necesitas iniciar sesión en Recursos Humanos.',
               style: TextTheme.of(context).bodyMedium,
             ),
           ),
