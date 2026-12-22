@@ -217,9 +217,9 @@ class _IncidenciaNominaReportViewState extends State<IncidenciaNominaReportView>
                     iconColor: primaryColor,
                   ),
                   onPressed: () async {
-                    final today = DateTime.now();
-                    // Se deja elegir/editar cualquier dia de la semana en
-                    // curso (hasta el domingo) sin importar que dia sea hoy
+                    // Se deja elegir/editar cualquier dia de la semana de
+                    // nomina en curso (hasta el domingo, o el miercoles en
+                    // las de jueves a miercoles) sin importar que dia sea hoy
                     // -- RH quiere poder ir adelantando correcciones de dias
                     // que todavia no pasan (ej. marcar un permiso del
                     // viernes desde el jueves). El backend ya soporta crear
@@ -227,7 +227,7 @@ class _IncidenciaNominaReportViewState extends State<IncidenciaNominaReportView>
                     // todavia (ver AsistenciaCorreccionRequestSerializer /
                     // get_or_create en views/reportes.py::patch), asi que
                     // el unico bloqueo era este selector.
-                    final lastDate = today.add(Duration(days: DateTime.sunday - today.weekday));
+                    final lastDate = widget.viewmodel.ultimoDiaElegible;
                     final selection = await showDateRangePicker(
                       context: context,
                       firstDate: DateTime(2026, 01, 01),

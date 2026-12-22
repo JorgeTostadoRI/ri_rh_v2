@@ -5,6 +5,7 @@ import 'package:ri_rh_v2/domain/models/reportes/horas_extra_semana.dart';
 import 'package:ri_rh_v2/domain/models/reportes/observaciones_nomina.dart';
 import 'package:ri_rh_v2/domain/models/reportes/reporte_asistencia.dart';
 import 'package:ri_rh_v2/domain/models/reportes/reporte_incidencia_nomina.dart';
+import 'package:ri_rh_v2/domain/models/reportes/semana_nomina.dart';
 import 'package:ri_rh_v2/domain/models/user/user.dart';
 import 'package:ri_rh_v2/utils/date.dart';
 import 'package:ri_rh_v2/utils/datetime_extensions.dart';
@@ -85,7 +86,23 @@ class ReportesRepositoryLocal extends ReportesRepository {
         ),
     ];
 
-    return Result.ok(ReporteIncidenciaNomina(dates: dates, items: items));
+    // Semana de nomina como la manda el backend; en modo local siempre de
+    // lunes a domingo (el cambio a jueves-miercoles lo decide el backend).
+    final lunes = _lunes(start);
+    final domingo = lunes.add(const Duration(days: 6));
+    final hoy = _lunes(DateTime.now());
+    return Result.ok(ReporteIncidenciaNomina(
+      dates: dates,
+      items: items,
+      semana: end.isAfter(domingo)
+          ? null
+          : SemanaNomina(
+              inicio: lunes,
+              fin: domingo,
+              completa: start == lunes && !end.isBefore(lunes.add(const Duration(days: 4))),
+            ),
+      semanaActualFin: hoy.add(const Duration(days: 6)),
+    ));
   }
 
   @override

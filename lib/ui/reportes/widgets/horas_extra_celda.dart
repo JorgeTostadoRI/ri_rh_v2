@@ -109,7 +109,8 @@ class _Semana extends StatelessWidget {
 
   final HorasExtraSemana semana;
 
-  static const _dias = ['L', 'M', 'M', 'J', 'V', 'S', 'D'];
+  // Letra de cada día por su DateTime.weekday (1 = lunes ... 7 = domingo).
+  static const _letras = ['L', 'M', 'M', 'J', 'V', 'S', 'D'];
   // Para que la tabla quepa en celular se desliza de lado.
   static const double _ancho = 560;
 
@@ -121,8 +122,17 @@ class _Semana extends StatelessWidget {
   Widget build(BuildContext context) {
     final dia = DateFormat('dd/MM/yyyy');
     // Por calendario y no sumando 24 h, por si un cambio de horario cae en
-    // la semana.
-    final domingo = DateTime(semana.semana.year, semana.semana.month, semana.semana.day + 6);
+    // la semana. La semana puede empezar en lunes o en jueves, y la última de
+    // lunes a domingo acaba antes (ver HorasExtraSemana.hasta): se muestran
+    // sus días en su orden.
+    final inicio = DateTime(semana.semana.year, semana.semana.month, semana.semana.day);
+    final hasta = semana.hasta ?? DateTime(inicio.year, inicio.month, inicio.day + 6);
+    final fin = DateTime(hasta.year, hasta.month, hasta.day);
+    final fechas = [
+      for (var d = inicio; !d.isAfter(fin); d = DateTime(d.year, d.month, d.day + 1)) d,
+    ];
+    // Posición de cada día en las listas de horas (0 = lunes ... 6 = domingo).
+    int indice(DateTime fecha) => fecha.weekday - DateTime.monday;
 
     Widget celda(String texto, {bool fuerte = false, bool cambio = false, bool izquierda = false}) => Padding(
       padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 8),
@@ -142,8 +152,11 @@ class _Semana extends StatelessWidget {
     TableRow renglon(String titulo, List<double> horas, {bool marcarCambios = false}) => TableRow(
       children: [
         celda(titulo, izquierda: true),
-        for (var i = 0; i < 7; i++)
-          celda(sinUnidad(horas[i]), cambio: marcarCambios && horas[i] != semana.reales[i]),
+        for (final fecha in fechas)
+          celda(
+            sinUnidad(horas[indice(fecha)]),
+            cambio: marcarCambios && horas[indice(fecha)] != semana.reales[indice(fecha)],
+          ),
         celda(_total(_suma(horas)), fuerte: true),
       ],
     );
@@ -153,7 +166,7 @@ class _Semana extends StatelessWidget {
       spacing: 8,
       children: [
         Text(
-          'Semana del ${dia.format(semana.semana)} al ${dia.format(domingo)}',
+          'Semana del ${dia.format(inicio)} al ${dia.format(fin)}',
           style: TextTheme.of(context).titleSmall,
         ),
         SingleChildScrollView(
@@ -163,12 +176,12 @@ class _Semana extends StatelessWidget {
             child: Table(
               border: TableBorder.all(color: context.rh.etiquetaSuave.withValues(alpha: 0.5)),
               defaultVerticalAlignment: TableCellVerticalAlignment.middle,
-              columnWidths: const {0: FlexColumnWidth(3), 8: FlexColumnWidth(1.6)},
+              columnWidths: {0: const FlexColumnWidth(3), fechas.length + 1: const FlexColumnWidth(1.6)},
               children: [
                 TableRow(
                   children: [
                     celda(''),
-                    for (final letra in _dias) celda(letra, fuerte: true),
+                    for (final fecha in fechas) celda(_letras[indice(fecha)], fuerte: true),
                     celda('Total', fuerte: true),
                   ],
                 ),

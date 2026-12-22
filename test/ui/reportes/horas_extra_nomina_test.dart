@@ -93,6 +93,13 @@ void main() {
     expect((semana.saldoAnterior, semana.saldo), (0, 5));
   });
 
+  test('lee hasta qué día va la semana de horas extra', () {
+    expect(_delJson(_json()).horasExtraSemanas.single.hasta, isNull);
+    final json = _json();
+    ((json['horas_extra_semanas']! as List).single as Map)['hasta'] = '2026-12-30';
+    expect(_delJson(json).horasExtraSemanas.single.hasta, DateTime(2026, 12, 30));
+  });
+
   test('sigue funcionando si el backend todavía no manda el detalle', () {
     final item = _delJson(_json(conDetalle: false));
     expect((item.extraHours, item.extraHoursReales), (13, null));
@@ -160,6 +167,44 @@ void main() {
       expect(en('Estas horas se pagan en el PDF de la semana siguiente.'), findsOneWidget);
     });
   }
+
+  testWidgets('semana de jueves a miércoles: los días en su orden; la del 28 solo hasta el miércoles 30', (tester) async {
+    await _mostrar(tester, _item(extra: 7, reales: 7, semanas: [
+      HorasExtraSemana(
+        semana: DateTime(2026, 12, 28),
+        hasta: DateTime(2026, 12, 30),
+        saldoAnterior: 0,
+        reales: const [3, 0, 0, 0, 0, 0, 0],
+        reporte: const [3, 0, 0, 0, 0, 0, 0],
+        saldo: 0,
+      ),
+      HorasExtraSemana(
+        semana: DateTime(2026, 12, 31),
+        hasta: DateTime(2027, 1, 6),
+        saldoAnterior: 0,
+        // Por día de la semana (0 = lunes): jueves 31 y lunes 4 de enero.
+        reales: const [2, 0, 0, 2, 0, 0, 0],
+        reporte: const [2, 0, 0, 2, 0, 0, 0],
+        saldo: 0,
+      ),
+    ]));
+    await tester.tap(find.text('7 h'));
+    await tester.pumpAndSettle();
+
+    final tablas = find.descendant(of: find.byType(AlertDialog), matching: find.byType(Table));
+    List<String> fila(int tabla, int renglon) => [
+      for (final celda in tester.widget<Table>(tablas.at(tabla)).children[renglon].children)
+        ((celda as Padding).child! as Text).data!,
+    ];
+
+    expect(find.text('Semana del 28/12/2026 al 30/12/2026'), findsOneWidget);
+    expect(fila(0, 0), ['', 'L', 'M', 'M', 'Total']);
+    expect(fila(0, 1), ['Hizo', '3', '', '', '3 h']);
+
+    expect(find.text('Semana del 31/12/2026 al 06/01/2027'), findsOneWidget);
+    expect(fila(1, 0), ['', 'J', 'V', 'S', 'D', 'L', 'M', 'M', 'Total']);
+    expect(fila(1, 1), ['Hizo', '2', '', '', '', '2', '', '', '4 h']);
+  });
 
   testWidgets('el lápiz edita las horas que hizo, no las del reporte', (tester) async {
     double? editar;

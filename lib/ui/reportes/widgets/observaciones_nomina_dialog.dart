@@ -11,12 +11,14 @@ import 'package:ri_rh_v2/utils/result.dart';
 const maxCaracteresObservaciones = 5000;
 
 /// "Semana del 7 al 13 de diciembre" (o "del 28 de diciembre al 3 de
-/// enero" si cambia de mes).
-String tituloSemana(DateTime lunes) {
-  final domingo = lunes.add(const Duration(days: 6));
+/// enero" si cambia de mes). [inicio] es el primer dia de la semana de
+/// nomina: lunes, o jueves desde el cambio ("del 31 de diciembre al 6 de
+/// enero").
+String tituloSemana(DateTime inicio) {
+  final fin = inicio.add(const Duration(days: 6));
   final diaMes = DateFormat("d 'de' MMMM", 'es_ES');
-  final inicio = lunes.month == domingo.month ? '${lunes.day}' : diaMes.format(lunes);
-  return 'Semana del $inicio al ${diaMes.format(domingo)}';
+  final desde = inicio.month == fin.month ? '${inicio.day}' : diaMes.format(inicio);
+  return 'Semana del $desde al ${diaMes.format(fin)}';
 }
 
 /// Botón "Observaciones" de la barra de Incidencias para nómina: abre la

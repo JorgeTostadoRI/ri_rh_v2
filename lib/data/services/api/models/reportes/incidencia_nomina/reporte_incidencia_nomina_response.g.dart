@@ -18,6 +18,12 @@ _ReporteIncidenciaNominaResponse _$ReporteIncidenciaNominaResponseFromJson(
         ),
       )
       .toList(),
+  semanaNomina: json['semana_nomina'] == null
+      ? null
+      : SemanaNomina.fromJson(json['semana_nomina'] as Map<String, dynamic>),
+  semanaActualFin: json['semana_actual_fin'] == null
+      ? null
+      : DateTime.parse(json['semana_actual_fin'] as String),
 );
 
 Map<String, dynamic> _$ReporteIncidenciaNominaResponseToJson(
@@ -26,6 +32,8 @@ Map<String, dynamic> _$ReporteIncidenciaNominaResponseToJson(
   'start_date': instance.startDate.toIso8601String(),
   'end_date': instance.endDate.toIso8601String(),
   'items': instance.items,
+  'semana_nomina': instance.semanaNomina,
+  'semana_actual_fin': instance.semanaActualFin?.toIso8601String(),
 };
 
 _ReporteIncidenciaNominaResponseItem

@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:intl/date_symbol_data_local.dart';
@@ -9,12 +11,27 @@ import 'package:ri_rh_v2/data/services/logger/app_logger.dart';
 import 'package:ri_rh_v2/domain/models/reportes/observaciones_nomina.dart';
 import 'package:ri_rh_v2/domain/models/reportes/reporte_asistencia.dart';
 import 'package:ri_rh_v2/domain/models/reportes/reporte_incidencia_nomina.dart';
+import 'package:ri_rh_v2/domain/models/reportes/semana_nomina.dart';
 import 'package:ri_rh_v2/ui/core/themes/app_theme_provider.dart';
 import 'package:ri_rh_v2/ui/reportes/viewmodels/reporte_incidencia_nomina_viewmodel.dart';
 import 'package:ri_rh_v2/ui/reportes/widgets/observaciones_nomina_dialog.dart';
 import 'package:ri_rh_v2/utils/result.dart';
 
 final _lunes = DateTime(2026, 12, 7);
+
+/// Semana de nómina del rango como la manda el backend antes del cambio a
+/// jueves-miércoles: de lunes a domingo, completa desde el lunes hasta al
+/// menos el viernes; null si el rango abarca más de una.
+SemanaNomina? _semanaDeLunes(DateTime start, DateTime end) {
+  final lunes = DateTime(start.year, start.month, start.day - (start.weekday - DateTime.monday));
+  final domingo = lunes.add(const Duration(days: 6));
+  if (end.isAfter(domingo)) return null;
+  return SemanaNomina(
+    inicio: lunes,
+    fin: domingo,
+    completa: start == lunes && !end.isBefore(lunes.add(const Duration(days: 4))),
+  );
+}
 
 class _Repo extends ReportesRepository {
   _Repo(this.observaciones);
@@ -23,10 +40,21 @@ class _Repo extends ReportesRepository {
   final guardados = <String>[];
   bool yaEnviado = false;
   bool fallarAlCargar = false;
+  SemanaNomina? Function(DateTime start, DateTime end) semanaDe = _semanaDeLunes;
+  DateTime? semanaActualFin;
+  // Si no es null, el reporte no responde hasta que se complete.
+  Completer<void>? pausa;
 
   @override
-  Future<Result<ReporteIncidenciaNomina>> getReporteIncidenciaNomina(DateTime start, DateTime end) async =>
-      Result.ok(ReporteIncidenciaNomina(dates: [start], items: []));
+  Future<Result<ReporteIncidenciaNomina>> getReporteIncidenciaNomina(DateTime start, DateTime end) async {
+    await pausa?.future;
+    return Result.ok(ReporteIncidenciaNomina(
+      dates: [start],
+      items: [],
+      semana: semanaDe(start, end),
+      semanaActualFin: semanaActualFin,
+    ));
+  }
 
   @override
   Future<Result<ObservacionesNomina>> getObservacionesNomina(DateTime semana) async {
@@ -119,17 +147,76 @@ void main() {
     expect(tituloSemana(DateTime(2026, 12, 28)), 'Semana del 28 de diciembre al 3 de enero');
   });
 
-  test('solo hay semana de observaciones si el rango cae en una misma semana', () async {
+  Future<void> terminarDeCargar(ReporteIncidenciaNominaViewmodel viewmodel) async {
+    while (viewmodel.load.running) {
+      await Future<void>.delayed(Duration.zero);
+    }
+  }
+
+  Future<ReporteIncidenciaNominaViewmodel> viewmodelCargado(_Repo repo) async {
     final viewmodel = ReporteIncidenciaNominaViewmodel(
       log: AppLogger(loggers: const []),
-      reportesRepository: _Repo(ObservacionesNomina(semana: _lunes)),
+      reportesRepository: repo,
     );
-    viewmodel.searchRange = DateTimeRange(start: DateTime(2026, 12, 9), end: DateTime(2026, 12, 9));
+    await terminarDeCargar(viewmodel);
+    return viewmodel;
+  }
+
+  Future<void> elegir(ReporteIncidenciaNominaViewmodel viewmodel, DateTime start, DateTime end) async {
+    viewmodel.searchRange = DateTimeRange(start: start, end: end);
+    await viewmodel.load.execute();
+  }
+
+  test('solo hay semana de observaciones si el rango cae en una misma semana', () async {
+    final viewmodel = await viewmodelCargado(_Repo(ObservacionesNomina(semana: _lunes)));
+    await elegir(viewmodel, DateTime(2026, 12, 9), DateTime(2026, 12, 9));
     expect(viewmodel.semanaDeObservaciones, _lunes);
-    viewmodel.searchRange = DateTimeRange(start: _lunes, end: DateTime(2026, 12, 13));
+    expect(viewmodel.isFullWeekSelected, isFalse);
+    await elegir(viewmodel, _lunes, DateTime(2026, 12, 13));
     expect(viewmodel.semanaDeObservaciones, _lunes);
-    viewmodel.searchRange = DateTimeRange(start: _lunes, end: DateTime(2026, 12, 14));
+    expect(viewmodel.isFullWeekSelected, isTrue);
+    await elegir(viewmodel, _lunes, DateTime(2026, 12, 14));
     expect(viewmodel.semanaDeObservaciones, isNull);
+    expect(viewmodel.isFullWeekSelected, isFalse);
+  });
+
+  test('la semana de jueves a miércoles la decide el backend', () async {
+    final jueves = DateTime(2026, 12, 31);
+    final repo = _Repo(ObservacionesNomina(semana: jueves))
+      ..semanaDe = ((start, end) => SemanaNomina(inicio: jueves, fin: DateTime(2027, 1, 6), completa: true))
+      ..semanaActualFin = DateTime(2027, 1, 13);
+    final viewmodel = await viewmodelCargado(repo);
+    await elegir(viewmodel, jueves, DateTime(2027, 1, 6));
+
+    expect(viewmodel.semanaDeObservaciones, jueves);
+    expect(viewmodel.isFullWeekSelected, isTrue);
+    expect(viewmodel.ultimoDiaElegible, DateTime(2027, 1, 13));
+    expect(tituloSemana(jueves), 'Semana del 31 de diciembre al 6 de enero');
+
+    // Al cambiar el rango se olvida hasta que llegue la del nuevo.
+    viewmodel.searchRange = DateTimeRange(start: jueves, end: DateTime(2027, 1, 7));
+    expect(viewmodel.semanaDeObservaciones, isNull);
+    expect(viewmodel.isFullWeekSelected, isFalse);
+    expect(viewmodel.ultimoDiaElegible, DateTime(2027, 1, 13));
+  });
+
+  test('si cambia el rango mientras carga, se queda con la semana del rango nuevo', () async {
+    final repo = _Repo(ObservacionesNomina(semana: _lunes))..pausa = Completer<void>();
+    final viewmodel = ReporteIncidenciaNominaViewmodel(
+      log: AppLogger(loggers: const []),
+      reportesRepository: repo,
+    );
+    // La carga inicial (hoy) sigue esperando; el load de este cambio se
+    // descarta.
+    await elegir(viewmodel, _lunes, DateTime(2026, 12, 13));
+    final pausa = repo.pausa!;
+    repo.pausa = null;
+    pausa.complete();
+    await terminarDeCargar(viewmodel);
+
+    expect(viewmodel.reporte.dates, [_lunes]);
+    expect(viewmodel.semanaDeObservaciones, _lunes);
+    expect(viewmodel.isFullWeekSelected, isTrue);
   });
 
   bool punto(WidgetTester tester) => tester.widget<Badge>(find.byType(Badge)).isLabelVisible;
