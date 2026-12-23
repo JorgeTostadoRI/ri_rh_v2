@@ -11,6 +11,10 @@ abstract class ObservacionesNomina with _$ObservacionesNomina {
   const factory ObservacionesNomina({
     // Primer día de la semana de nómina (lunes, o jueves desde el cambio).
     required DateTime semana,
+    // Último día de esa semana: el domingo, o el miércoles; la semana corta
+    // de la transición acaba el miércoles 30 de diciembre. Null si el
+    // backend todavía no lo manda (ver tituloSemana).
+    DateTime? fin,
     @Default('') String texto,
     @Default([]) List<BajaDeLaSemana> bajas,
     // El correo de esa semana ya salió: ya no se puede editar.
@@ -19,8 +23,8 @@ abstract class ObservacionesNomina with _$ObservacionesNomina {
     String? editadoPor,
     DateTime? actualizadoEn,
     // Cuándo sale el correo de esa semana: el viernes a las 7:20, salvo la
-    // última de lunes a domingo, que sale el jueves del cambio. Null si el
-    // backend todavía no lo manda.
+    // semana corta de la transición, que sale el jueves del cambio. Null si
+    // el backend todavía no lo manda.
     DateTime? seEnvia,
   }) = _ObservacionesNomina;
 

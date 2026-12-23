@@ -11,20 +11,21 @@ import 'package:ri_rh_v2/utils/result.dart';
 /// Máximo que acepta el backend (ri_rh/observaciones_nomina.py).
 const maxCaracteresObservaciones = 5000;
 
-/// "Semana del 7 al 13 de diciembre" (o "del 28 de diciembre al 3 de
+/// "Semana del 7 al 13 de diciembre" (o "del 31 de diciembre al 6 de
 /// enero" si cambia de mes). [inicio] es el primer dia de la semana de
-/// nomina: lunes, o jueves desde el cambio ("del 31 de diciembre al 6 de
-/// enero").
-String tituloSemana(DateTime inicio) {
-  final fin = inicio.add(const Duration(days: 6));
+/// nomina: lunes, o jueves desde el cambio. [fin] es su ultimo dia, como lo
+/// manda el backend: la semana corta de la transicion acaba el miercoles
+/// ("del 28 al 30 de diciembre"). Si no llega, la semana es de siete dias.
+String tituloSemana(DateTime inicio, {DateTime? fin}) {
+  final ultimo = fin ?? inicio.add(const Duration(days: 6));
   final diaMes = DateFormat("d 'de' MMMM", 'es_ES');
-  final desde = inicio.month == fin.month ? '${inicio.day}' : diaMes.format(inicio);
-  return 'Semana del $desde al ${diaMes.format(fin)}';
+  final desde = inicio.month == ultimo.month ? '${inicio.day}' : diaMes.format(inicio);
+  return 'Semana del $desde al ${diaMes.format(ultimo)}';
 }
 
 /// "viernes a las 7:20": cuándo sale el correo de nómina de esa semana, como
-/// lo manda el backend (la última semana de lunes a domingo sale el jueves
-/// del cambio a jueves-miércoles). Si no lo manda, el de siempre.
+/// lo manda el backend (la semana corta de la transición sale el jueves del
+/// cambio a jueves-miércoles). Si no lo manda, el de siempre.
 String cuandoSeEnvian(ObservacionesNomina? observaciones) => _envio(observaciones, "EEEE 'a las' H:mm", 'viernes a las 7:20');
 
 /// Solo el día: "viernes" (ver [cuandoSeEnvian]).
@@ -155,7 +156,7 @@ class _ObservacionesNominaDialogState extends State<ObservacionesNominaDialog> {
 
         return AlertDialog(
           insetPadding: esNavegadorMovil ? const EdgeInsets.symmetric(horizontal: 16, vertical: 24) : null,
-          title: Text('Observaciones · ${tituloSemana(observaciones.semana)}'),
+          title: Text('Observaciones · ${tituloSemana(observaciones.semana, fin: observaciones.fin)}'),
           content: SizedBox(
             width: 560,
             child: SingleChildScrollView(

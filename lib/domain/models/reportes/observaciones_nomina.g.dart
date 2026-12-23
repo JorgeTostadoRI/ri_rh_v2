@@ -9,6 +9,7 @@ part of 'observaciones_nomina.dart';
 _ObservacionesNomina _$ObservacionesNominaFromJson(Map<String, dynamic> json) =>
     _ObservacionesNomina(
       semana: DateTime.parse(json['semana'] as String),
+      fin: json['fin'] == null ? null : DateTime.parse(json['fin'] as String),
       texto: json['texto'] as String? ?? '',
       bajas:
           (json['bajas'] as List<dynamic>?)
@@ -32,6 +33,7 @@ Map<String, dynamic> _$ObservacionesNominaToJson(
   _ObservacionesNomina instance,
 ) => <String, dynamic>{
   'semana': instance.semana.toIso8601String(),
+  'fin': instance.fin?.toIso8601String(),
   'texto': instance.texto,
   'bajas': instance.bajas,
   'enviado': instance.enviado,
