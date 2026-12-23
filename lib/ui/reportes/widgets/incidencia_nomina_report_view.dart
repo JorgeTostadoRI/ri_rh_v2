@@ -365,6 +365,7 @@ class _IncidenciaNominaReportViewState extends State<IncidenciaNominaReportView>
                     onEditCodigo: _editCodigo,
                     onEditMinutosRetardo: _editMinutosRetardo,
                     onEditHorasExtra: _editHorasExtra,
+                    semanaDeNomina: widget.viewmodel.semanaCompleta,
                   ),
                   Text('PRACTICANTES/RESIDENTES', style: TextTheme.of(context).titleMedium),
                   IncidenciaNominaTable(
@@ -373,6 +374,7 @@ class _IncidenciaNominaReportViewState extends State<IncidenciaNominaReportView>
                     onEditCodigo: _editCodigo,
                     onEditMinutosRetardo: _editMinutosRetardo,
                     onEditHorasExtra: _editHorasExtra,
+                    semanaDeNomina: widget.viewmodel.semanaCompleta,
                   ),
                 ],
               ],

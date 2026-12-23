@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
+import 'package:ri_rh_v2/domain/models/reportes/observaciones_nomina.dart';
 import 'package:ri_rh_v2/ui/core/themes/app_theme_provider.dart';
 import 'package:ri_rh_v2/ui/core/ui/snack_bar.dart';
 import 'package:ri_rh_v2/ui/reportes/viewmodels/reporte_incidencia_nomina_viewmodel.dart';
@@ -19,6 +20,19 @@ String tituloSemana(DateTime inicio) {
   final diaMes = DateFormat("d 'de' MMMM", 'es_ES');
   final desde = inicio.month == fin.month ? '${inicio.day}' : diaMes.format(inicio);
   return 'Semana del $desde al ${diaMes.format(fin)}';
+}
+
+/// "viernes a las 7:20": cuándo sale el correo de nómina de esa semana, como
+/// lo manda el backend (la última semana de lunes a domingo sale el jueves
+/// del cambio a jueves-miércoles). Si no lo manda, el de siempre.
+String cuandoSeEnvian(ObservacionesNomina? observaciones) => _envio(observaciones, "EEEE 'a las' H:mm", 'viernes a las 7:20');
+
+/// Solo el día: "viernes" (ver [cuandoSeEnvian]).
+String diaDeEnvio(ObservacionesNomina? observaciones) => _envio(observaciones, 'EEEE', 'viernes');
+
+String _envio(ObservacionesNomina? observaciones, String formato, String deSiempre) {
+  final seEnvia = observaciones?.seEnvia?.toLocal();
+  return seEnvia == null ? deSiempre : DateFormat(formato, 'es_ES').format(seEnvia);
 }
 
 /// Botón "Observaciones" de la barra de Incidencias para nómina: abre la
@@ -64,7 +78,7 @@ class ObservacionesNominaBoton extends StatelessWidget {
         return Tooltip(
           message: enviado
               ? 'Ya se enviaron en el correo de nómina'
-              : 'Texto para el correo de nómina del viernes',
+              : 'Texto para el correo de nómina del ${diaDeEnvio(observaciones)}',
           child: OutlinedButton.icon(
             style: OutlinedButton.styleFrom(
               backgroundColor: context.rh.superficie,
@@ -209,7 +223,7 @@ class _ObservacionesNominaDialogState extends State<ObservacionesNominaDialog> {
                                   ? 'Ya se enviaron en el correo de nómina; ya no se pueden cambiar.'
                                   : 'Ya se enviaron en el correo de nómina del ${_fechaHora.format(enviadoEn)}; ya no se pueden cambiar.'
                             else
-                              'Se envían en el correo de nómina del viernes a las 7:20.',
+                              'Se envían en el correo de nómina del ${cuandoSeEnvian(observaciones)}.',
                             if (observaciones.editadoPor != null) 'Última edición: ${observaciones.editadoPor}.',
                           ].join(' '),
                           style: suave,

@@ -133,7 +133,9 @@ void main() {
       'enviado_en': '2026-12-11T07:21:00-06:00',
       'editado_por': 'Kenia',
       'actualizado_en': '2026-12-10T10:00:00-06:00',
+      'se_envia': '2026-12-11T07:20:00-08:00',
     });
+    expect(o.seEnvia, DateTime.parse('2026-12-11T07:20:00-08:00'));
     expect(o.semana, DateTime(2026, 12, 7));
     expect(o.bajas.single.motivo, 'Renuncia voluntaria');
     expect(o.enviado, isTrue);
@@ -253,6 +255,17 @@ void main() {
     await abrir(tester);
     expect(find.widgetWithText(TextField, 'Juan Pérez: permiso especial.\nLuis: cambio de turno.'), findsOneWidget);
     expect(find.textContaining('Última edición: Kenia.'), findsOneWidget);
+  });
+
+  testWidgets('la semana del cambio dice que sale el jueves', (tester) async {
+    final lunes28 = DateTime(2026, 12, 28);
+    final repo = _Repo(ObservacionesNomina(semana: lunes28, seEnvia: DateTime(2026, 12, 31, 7, 20)));
+    await _mostrar(tester, repo, rango: DateTimeRange(start: lunes28, end: DateTime(2027, 1, 3)));
+    expect(find.byTooltip('Texto para el correo de nómina del jueves'), findsOneWidget);
+
+    await abrir(tester);
+    expect(find.text('Observaciones · Semana del 28 de diciembre al 3 de enero'), findsOneWidget);
+    expect(find.textContaining('Se envían en el correo de nómina del jueves a las 7:20.'), findsOneWidget);
   });
 
   testWidgets('cancelar no guarda', (tester) async {

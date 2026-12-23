@@ -80,6 +80,15 @@ class ReporteIncidenciaNominaViewmodel extends ChangeNotifier {
   /// de la semana completa.
   bool get isFullWeekSelected => _semana?.completa ?? false;
 
+  /// Del primer al ultimo dia de la semana de nomina elegida, solo cuando el
+  /// rango es esa semana completa (ver isFullWeekSelected); si no, null.
+  DateTimeRange? get semanaCompleta {
+    final semana = _semana;
+    if (semana == null || !semana.completa) return null;
+    DateTime dia(DateTime fecha) => DateTime(fecha.year, fecha.month, fecha.day);
+    return DateTimeRange(start: dia(semana.inicio), end: dia(semana.fin));
+  }
+
   ReporteIncidenciaNomina? _reporte;
   ReporteIncidenciaNomina get reporte => _reporte!;
 

@@ -16,7 +16,7 @@ T _$identity<T>(T value) => value;
 /// @nodoc
 mixin _$ObservacionesNomina {
 
- DateTime get semana; String get texto; List<BajaDeLaSemana> get bajas; bool get enviado; DateTime? get enviadoEn; String? get editadoPor; DateTime? get actualizadoEn;
+ DateTime get semana; String get texto; List<BajaDeLaSemana> get bajas; bool get enviado; DateTime? get enviadoEn; String? get editadoPor; DateTime? get actualizadoEn; DateTime? get seEnvia;
 /// Create a copy of ObservacionesNomina
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -29,16 +29,16 @@ $ObservacionesNominaCopyWith<ObservacionesNomina> get copyWith => _$Observacione
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is ObservacionesNomina&&(identical(other.semana, semana) || other.semana == semana)&&(identical(other.texto, texto) || other.texto == texto)&&const DeepCollectionEquality().equals(other.bajas, bajas)&&(identical(other.enviado, enviado) || other.enviado == enviado)&&(identical(other.enviadoEn, enviadoEn) || other.enviadoEn == enviadoEn)&&(identical(other.editadoPor, editadoPor) || other.editadoPor == editadoPor)&&(identical(other.actualizadoEn, actualizadoEn) || other.actualizadoEn == actualizadoEn));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is ObservacionesNomina&&(identical(other.semana, semana) || other.semana == semana)&&(identical(other.texto, texto) || other.texto == texto)&&const DeepCollectionEquality().equals(other.bajas, bajas)&&(identical(other.enviado, enviado) || other.enviado == enviado)&&(identical(other.enviadoEn, enviadoEn) || other.enviadoEn == enviadoEn)&&(identical(other.editadoPor, editadoPor) || other.editadoPor == editadoPor)&&(identical(other.actualizadoEn, actualizadoEn) || other.actualizadoEn == actualizadoEn)&&(identical(other.seEnvia, seEnvia) || other.seEnvia == seEnvia));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,semana,texto,const DeepCollectionEquality().hash(bajas),enviado,enviadoEn,editadoPor,actualizadoEn);
+int get hashCode => Object.hash(runtimeType,semana,texto,const DeepCollectionEquality().hash(bajas),enviado,enviadoEn,editadoPor,actualizadoEn,seEnvia);
 
 @override
 String toString() {
-  return 'ObservacionesNomina(semana: $semana, texto: $texto, bajas: $bajas, enviado: $enviado, enviadoEn: $enviadoEn, editadoPor: $editadoPor, actualizadoEn: $actualizadoEn)';
+  return 'ObservacionesNomina(semana: $semana, texto: $texto, bajas: $bajas, enviado: $enviado, enviadoEn: $enviadoEn, editadoPor: $editadoPor, actualizadoEn: $actualizadoEn, seEnvia: $seEnvia)';
 }
 
 
@@ -49,7 +49,7 @@ abstract mixin class $ObservacionesNominaCopyWith<$Res>  {
   factory $ObservacionesNominaCopyWith(ObservacionesNomina value, $Res Function(ObservacionesNomina) _then) = _$ObservacionesNominaCopyWithImpl;
 @useResult
 $Res call({
- DateTime semana, String texto, List<BajaDeLaSemana> bajas, bool enviado, DateTime? enviadoEn, String? editadoPor, DateTime? actualizadoEn
+ DateTime semana, String texto, List<BajaDeLaSemana> bajas, bool enviado, DateTime? enviadoEn, String? editadoPor, DateTime? actualizadoEn, DateTime? seEnvia
 });
 
 
@@ -66,7 +66,7 @@ class _$ObservacionesNominaCopyWithImpl<$Res>
 
 /// Create a copy of ObservacionesNomina
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? semana = null,Object? texto = null,Object? bajas = null,Object? enviado = null,Object? enviadoEn = freezed,Object? editadoPor = freezed,Object? actualizadoEn = freezed,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? semana = null,Object? texto = null,Object? bajas = null,Object? enviado = null,Object? enviadoEn = freezed,Object? editadoPor = freezed,Object? actualizadoEn = freezed,Object? seEnvia = freezed,}) {
   return _then(ObservacionesNomina(
 semana: null == semana ? _self.semana : semana // ignore: cast_nullable_to_non_nullable
 as DateTime,texto: null == texto ? _self.texto : texto // ignore: cast_nullable_to_non_nullable
@@ -75,6 +75,7 @@ as List<BajaDeLaSemana>,enviado: null == enviado ? _self.enviado : enviado // ig
 as bool,enviadoEn: freezed == enviadoEn ? _self.enviadoEn : enviadoEn // ignore: cast_nullable_to_non_nullable
 as DateTime?,editadoPor: freezed == editadoPor ? _self.editadoPor : editadoPor // ignore: cast_nullable_to_non_nullable
 as String?,actualizadoEn: freezed == actualizadoEn ? _self.actualizadoEn : actualizadoEn // ignore: cast_nullable_to_non_nullable
+as DateTime?,seEnvia: freezed == seEnvia ? _self.seEnvia : seEnvia // ignore: cast_nullable_to_non_nullable
 as DateTime?,
   ));
 }
@@ -160,10 +161,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( DateTime semana,  String texto,  List<BajaDeLaSemana> bajas,  bool enviado,  DateTime? enviadoEn,  String? editadoPor,  DateTime? actualizadoEn)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( DateTime semana,  String texto,  List<BajaDeLaSemana> bajas,  bool enviado,  DateTime? enviadoEn,  String? editadoPor,  DateTime? actualizadoEn,  DateTime? seEnvia)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _ObservacionesNomina() when $default != null:
-return $default(_that.semana,_that.texto,_that.bajas,_that.enviado,_that.enviadoEn,_that.editadoPor,_that.actualizadoEn);case _:
+return $default(_that.semana,_that.texto,_that.bajas,_that.enviado,_that.enviadoEn,_that.editadoPor,_that.actualizadoEn,_that.seEnvia);case _:
   return orElse();
 
 }
@@ -181,10 +182,10 @@ return $default(_that.semana,_that.texto,_that.bajas,_that.enviado,_that.enviado
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( DateTime semana,  String texto,  List<BajaDeLaSemana> bajas,  bool enviado,  DateTime? enviadoEn,  String? editadoPor,  DateTime? actualizadoEn)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( DateTime semana,  String texto,  List<BajaDeLaSemana> bajas,  bool enviado,  DateTime? enviadoEn,  String? editadoPor,  DateTime? actualizadoEn,  DateTime? seEnvia)  $default,) {final _that = this;
 switch (_that) {
 case _ObservacionesNomina():
-return $default(_that.semana,_that.texto,_that.bajas,_that.enviado,_that.enviadoEn,_that.editadoPor,_that.actualizadoEn);case _:
+return $default(_that.semana,_that.texto,_that.bajas,_that.enviado,_that.enviadoEn,_that.editadoPor,_that.actualizadoEn,_that.seEnvia);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -201,10 +202,10 @@ return $default(_that.semana,_that.texto,_that.bajas,_that.enviado,_that.enviado
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( DateTime semana,  String texto,  List<BajaDeLaSemana> bajas,  bool enviado,  DateTime? enviadoEn,  String? editadoPor,  DateTime? actualizadoEn)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( DateTime semana,  String texto,  List<BajaDeLaSemana> bajas,  bool enviado,  DateTime? enviadoEn,  String? editadoPor,  DateTime? actualizadoEn,  DateTime? seEnvia)?  $default,) {final _that = this;
 switch (_that) {
 case _ObservacionesNomina() when $default != null:
-return $default(_that.semana,_that.texto,_that.bajas,_that.enviado,_that.enviadoEn,_that.editadoPor,_that.actualizadoEn);case _:
+return $default(_that.semana,_that.texto,_that.bajas,_that.enviado,_that.enviadoEn,_that.editadoPor,_that.actualizadoEn,_that.seEnvia);case _:
   return null;
 
 }
@@ -216,7 +217,7 @@ return $default(_that.semana,_that.texto,_that.bajas,_that.enviado,_that.enviado
 @JsonSerializable()
 
 class _ObservacionesNomina implements ObservacionesNomina {
-  const _ObservacionesNomina({required this.semana, this.texto = '',  List<BajaDeLaSemana> bajas = const [], this.enviado = false, this.enviadoEn, this.editadoPor, this.actualizadoEn}): _bajas = bajas;
+  const _ObservacionesNomina({required this.semana, this.texto = '',  List<BajaDeLaSemana> bajas = const [], this.enviado = false, this.enviadoEn, this.editadoPor, this.actualizadoEn, this.seEnvia}): _bajas = bajas;
   factory _ObservacionesNomina.fromJson(Map<String, dynamic> json) => _$ObservacionesNominaFromJson(json);
 
 @override final  DateTime semana;
@@ -232,6 +233,7 @@ class _ObservacionesNomina implements ObservacionesNomina {
 @override final  DateTime? enviadoEn;
 @override final  String? editadoPor;
 @override final  DateTime? actualizadoEn;
+@override final  DateTime? seEnvia;
 
 /// Create a copy of ObservacionesNomina
 /// with the given fields replaced by the non-null parameter values.
@@ -246,16 +248,16 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _ObservacionesNomina&&(identical(other.semana, semana) || other.semana == semana)&&(identical(other.texto, texto) || other.texto == texto)&&const DeepCollectionEquality().equals(other._bajas, _bajas)&&(identical(other.enviado, enviado) || other.enviado == enviado)&&(identical(other.enviadoEn, enviadoEn) || other.enviadoEn == enviadoEn)&&(identical(other.editadoPor, editadoPor) || other.editadoPor == editadoPor)&&(identical(other.actualizadoEn, actualizadoEn) || other.actualizadoEn == actualizadoEn));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is _ObservacionesNomina&&(identical(other.semana, semana) || other.semana == semana)&&(identical(other.texto, texto) || other.texto == texto)&&const DeepCollectionEquality().equals(other._bajas, _bajas)&&(identical(other.enviado, enviado) || other.enviado == enviado)&&(identical(other.enviadoEn, enviadoEn) || other.enviadoEn == enviadoEn)&&(identical(other.editadoPor, editadoPor) || other.editadoPor == editadoPor)&&(identical(other.actualizadoEn, actualizadoEn) || other.actualizadoEn == actualizadoEn)&&(identical(other.seEnvia, seEnvia) || other.seEnvia == seEnvia));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,semana,texto,const DeepCollectionEquality().hash(_bajas),enviado,enviadoEn,editadoPor,actualizadoEn);
+int get hashCode => Object.hash(runtimeType,semana,texto,const DeepCollectionEquality().hash(_bajas),enviado,enviadoEn,editadoPor,actualizadoEn,seEnvia);
 
 @override
 String toString() {
-  return 'ObservacionesNomina(semana: $semana, texto: $texto, bajas: $bajas, enviado: $enviado, enviadoEn: $enviadoEn, editadoPor: $editadoPor, actualizadoEn: $actualizadoEn)';
+  return 'ObservacionesNomina(semana: $semana, texto: $texto, bajas: $bajas, enviado: $enviado, enviadoEn: $enviadoEn, editadoPor: $editadoPor, actualizadoEn: $actualizadoEn, seEnvia: $seEnvia)';
 }
 
 
@@ -266,7 +268,7 @@ abstract mixin class _$ObservacionesNominaCopyWith<$Res> implements $Observacion
   factory _$ObservacionesNominaCopyWith(_ObservacionesNomina value, $Res Function(_ObservacionesNomina) _then) = __$ObservacionesNominaCopyWithImpl;
 @override @useResult
 $Res call({
- DateTime semana, String texto, List<BajaDeLaSemana> bajas, bool enviado, DateTime? enviadoEn, String? editadoPor, DateTime? actualizadoEn
+ DateTime semana, String texto, List<BajaDeLaSemana> bajas, bool enviado, DateTime? enviadoEn, String? editadoPor, DateTime? actualizadoEn, DateTime? seEnvia
 });
 
 
@@ -283,7 +285,7 @@ class __$ObservacionesNominaCopyWithImpl<$Res>
 
 /// Create a copy of ObservacionesNomina
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? semana = null,Object? texto = null,Object? bajas = null,Object? enviado = null,Object? enviadoEn = freezed,Object? editadoPor = freezed,Object? actualizadoEn = freezed,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? semana = null,Object? texto = null,Object? bajas = null,Object? enviado = null,Object? enviadoEn = freezed,Object? editadoPor = freezed,Object? actualizadoEn = freezed,Object? seEnvia = freezed,}) {
   return _then(_ObservacionesNomina(
 semana: null == semana ? _self.semana : semana // ignore: cast_nullable_to_non_nullable
 as DateTime,texto: null == texto ? _self.texto : texto // ignore: cast_nullable_to_non_nullable
@@ -292,6 +294,7 @@ as List<BajaDeLaSemana>,enviado: null == enviado ? _self.enviado : enviado // ig
 as bool,enviadoEn: freezed == enviadoEn ? _self.enviadoEn : enviadoEn // ignore: cast_nullable_to_non_nullable
 as DateTime?,editadoPor: freezed == editadoPor ? _self.editadoPor : editadoPor // ignore: cast_nullable_to_non_nullable
 as String?,actualizadoEn: freezed == actualizadoEn ? _self.actualizadoEn : actualizadoEn // ignore: cast_nullable_to_non_nullable
+as DateTime?,seEnvia: freezed == seEnvia ? _self.seEnvia : seEnvia // ignore: cast_nullable_to_non_nullable
 as DateTime?,
   ));
 }
