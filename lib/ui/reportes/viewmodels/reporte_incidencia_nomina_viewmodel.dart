@@ -4,6 +4,7 @@ import 'package:ri_rh_v2/data/services/api/api_client.dart';
 import 'package:ri_rh_v2/data/services/logger/app_logger.dart';
 import 'package:ri_rh_v2/domain/models/reportes/observaciones_nomina.dart';
 import 'package:ri_rh_v2/domain/models/reportes/reporte_incidencia_nomina.dart';
+import 'package:ri_rh_v2/domain/models/reportes/semana_nomina.dart';
 import 'package:ri_rh_v2/utils/command.dart';
 import 'package:ri_rh_v2/utils/result.dart';
 
@@ -45,24 +46,47 @@ class ReporteIncidenciaNominaViewmodel extends ChangeNotifier {
     // seleccionado.
     _pdfUrl = null;
     // Las observaciones tambien son de otra semana; se vuelven a cargar
-    // junto con el reporte.
+    // junto con el reporte, igual que la semana de nomina del rango.
     _observaciones = null;
     _observacionesError = false;
+    _semana = null;
     notifyListeners();
   }
 
-  /// Se puede generar el PDF oficial cuando el rango es una semana completa
-  /// (lunes-domingo, igual formato que ese PDF) o lunes-viernes -- este
-  /// segundo caso es para poder regenerarlo el mismo viernes que se envia
-  /// automaticamente, sin tener que esperar a que el sabado/domingo de esa
-  /// semana ya hayan pasado (el selector de fechas no deja elegir dias
-  /// futuros). El backend siempre calcula la semana completa a partir del
-  /// lunes sin importar hasta que dia se haya seleccionado, asi que no
-  /// afecta que dia incluya el PDF generado.
-  bool get isFullWeekSelected {
-    if (_searchRange.start.weekday != DateTime.monday) return false;
-    final dias = _searchRange.end.difference(_searchRange.start).inDays;
-    return dias == 6 || dias == 4;
+  // Semana de nomina del rango elegido, como la manda el backend con el
+  // reporte (ver SemanaNomina): de lunes a domingo, o de jueves a miercoles
+  // desde el cambio. Null mientras carga o si el rango abarca mas de una.
+  SemanaNomina? _semana;
+
+  // Ultimo dia de la semana de nomina en curso; se conserva entre cargas.
+  DateTime? _semanaActualFin;
+
+  /// Hasta que dia se pueden elegir fechas: el fin de la semana de nomina en
+  /// curso (domingo, o miercoles en las de jueves a miercoles), para poder
+  /// ir adelantando correcciones de sus dias; antes de la primera carga, el
+  /// domingo de esta semana.
+  DateTime get ultimoDiaElegible {
+    final hoy = DateTime.now();
+    final domingo = DateTime(hoy.year, hoy.month, hoy.day + DateTime.sunday - hoy.weekday);
+    final fin = _semanaActualFin;
+    return fin == null ? domingo : DateTime(fin.year, fin.month, fin.day);
+  }
+
+  /// Se puede generar el PDF oficial cuando el rango es una semana de nomina
+  /// completa: desde su primer dia y al menos hasta su ultimo dia habil (el
+  /// viernes, o el miercoles en las de jueves a miercoles) -- asi se puede
+  /// regenerar el mismo dia que se envia, sin esperar a que pase el fin de
+  /// semana. Lo decide el backend (SemanaNomina.completa); el PDF siempre es
+  /// de la semana completa.
+  bool get isFullWeekSelected => _semana?.completa ?? false;
+
+  /// Del primer al ultimo dia de la semana de nomina elegida, solo cuando el
+  /// rango es esa semana completa (ver isFullWeekSelected); si no, null.
+  DateTimeRange? get semanaCompleta {
+    final semana = _semana;
+    if (semana == null || !semana.completa) return null;
+    DateTime dia(DateTime fecha) => DateTime(fecha.year, fecha.month, fecha.day);
+    return DateTimeRange(start: dia(semana.inicio), end: dia(semana.fin));
   }
 
   ReporteIncidenciaNomina? _reporte;
@@ -76,18 +100,14 @@ class ReporteIncidenciaNominaViewmodel extends ChangeNotifier {
   String? _pdfUrl;
   String? get pdfUrl => _pdfUrl;
 
-  static DateTime _lunes(DateTime fecha) {
-    final dia = DateTime(fecha.year, fecha.month, fecha.day);
-    return dia.subtract(Duration(days: dia.weekday - DateTime.monday));
-  }
-
-  /// Lunes de la semana de las observaciones del correo de nomina, solo
-  /// cuando el rango elegido cae dentro de una misma semana (como el dia de
-  /// hoy, que es lo que se ve al abrir, o la semana completa). Con un rango
-  /// de varias semanas no se sabe de cual mostrarlas: null.
+  /// Primer dia de la semana de las observaciones del correo de nomina,
+  /// solo cuando el rango elegido cae dentro de una misma semana de nomina
+  /// (como el dia de hoy, que es lo que se ve al abrir, o la semana
+  /// completa). Con un rango de varias semanas no se sabe de cual
+  /// mostrarlas: null. Llega con el reporte (ver _semana).
   DateTime? get semanaDeObservaciones {
-    final lunes = _lunes(_searchRange.start);
-    return _lunes(_searchRange.end) == lunes ? lunes : null;
+    final inicio = _semana?.inicio;
+    return inicio == null ? null : DateTime(inicio.year, inicio.month, inicio.day);
   }
 
   ObservacionesNomina? _observaciones;
@@ -99,10 +119,16 @@ class ReporteIncidenciaNominaViewmodel extends ChangeNotifier {
   Future<Result<void>> _load() async {
     _log.debug('Search: $_searchRange');
 
+    final requestedRange = _searchRange;
     final result = await _reportesRepository.getReporteIncidenciaNomina(
-      _searchRange.start,
-      _searchRange.end,
+      requestedRange.start,
+      requestedRange.end,
     );
+    // Cambio el rango mientras cargaba (el load.execute() de ese cambio se
+    // descarta porque este seguia corriendo): la respuesta -- y su semana
+    // de nomina, que habilita "Generar PDF" -- es del rango anterior. Se
+    // pide la del rango actual.
+    if (_searchRange != requestedRange) return _load();
     switch (result) {
       case Error():
         _log.warning(
@@ -113,6 +139,8 @@ class ReporteIncidenciaNominaViewmodel extends ChangeNotifier {
       case Ok():
     }
     _reporte = result.value;
+    _semana = result.value.semana;
+    _semanaActualFin = result.value.semanaActualFin ?? _semanaActualFin;
 
     notifyListeners();
     // Si fallan, el reporte se ve igual; la tarjeta ofrece reintentar.

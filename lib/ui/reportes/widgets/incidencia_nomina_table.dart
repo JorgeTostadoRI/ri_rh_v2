@@ -31,6 +31,10 @@ class IncidenciaNominaTable extends StatelessWidget {
   final void Function(int usuarioId, DateTime fecha, AsistenciaStatus statusActual, int minutosActual)? onEditCodigo;
   final void Function(int usuarioId, DateTime fecha, int minutosActual)? onEditMinutosRetardo;
   final void Function(int usuarioId, DateTime fecha, double horasActual)? onEditHorasExtra;
+  // La semana de nomina completa que se esta viendo, si es el caso: en el
+  // detalle de horas extra salen en gris los dias que quedan fuera de ella
+  // (ver HorasExtraDetalleDialog).
+  final DateTimeRange? semanaDeNomina;
 
   const IncidenciaNominaTable({
     super.key,
@@ -39,6 +43,7 @@ class IncidenciaNominaTable extends StatelessWidget {
     this.onEditCodigo,
     this.onEditMinutosRetardo,
     this.onEditHorasExtra,
+    this.semanaDeNomina,
   });
 
   // Minutos de retardo y horas extra son un total agregado del rango
@@ -173,7 +178,7 @@ class IncidenciaNominaTable extends StatelessWidget {
               Row(
                 mainAxisSize: .min,
                 children: [
-                  HorasExtraCelda(item: item),
+                  HorasExtraCelda(item: item, semanaDeNomina: semanaDeNomina),
                   if (_puedeEditarAgregados && onEditHorasExtra != null && item.esDeEstaFila(dates.first))
                     IconButton(
                       icon: Icon(LucideIcons.pencil, size: 14),

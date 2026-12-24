@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:intl/date_symbol_data_local.dart';
 import 'package:provider/provider.dart';
 import 'package:ri_rh_v2/data/services/api/models/reportes/incidencia_nomina/reporte_incidencia_nomina_response.dart';
 import 'package:ri_rh_v2/domain/models/reportes/horas_extra_semana.dart';
@@ -60,6 +61,7 @@ Future<void> _mostrar(
   ReporteIncidenciaNominaItem item, {
   void Function(int, DateTime, double)? onEditHorasExtra,
   Size tamano = const Size(1400, 900),
+  DateTimeRange? semanaDeNomina,
 }) async {
   tester.view.physicalSize = tamano;
   tester.view.devicePixelRatio = 1;
@@ -75,6 +77,7 @@ Future<void> _mostrar(
             dates: [DateTime(2026, 12, 7)],
             items: [item],
             onEditHorasExtra: onEditHorasExtra,
+            semanaDeNomina: semanaDeNomina,
           ),
         ),
       ),
@@ -83,6 +86,8 @@ Future<void> _mostrar(
 }
 
 void main() {
+  setUpAll(() => initializeDateFormatting('es_ES'));
+
   test('lee el detalle de horas extra que manda el backend', () {
     final item = _delJson(_json());
     expect((item.extraHours, item.extraHoursReales), (13, 18));
@@ -91,6 +96,13 @@ void main() {
     expect(semana.reales, [6, 0, 5, 4, 3, 0, 0]);
     expect(semana.reporte, [4, 0, 4, 4, 1, 0, 0]);
     expect((semana.saldoAnterior, semana.saldo), (0, 5));
+  });
+
+  test('lee hasta qué día va la semana de horas extra', () {
+    expect(_delJson(_json()).horasExtraSemanas.single.hasta, isNull);
+    final json = _json();
+    ((json['horas_extra_semanas']! as List).single as Map)['hasta'] = '2026-12-30';
+    expect(_delJson(json).horasExtraSemanas.single.hasta, DateTime(2026, 12, 30));
   });
 
   test('sigue funcionando si el backend todavía no manda el detalle', () {
@@ -160,6 +172,80 @@ void main() {
       expect(en('Estas horas se pagan en el PDF de la semana siguiente.'), findsOneWidget);
     });
   }
+
+  // Lo que hizo alguien en la transición a jueves-miércoles: 3 h el martes
+  // 29, 2 h el jueves 31 y 2 h el lunes 4. Viendo del 28 de diciembre al 3
+  // de enero, la tabla suma 5 h (el lunes 4 queda fuera).
+  ReporteIncidenciaNominaItem transicion() => _item(extra: 5, reales: 5, semanas: [
+    HorasExtraSemana(
+      semana: DateTime(2026, 12, 28),
+      hasta: DateTime(2026, 12, 30),
+      saldoAnterior: 0,
+      reales: const [0, 3, 0, 0, 0, 0, 0],
+      reporte: const [0, 3, 0, 0, 0, 0, 0],
+      saldo: 0,
+    ),
+    HorasExtraSemana(
+      semana: DateTime(2026, 12, 31),
+      hasta: DateTime(2027, 1, 6),
+      saldoAnterior: 0,
+      // Por día de la semana (0 = lunes): jueves 31 y lunes 4 de enero.
+      reales: const [2, 0, 0, 2, 0, 0, 0],
+      reporte: const [2, 0, 0, 2, 0, 0, 0],
+      saldo: 0,
+    ),
+  ]);
+
+  Future<List<List<Text>> Function(int)> abrirDetalle(WidgetTester tester) async {
+    await tester.tap(find.text('5 h'));
+    await tester.pumpAndSettle();
+    final tablas = find.descendant(of: find.byType(AlertDialog), matching: find.byType(Table));
+    return (int tabla) => [
+      for (final renglon in tester.widget<Table>(tablas.at(tabla)).children)
+        [for (final celda in renglon.children) (celda as Padding).child! as Text],
+    ];
+  }
+
+  List<String> textos(List<Text> fila) => [for (final texto in fila) texto.data!];
+
+  testWidgets('semana de jueves a miércoles: los días en su orden; la del 28 solo hasta el miércoles 30', (tester) async {
+    await _mostrar(tester, transicion());
+    final tabla = await abrirDetalle(tester);
+
+    expect(find.text('Semana del 28/12/2026 al 30/12/2026'), findsOneWidget);
+    expect(textos(tabla(0)[0]), ['', 'L', 'M', 'M', 'Total']);
+    expect(textos(tabla(0)[1]), ['Hizo', '', '3', '', '3 h']);
+
+    expect(find.text('Semana del 31/12/2026 al 06/01/2027'), findsOneWidget);
+    expect(textos(tabla(1)[0]), ['', 'J', 'V', 'S', 'D', 'L', 'M', 'M', 'Total']);
+    expect(textos(tabla(1)[1]), ['Hizo', '2', '', '', '', '2', '', '', '4 h']);
+    // Sin una semana de nómina completa elegida (un día, un rango suelto)
+    // no hay nada en gris.
+    expect(find.textContaining('En gris'), findsNothing);
+  });
+
+  testWidgets('viendo la semana del 28 completa, del 4 al 6 de enero salen en gris y se explica', (tester) async {
+    await _mostrar(
+      tester,
+      transicion(),
+      semanaDeNomina: DateTimeRange(start: DateTime(2026, 12, 28), end: DateTime(2027, 1, 3)),
+    );
+    final tabla = await abrirDetalle(tester);
+
+    expect(find.text('En gris, del 4 al 6 de enero: fuera de esta semana de nómina; sus 2 h no se suman en la tabla.'),
+        findsOneWidget);
+    // La del 28 cae completa en la semana: nada en gris.
+    final normal = tabla(0)[0][1].style!.color;
+    expect({for (final texto in tabla(0)[0]) texto.style!.color}, {normal});
+    // La del 31: J V S D normales; L M M (4, 5 y 6 de enero) en gris.
+    final encabezado = tabla(1)[0];
+    expect({for (final texto in encabezado.sublist(1, 5)) texto.style!.color}, {normal});
+    final gris = encabezado[5].style!.color;
+    expect(gris, isNot(normal));
+    expect({for (final texto in encabezado.sublist(5, 8)) texto.style!.color}, {gris});
+    expect(tabla(1)[1][5].data, '2');
+    expect(tabla(1)[1][5].style!.color, gris);
+  });
 
   testWidgets('el lápiz edita las horas que hizo, no las del reporte', (tester) async {
     double? editar;

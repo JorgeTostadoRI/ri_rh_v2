@@ -80,6 +80,8 @@ class ReportesRepositoryRemote extends ReportesRepository {
     final reporte = ReporteIncidenciaNomina(
       dates: listDaysBetween(start, end),
       items: items,
+      semana: resultReporte.value.semanaNomina,
+      semanaActualFin: resultReporte.value.semanaActualFin,
     );
     return Result.ok(reporte);
   }

@@ -2,6 +2,7 @@ import 'package:freezed_annotation/freezed_annotation.dart';
 import 'package:ri_rh_v2/data/services/api/models/reportes/incidencia_nomina/reporte_incidencia_nomina_response.dart';
 import 'package:ri_rh_v2/domain/models/departamento/departamento.dart';
 import 'package:ri_rh_v2/domain/models/reportes/horas_extra_semana.dart';
+import 'package:ri_rh_v2/domain/models/reportes/semana_nomina.dart';
 import 'package:ri_rh_v2/utils/datetime_extensions.dart';
 import 'package:ri_rh_v2/utils/model_exception.dart';
 
@@ -12,6 +13,12 @@ abstract class ReporteIncidenciaNomina with _$ReporteIncidenciaNomina {
   const factory ReporteIncidenciaNomina({
     required List<DateTime> dates,
     required List<ReporteIncidenciaNominaItem> items,
+    // Semana de nómina del rango (null si abarca más de una), ver
+    // SemanaNomina.
+    SemanaNomina? semana,
+    // Último día de la semana de nómina en curso (domingo, o miércoles en las
+    // de jueves a miércoles): hasta ahí se pueden elegir días.
+    DateTime? semanaActualFin,
   }) = _ReporteIncidenciaNomina;
 }
 

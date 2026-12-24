@@ -9,7 +9,7 @@ part 'observaciones_nomina.g.dart';
 @freezed
 abstract class ObservacionesNomina with _$ObservacionesNomina {
   const factory ObservacionesNomina({
-    // Lunes de la semana.
+    // Primer día de la semana de nómina (lunes, o jueves desde el cambio).
     required DateTime semana,
     @Default('') String texto,
     @Default([]) List<BajaDeLaSemana> bajas,
@@ -18,6 +18,10 @@ abstract class ObservacionesNomina with _$ObservacionesNomina {
     DateTime? enviadoEn,
     String? editadoPor,
     DateTime? actualizadoEn,
+    // Cuándo sale el correo de esa semana: el viernes a las 7:20, salvo la
+    // última de lunes a domingo, que sale el jueves del cambio. Null si el
+    // backend todavía no lo manda.
+    DateTime? seEnvia,
   }) = _ObservacionesNomina;
 
   factory ObservacionesNomina.fromJson(Map<String, Object?> json) => _$ObservacionesNominaFromJson(json);

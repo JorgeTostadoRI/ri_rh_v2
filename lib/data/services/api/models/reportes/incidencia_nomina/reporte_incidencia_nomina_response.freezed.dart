@@ -16,7 +16,7 @@ T _$identity<T>(T value) => value;
 /// @nodoc
 mixin _$ReporteIncidenciaNominaResponse {
 
-@JsonKey(name: 'start_date') DateTime get startDate;@JsonKey(name: 'end_date') DateTime get endDate; List<ReporteIncidenciaNominaResponseItem> get items;
+@JsonKey(name: 'start_date') DateTime get startDate;@JsonKey(name: 'end_date') DateTime get endDate; List<ReporteIncidenciaNominaResponseItem> get items;@JsonKey(name: 'semana_nomina') SemanaNomina? get semanaNomina;@JsonKey(name: 'semana_actual_fin') DateTime? get semanaActualFin;
 /// Create a copy of ReporteIncidenciaNominaResponse
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -29,16 +29,16 @@ $ReporteIncidenciaNominaResponseCopyWith<ReporteIncidenciaNominaResponse> get co
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is ReporteIncidenciaNominaResponse&&(identical(other.startDate, startDate) || other.startDate == startDate)&&(identical(other.endDate, endDate) || other.endDate == endDate)&&const DeepCollectionEquality().equals(other.items, items));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is ReporteIncidenciaNominaResponse&&(identical(other.startDate, startDate) || other.startDate == startDate)&&(identical(other.endDate, endDate) || other.endDate == endDate)&&const DeepCollectionEquality().equals(other.items, items)&&(identical(other.semanaNomina, semanaNomina) || other.semanaNomina == semanaNomina)&&(identical(other.semanaActualFin, semanaActualFin) || other.semanaActualFin == semanaActualFin));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,startDate,endDate,const DeepCollectionEquality().hash(items));
+int get hashCode => Object.hash(runtimeType,startDate,endDate,const DeepCollectionEquality().hash(items),semanaNomina,semanaActualFin);
 
 @override
 String toString() {
-  return 'ReporteIncidenciaNominaResponse(startDate: $startDate, endDate: $endDate, items: $items)';
+  return 'ReporteIncidenciaNominaResponse(startDate: $startDate, endDate: $endDate, items: $items, semanaNomina: $semanaNomina, semanaActualFin: $semanaActualFin)';
 }
 
 
@@ -49,11 +49,11 @@ abstract mixin class $ReporteIncidenciaNominaResponseCopyWith<$Res>  {
   factory $ReporteIncidenciaNominaResponseCopyWith(ReporteIncidenciaNominaResponse value, $Res Function(ReporteIncidenciaNominaResponse) _then) = _$ReporteIncidenciaNominaResponseCopyWithImpl;
 @useResult
 $Res call({
-@JsonKey(name: 'start_date') DateTime startDate,@JsonKey(name: 'end_date') DateTime endDate, List<ReporteIncidenciaNominaResponseItem> items
+@JsonKey(name: 'start_date') DateTime startDate,@JsonKey(name: 'end_date') DateTime endDate, List<ReporteIncidenciaNominaResponseItem> items,@JsonKey(name: 'semana_nomina') SemanaNomina? semanaNomina,@JsonKey(name: 'semana_actual_fin') DateTime? semanaActualFin
 });
 
 
-
+$SemanaNominaCopyWith<$Res>? get semanaNomina;
 
 }
 /// @nodoc
@@ -66,15 +66,29 @@ class _$ReporteIncidenciaNominaResponseCopyWithImpl<$Res>
 
 /// Create a copy of ReporteIncidenciaNominaResponse
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? startDate = null,Object? endDate = null,Object? items = null,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? startDate = null,Object? endDate = null,Object? items = null,Object? semanaNomina = freezed,Object? semanaActualFin = freezed,}) {
   return _then(ReporteIncidenciaNominaResponse(
 startDate: null == startDate ? _self.startDate : startDate // ignore: cast_nullable_to_non_nullable
 as DateTime,endDate: null == endDate ? _self.endDate : endDate // ignore: cast_nullable_to_non_nullable
 as DateTime,items: null == items ? _self.items : items // ignore: cast_nullable_to_non_nullable
-as List<ReporteIncidenciaNominaResponseItem>,
+as List<ReporteIncidenciaNominaResponseItem>,semanaNomina: freezed == semanaNomina ? _self.semanaNomina : semanaNomina // ignore: cast_nullable_to_non_nullable
+as SemanaNomina?,semanaActualFin: freezed == semanaActualFin ? _self.semanaActualFin : semanaActualFin // ignore: cast_nullable_to_non_nullable
+as DateTime?,
   ));
 }
+/// Create a copy of ReporteIncidenciaNominaResponse
+/// with the given fields replaced by the non-null parameter values.
+@override
+@pragma('vm:prefer-inline')
+$SemanaNominaCopyWith<$Res>? get semanaNomina {
+    if (_self.semanaNomina == null) {
+    return null;
+  }
 
+  return $SemanaNominaCopyWith<$Res>(_self.semanaNomina!, (value) {
+    return _then(_self.copyWith(semanaNomina: value));
+  });
+}
 }
 
 
@@ -156,10 +170,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function(@JsonKey(name: 'start_date')  DateTime startDate, @JsonKey(name: 'end_date')  DateTime endDate,  List<ReporteIncidenciaNominaResponseItem> items)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function(@JsonKey(name: 'start_date')  DateTime startDate, @JsonKey(name: 'end_date')  DateTime endDate,  List<ReporteIncidenciaNominaResponseItem> items, @JsonKey(name: 'semana_nomina')  SemanaNomina? semanaNomina, @JsonKey(name: 'semana_actual_fin')  DateTime? semanaActualFin)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _ReporteIncidenciaNominaResponse() when $default != null:
-return $default(_that.startDate,_that.endDate,_that.items);case _:
+return $default(_that.startDate,_that.endDate,_that.items,_that.semanaNomina,_that.semanaActualFin);case _:
   return orElse();
 
 }
@@ -177,10 +191,10 @@ return $default(_that.startDate,_that.endDate,_that.items);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function(@JsonKey(name: 'start_date')  DateTime startDate, @JsonKey(name: 'end_date')  DateTime endDate,  List<ReporteIncidenciaNominaResponseItem> items)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function(@JsonKey(name: 'start_date')  DateTime startDate, @JsonKey(name: 'end_date')  DateTime endDate,  List<ReporteIncidenciaNominaResponseItem> items, @JsonKey(name: 'semana_nomina')  SemanaNomina? semanaNomina, @JsonKey(name: 'semana_actual_fin')  DateTime? semanaActualFin)  $default,) {final _that = this;
 switch (_that) {
 case _ReporteIncidenciaNominaResponse():
-return $default(_that.startDate,_that.endDate,_that.items);case _:
+return $default(_that.startDate,_that.endDate,_that.items,_that.semanaNomina,_that.semanaActualFin);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -197,10 +211,10 @@ return $default(_that.startDate,_that.endDate,_that.items);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function(@JsonKey(name: 'start_date')  DateTime startDate, @JsonKey(name: 'end_date')  DateTime endDate,  List<ReporteIncidenciaNominaResponseItem> items)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function(@JsonKey(name: 'start_date')  DateTime startDate, @JsonKey(name: 'end_date')  DateTime endDate,  List<ReporteIncidenciaNominaResponseItem> items, @JsonKey(name: 'semana_nomina')  SemanaNomina? semanaNomina, @JsonKey(name: 'semana_actual_fin')  DateTime? semanaActualFin)?  $default,) {final _that = this;
 switch (_that) {
 case _ReporteIncidenciaNominaResponse() when $default != null:
-return $default(_that.startDate,_that.endDate,_that.items);case _:
+return $default(_that.startDate,_that.endDate,_that.items,_that.semanaNomina,_that.semanaActualFin);case _:
   return null;
 
 }
@@ -212,7 +226,7 @@ return $default(_that.startDate,_that.endDate,_that.items);case _:
 @JsonSerializable()
 
 class _ReporteIncidenciaNominaResponse implements ReporteIncidenciaNominaResponse {
-  const _ReporteIncidenciaNominaResponse({@JsonKey(name: 'start_date') required this.startDate, @JsonKey(name: 'end_date') required this.endDate, required  List<ReporteIncidenciaNominaResponseItem> items}): _items = items;
+  const _ReporteIncidenciaNominaResponse({@JsonKey(name: 'start_date') required this.startDate, @JsonKey(name: 'end_date') required this.endDate, required  List<ReporteIncidenciaNominaResponseItem> items, @JsonKey(name: 'semana_nomina') this.semanaNomina, @JsonKey(name: 'semana_actual_fin') this.semanaActualFin}): _items = items;
   factory _ReporteIncidenciaNominaResponse.fromJson(Map<String, dynamic> json) => _$ReporteIncidenciaNominaResponseFromJson(json);
 
 @override@JsonKey(name: 'start_date') final  DateTime startDate;
@@ -224,6 +238,8 @@ class _ReporteIncidenciaNominaResponse implements ReporteIncidenciaNominaRespons
   return EqualUnmodifiableListView(_items);
 }
 
+@override@JsonKey(name: 'semana_nomina') final  SemanaNomina? semanaNomina;
+@override@JsonKey(name: 'semana_actual_fin') final  DateTime? semanaActualFin;
 
 /// Create a copy of ReporteIncidenciaNominaResponse
 /// with the given fields replaced by the non-null parameter values.
@@ -238,16 +254,16 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _ReporteIncidenciaNominaResponse&&(identical(other.startDate, startDate) || other.startDate == startDate)&&(identical(other.endDate, endDate) || other.endDate == endDate)&&const DeepCollectionEquality().equals(other._items, _items));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is _ReporteIncidenciaNominaResponse&&(identical(other.startDate, startDate) || other.startDate == startDate)&&(identical(other.endDate, endDate) || other.endDate == endDate)&&const DeepCollectionEquality().equals(other._items, _items)&&(identical(other.semanaNomina, semanaNomina) || other.semanaNomina == semanaNomina)&&(identical(other.semanaActualFin, semanaActualFin) || other.semanaActualFin == semanaActualFin));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,startDate,endDate,const DeepCollectionEquality().hash(_items));
+int get hashCode => Object.hash(runtimeType,startDate,endDate,const DeepCollectionEquality().hash(_items),semanaNomina,semanaActualFin);
 
 @override
 String toString() {
-  return 'ReporteIncidenciaNominaResponse(startDate: $startDate, endDate: $endDate, items: $items)';
+  return 'ReporteIncidenciaNominaResponse(startDate: $startDate, endDate: $endDate, items: $items, semanaNomina: $semanaNomina, semanaActualFin: $semanaActualFin)';
 }
 
 
@@ -258,11 +274,11 @@ abstract mixin class _$ReporteIncidenciaNominaResponseCopyWith<$Res> implements 
   factory _$ReporteIncidenciaNominaResponseCopyWith(_ReporteIncidenciaNominaResponse value, $Res Function(_ReporteIncidenciaNominaResponse) _then) = __$ReporteIncidenciaNominaResponseCopyWithImpl;
 @override @useResult
 $Res call({
-@JsonKey(name: 'start_date') DateTime startDate,@JsonKey(name: 'end_date') DateTime endDate, List<ReporteIncidenciaNominaResponseItem> items
+@JsonKey(name: 'start_date') DateTime startDate,@JsonKey(name: 'end_date') DateTime endDate, List<ReporteIncidenciaNominaResponseItem> items,@JsonKey(name: 'semana_nomina') SemanaNomina? semanaNomina,@JsonKey(name: 'semana_actual_fin') DateTime? semanaActualFin
 });
 
 
-
+@override $SemanaNominaCopyWith<$Res>? get semanaNomina;
 
 }
 /// @nodoc
@@ -275,16 +291,30 @@ class __$ReporteIncidenciaNominaResponseCopyWithImpl<$Res>
 
 /// Create a copy of ReporteIncidenciaNominaResponse
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? startDate = null,Object? endDate = null,Object? items = null,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? startDate = null,Object? endDate = null,Object? items = null,Object? semanaNomina = freezed,Object? semanaActualFin = freezed,}) {
   return _then(_ReporteIncidenciaNominaResponse(
 startDate: null == startDate ? _self.startDate : startDate // ignore: cast_nullable_to_non_nullable
 as DateTime,endDate: null == endDate ? _self.endDate : endDate // ignore: cast_nullable_to_non_nullable
 as DateTime,items: null == items ? _self._items : items // ignore: cast_nullable_to_non_nullable
-as List<ReporteIncidenciaNominaResponseItem>,
+as List<ReporteIncidenciaNominaResponseItem>,semanaNomina: freezed == semanaNomina ? _self.semanaNomina : semanaNomina // ignore: cast_nullable_to_non_nullable
+as SemanaNomina?,semanaActualFin: freezed == semanaActualFin ? _self.semanaActualFin : semanaActualFin // ignore: cast_nullable_to_non_nullable
+as DateTime?,
   ));
 }
 
+/// Create a copy of ReporteIncidenciaNominaResponse
+/// with the given fields replaced by the non-null parameter values.
+@override
+@pragma('vm:prefer-inline')
+$SemanaNominaCopyWith<$Res>? get semanaNomina {
+    if (_self.semanaNomina == null) {
+    return null;
+  }
 
+  return $SemanaNominaCopyWith<$Res>(_self.semanaNomina!, (value) {
+    return _then(_self.copyWith(semanaNomina: value));
+  });
+}
 }
 
 

@@ -16,7 +16,7 @@ T _$identity<T>(T value) => value;
 /// @nodoc
 mixin _$HorasExtraSemana {
 
- DateTime get semana;@JsonKey(name: 'saldo_anterior') double get saldoAnterior; List<double> get reales; List<double> get reporte; double get saldo;
+ DateTime get semana; DateTime? get hasta;@JsonKey(name: 'saldo_anterior') double get saldoAnterior; List<double> get reales; List<double> get reporte; double get saldo;
 /// Create a copy of HorasExtraSemana
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -29,16 +29,16 @@ $HorasExtraSemanaCopyWith<HorasExtraSemana> get copyWith => _$HorasExtraSemanaCo
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is HorasExtraSemana&&(identical(other.semana, semana) || other.semana == semana)&&(identical(other.saldoAnterior, saldoAnterior) || other.saldoAnterior == saldoAnterior)&&const DeepCollectionEquality().equals(other.reales, reales)&&const DeepCollectionEquality().equals(other.reporte, reporte)&&(identical(other.saldo, saldo) || other.saldo == saldo));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is HorasExtraSemana&&(identical(other.semana, semana) || other.semana == semana)&&(identical(other.hasta, hasta) || other.hasta == hasta)&&(identical(other.saldoAnterior, saldoAnterior) || other.saldoAnterior == saldoAnterior)&&const DeepCollectionEquality().equals(other.reales, reales)&&const DeepCollectionEquality().equals(other.reporte, reporte)&&(identical(other.saldo, saldo) || other.saldo == saldo));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,semana,saldoAnterior,const DeepCollectionEquality().hash(reales),const DeepCollectionEquality().hash(reporte),saldo);
+int get hashCode => Object.hash(runtimeType,semana,hasta,saldoAnterior,const DeepCollectionEquality().hash(reales),const DeepCollectionEquality().hash(reporte),saldo);
 
 @override
 String toString() {
-  return 'HorasExtraSemana(semana: $semana, saldoAnterior: $saldoAnterior, reales: $reales, reporte: $reporte, saldo: $saldo)';
+  return 'HorasExtraSemana(semana: $semana, hasta: $hasta, saldoAnterior: $saldoAnterior, reales: $reales, reporte: $reporte, saldo: $saldo)';
 }
 
 
@@ -49,7 +49,7 @@ abstract mixin class $HorasExtraSemanaCopyWith<$Res>  {
   factory $HorasExtraSemanaCopyWith(HorasExtraSemana value, $Res Function(HorasExtraSemana) _then) = _$HorasExtraSemanaCopyWithImpl;
 @useResult
 $Res call({
- DateTime semana,@JsonKey(name: 'saldo_anterior') double saldoAnterior, List<double> reales, List<double> reporte, double saldo
+ DateTime semana, DateTime? hasta,@JsonKey(name: 'saldo_anterior') double saldoAnterior, List<double> reales, List<double> reporte, double saldo
 });
 
 
@@ -66,10 +66,11 @@ class _$HorasExtraSemanaCopyWithImpl<$Res>
 
 /// Create a copy of HorasExtraSemana
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? semana = null,Object? saldoAnterior = null,Object? reales = null,Object? reporte = null,Object? saldo = null,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? semana = null,Object? hasta = freezed,Object? saldoAnterior = null,Object? reales = null,Object? reporte = null,Object? saldo = null,}) {
   return _then(HorasExtraSemana(
 semana: null == semana ? _self.semana : semana // ignore: cast_nullable_to_non_nullable
-as DateTime,saldoAnterior: null == saldoAnterior ? _self.saldoAnterior : saldoAnterior // ignore: cast_nullable_to_non_nullable
+as DateTime,hasta: freezed == hasta ? _self.hasta : hasta // ignore: cast_nullable_to_non_nullable
+as DateTime?,saldoAnterior: null == saldoAnterior ? _self.saldoAnterior : saldoAnterior // ignore: cast_nullable_to_non_nullable
 as double,reales: null == reales ? _self.reales : reales // ignore: cast_nullable_to_non_nullable
 as List<double>,reporte: null == reporte ? _self.reporte : reporte // ignore: cast_nullable_to_non_nullable
 as List<double>,saldo: null == saldo ? _self.saldo : saldo // ignore: cast_nullable_to_non_nullable
@@ -158,10 +159,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( DateTime semana, @JsonKey(name: 'saldo_anterior')  double saldoAnterior,  List<double> reales,  List<double> reporte,  double saldo)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( DateTime semana,  DateTime? hasta, @JsonKey(name: 'saldo_anterior')  double saldoAnterior,  List<double> reales,  List<double> reporte,  double saldo)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _HorasExtraSemana() when $default != null:
-return $default(_that.semana,_that.saldoAnterior,_that.reales,_that.reporte,_that.saldo);case _:
+return $default(_that.semana,_that.hasta,_that.saldoAnterior,_that.reales,_that.reporte,_that.saldo);case _:
   return orElse();
 
 }
@@ -179,10 +180,10 @@ return $default(_that.semana,_that.saldoAnterior,_that.reales,_that.reporte,_tha
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( DateTime semana, @JsonKey(name: 'saldo_anterior')  double saldoAnterior,  List<double> reales,  List<double> reporte,  double saldo)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( DateTime semana,  DateTime? hasta, @JsonKey(name: 'saldo_anterior')  double saldoAnterior,  List<double> reales,  List<double> reporte,  double saldo)  $default,) {final _that = this;
 switch (_that) {
 case _HorasExtraSemana():
-return $default(_that.semana,_that.saldoAnterior,_that.reales,_that.reporte,_that.saldo);case _:
+return $default(_that.semana,_that.hasta,_that.saldoAnterior,_that.reales,_that.reporte,_that.saldo);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -199,10 +200,10 @@ return $default(_that.semana,_that.saldoAnterior,_that.reales,_that.reporte,_tha
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( DateTime semana, @JsonKey(name: 'saldo_anterior')  double saldoAnterior,  List<double> reales,  List<double> reporte,  double saldo)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( DateTime semana,  DateTime? hasta, @JsonKey(name: 'saldo_anterior')  double saldoAnterior,  List<double> reales,  List<double> reporte,  double saldo)?  $default,) {final _that = this;
 switch (_that) {
 case _HorasExtraSemana() when $default != null:
-return $default(_that.semana,_that.saldoAnterior,_that.reales,_that.reporte,_that.saldo);case _:
+return $default(_that.semana,_that.hasta,_that.saldoAnterior,_that.reales,_that.reporte,_that.saldo);case _:
   return null;
 
 }
@@ -214,10 +215,11 @@ return $default(_that.semana,_that.saldoAnterior,_that.reales,_that.reporte,_tha
 @JsonSerializable()
 
 class _HorasExtraSemana implements HorasExtraSemana {
-  const _HorasExtraSemana({required this.semana, @JsonKey(name: 'saldo_anterior') required this.saldoAnterior, required  List<double> reales, required  List<double> reporte, required this.saldo}): _reales = reales,_reporte = reporte;
+  const _HorasExtraSemana({required this.semana, this.hasta, @JsonKey(name: 'saldo_anterior') required this.saldoAnterior, required  List<double> reales, required  List<double> reporte, required this.saldo}): _reales = reales,_reporte = reporte;
   factory _HorasExtraSemana.fromJson(Map<String, dynamic> json) => _$HorasExtraSemanaFromJson(json);
 
 @override final  DateTime semana;
+@override final  DateTime? hasta;
 @override@JsonKey(name: 'saldo_anterior') final  double saldoAnterior;
  final  List<double> _reales;
 @override List<double> get reales {
@@ -248,16 +250,16 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _HorasExtraSemana&&(identical(other.semana, semana) || other.semana == semana)&&(identical(other.saldoAnterior, saldoAnterior) || other.saldoAnterior == saldoAnterior)&&const DeepCollectionEquality().equals(other._reales, _reales)&&const DeepCollectionEquality().equals(other._reporte, _reporte)&&(identical(other.saldo, saldo) || other.saldo == saldo));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is _HorasExtraSemana&&(identical(other.semana, semana) || other.semana == semana)&&(identical(other.hasta, hasta) || other.hasta == hasta)&&(identical(other.saldoAnterior, saldoAnterior) || other.saldoAnterior == saldoAnterior)&&const DeepCollectionEquality().equals(other._reales, _reales)&&const DeepCollectionEquality().equals(other._reporte, _reporte)&&(identical(other.saldo, saldo) || other.saldo == saldo));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,semana,saldoAnterior,const DeepCollectionEquality().hash(_reales),const DeepCollectionEquality().hash(_reporte),saldo);
+int get hashCode => Object.hash(runtimeType,semana,hasta,saldoAnterior,const DeepCollectionEquality().hash(_reales),const DeepCollectionEquality().hash(_reporte),saldo);
 
 @override
 String toString() {
-  return 'HorasExtraSemana(semana: $semana, saldoAnterior: $saldoAnterior, reales: $reales, reporte: $reporte, saldo: $saldo)';
+  return 'HorasExtraSemana(semana: $semana, hasta: $hasta, saldoAnterior: $saldoAnterior, reales: $reales, reporte: $reporte, saldo: $saldo)';
 }
 
 
@@ -268,7 +270,7 @@ abstract mixin class _$HorasExtraSemanaCopyWith<$Res> implements $HorasExtraSema
   factory _$HorasExtraSemanaCopyWith(_HorasExtraSemana value, $Res Function(_HorasExtraSemana) _then) = __$HorasExtraSemanaCopyWithImpl;
 @override @useResult
 $Res call({
- DateTime semana,@JsonKey(name: 'saldo_anterior') double saldoAnterior, List<double> reales, List<double> reporte, double saldo
+ DateTime semana, DateTime? hasta,@JsonKey(name: 'saldo_anterior') double saldoAnterior, List<double> reales, List<double> reporte, double saldo
 });
 
 
@@ -285,10 +287,11 @@ class __$HorasExtraSemanaCopyWithImpl<$Res>
 
 /// Create a copy of HorasExtraSemana
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? semana = null,Object? saldoAnterior = null,Object? reales = null,Object? reporte = null,Object? saldo = null,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? semana = null,Object? hasta = freezed,Object? saldoAnterior = null,Object? reales = null,Object? reporte = null,Object? saldo = null,}) {
   return _then(_HorasExtraSemana(
 semana: null == semana ? _self.semana : semana // ignore: cast_nullable_to_non_nullable
-as DateTime,saldoAnterior: null == saldoAnterior ? _self.saldoAnterior : saldoAnterior // ignore: cast_nullable_to_non_nullable
+as DateTime,hasta: freezed == hasta ? _self.hasta : hasta // ignore: cast_nullable_to_non_nullable
+as DateTime?,saldoAnterior: null == saldoAnterior ? _self.saldoAnterior : saldoAnterior // ignore: cast_nullable_to_non_nullable
 as double,reales: null == reales ? _self._reales : reales // ignore: cast_nullable_to_non_nullable
 as List<double>,reporte: null == reporte ? _self._reporte : reporte // ignore: cast_nullable_to_non_nullable
 as List<double>,saldo: null == saldo ? _self.saldo : saldo // ignore: cast_nullable_to_non_nullable

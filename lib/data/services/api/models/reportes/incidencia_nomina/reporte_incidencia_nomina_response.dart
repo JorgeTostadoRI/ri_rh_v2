@@ -1,5 +1,6 @@
 import 'package:freezed_annotation/freezed_annotation.dart';
 import 'package:ri_rh_v2/domain/models/reportes/horas_extra_semana.dart';
+import 'package:ri_rh_v2/domain/models/reportes/semana_nomina.dart';
 
 part 'reporte_incidencia_nomina_response.freezed.dart';
 part 'reporte_incidencia_nomina_response.g.dart';
@@ -11,6 +12,10 @@ abstract class ReporteIncidenciaNominaResponse
     @JsonKey(name: 'start_date') required DateTime startDate,
     @JsonKey(name: 'end_date') required DateTime endDate,
     required List<ReporteIncidenciaNominaResponseItem> items,
+    // La semana de nómina del rango (null si abarca más de una) y hasta qué
+    // día va la semana en curso.
+    @JsonKey(name: 'semana_nomina') SemanaNomina? semanaNomina,
+    @JsonKey(name: 'semana_actual_fin') DateTime? semanaActualFin,
   }) = _ReporteIncidenciaNominaResponse;
 
   factory ReporteIncidenciaNominaResponse.fromJson(Map<String, Object?> json) =>

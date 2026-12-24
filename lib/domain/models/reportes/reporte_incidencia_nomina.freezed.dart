@@ -15,7 +15,7 @@ T _$identity<T>(T value) => value;
 /// @nodoc
 mixin _$ReporteIncidenciaNomina {
 
- List<DateTime> get dates; List<ReporteIncidenciaNominaItem> get items;
+ List<DateTime> get dates; List<ReporteIncidenciaNominaItem> get items; SemanaNomina? get semana; DateTime? get semanaActualFin;
 /// Create a copy of ReporteIncidenciaNomina
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -26,16 +26,16 @@ $ReporteIncidenciaNominaCopyWith<ReporteIncidenciaNomina> get copyWith => _$Repo
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is ReporteIncidenciaNomina&&const DeepCollectionEquality().equals(other.dates, dates)&&const DeepCollectionEquality().equals(other.items, items));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is ReporteIncidenciaNomina&&const DeepCollectionEquality().equals(other.dates, dates)&&const DeepCollectionEquality().equals(other.items, items)&&(identical(other.semana, semana) || other.semana == semana)&&(identical(other.semanaActualFin, semanaActualFin) || other.semanaActualFin == semanaActualFin));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,const DeepCollectionEquality().hash(dates),const DeepCollectionEquality().hash(items));
+int get hashCode => Object.hash(runtimeType,const DeepCollectionEquality().hash(dates),const DeepCollectionEquality().hash(items),semana,semanaActualFin);
 
 @override
 String toString() {
-  return 'ReporteIncidenciaNomina(dates: $dates, items: $items)';
+  return 'ReporteIncidenciaNomina(dates: $dates, items: $items, semana: $semana, semanaActualFin: $semanaActualFin)';
 }
 
 
@@ -46,11 +46,11 @@ abstract mixin class $ReporteIncidenciaNominaCopyWith<$Res>  {
   factory $ReporteIncidenciaNominaCopyWith(ReporteIncidenciaNomina value, $Res Function(ReporteIncidenciaNomina) _then) = _$ReporteIncidenciaNominaCopyWithImpl;
 @useResult
 $Res call({
- List<DateTime> dates, List<ReporteIncidenciaNominaItem> items
+ List<DateTime> dates, List<ReporteIncidenciaNominaItem> items, SemanaNomina? semana, DateTime? semanaActualFin
 });
 
 
-
+$SemanaNominaCopyWith<$Res>? get semana;
 
 }
 /// @nodoc
@@ -63,14 +63,28 @@ class _$ReporteIncidenciaNominaCopyWithImpl<$Res>
 
 /// Create a copy of ReporteIncidenciaNomina
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? dates = null,Object? items = null,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? dates = null,Object? items = null,Object? semana = freezed,Object? semanaActualFin = freezed,}) {
   return _then(ReporteIncidenciaNomina(
 dates: null == dates ? _self.dates : dates // ignore: cast_nullable_to_non_nullable
 as List<DateTime>,items: null == items ? _self.items : items // ignore: cast_nullable_to_non_nullable
-as List<ReporteIncidenciaNominaItem>,
+as List<ReporteIncidenciaNominaItem>,semana: freezed == semana ? _self.semana : semana // ignore: cast_nullable_to_non_nullable
+as SemanaNomina?,semanaActualFin: freezed == semanaActualFin ? _self.semanaActualFin : semanaActualFin // ignore: cast_nullable_to_non_nullable
+as DateTime?,
   ));
 }
+/// Create a copy of ReporteIncidenciaNomina
+/// with the given fields replaced by the non-null parameter values.
+@override
+@pragma('vm:prefer-inline')
+$SemanaNominaCopyWith<$Res>? get semana {
+    if (_self.semana == null) {
+    return null;
+  }
 
+  return $SemanaNominaCopyWith<$Res>(_self.semana!, (value) {
+    return _then(_self.copyWith(semana: value));
+  });
+}
 }
 
 
@@ -152,10 +166,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( List<DateTime> dates,  List<ReporteIncidenciaNominaItem> items)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( List<DateTime> dates,  List<ReporteIncidenciaNominaItem> items,  SemanaNomina? semana,  DateTime? semanaActualFin)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _ReporteIncidenciaNomina() when $default != null:
-return $default(_that.dates,_that.items);case _:
+return $default(_that.dates,_that.items,_that.semana,_that.semanaActualFin);case _:
   return orElse();
 
 }
@@ -173,10 +187,10 @@ return $default(_that.dates,_that.items);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( List<DateTime> dates,  List<ReporteIncidenciaNominaItem> items)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( List<DateTime> dates,  List<ReporteIncidenciaNominaItem> items,  SemanaNomina? semana,  DateTime? semanaActualFin)  $default,) {final _that = this;
 switch (_that) {
 case _ReporteIncidenciaNomina():
-return $default(_that.dates,_that.items);case _:
+return $default(_that.dates,_that.items,_that.semana,_that.semanaActualFin);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -193,10 +207,10 @@ return $default(_that.dates,_that.items);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( List<DateTime> dates,  List<ReporteIncidenciaNominaItem> items)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( List<DateTime> dates,  List<ReporteIncidenciaNominaItem> items,  SemanaNomina? semana,  DateTime? semanaActualFin)?  $default,) {final _that = this;
 switch (_that) {
 case _ReporteIncidenciaNomina() when $default != null:
-return $default(_that.dates,_that.items);case _:
+return $default(_that.dates,_that.items,_that.semana,_that.semanaActualFin);case _:
   return null;
 
 }
@@ -208,7 +222,7 @@ return $default(_that.dates,_that.items);case _:
 
 
 class _ReporteIncidenciaNomina implements ReporteIncidenciaNomina {
-  const _ReporteIncidenciaNomina({required  List<DateTime> dates, required  List<ReporteIncidenciaNominaItem> items}): _dates = dates,_items = items;
+  const _ReporteIncidenciaNomina({required  List<DateTime> dates, required  List<ReporteIncidenciaNominaItem> items, this.semana, this.semanaActualFin}): _dates = dates,_items = items;
   
 
  final  List<DateTime> _dates;
@@ -225,6 +239,8 @@ class _ReporteIncidenciaNomina implements ReporteIncidenciaNomina {
   return EqualUnmodifiableListView(_items);
 }
 
+@override final  SemanaNomina? semana;
+@override final  DateTime? semanaActualFin;
 
 /// Create a copy of ReporteIncidenciaNomina
 /// with the given fields replaced by the non-null parameter values.
@@ -236,16 +252,16 @@ _$ReporteIncidenciaNominaCopyWith<_ReporteIncidenciaNomina> get copyWith => __$R
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _ReporteIncidenciaNomina&&const DeepCollectionEquality().equals(other._dates, _dates)&&const DeepCollectionEquality().equals(other._items, _items));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is _ReporteIncidenciaNomina&&const DeepCollectionEquality().equals(other._dates, _dates)&&const DeepCollectionEquality().equals(other._items, _items)&&(identical(other.semana, semana) || other.semana == semana)&&(identical(other.semanaActualFin, semanaActualFin) || other.semanaActualFin == semanaActualFin));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,const DeepCollectionEquality().hash(_dates),const DeepCollectionEquality().hash(_items));
+int get hashCode => Object.hash(runtimeType,const DeepCollectionEquality().hash(_dates),const DeepCollectionEquality().hash(_items),semana,semanaActualFin);
 
 @override
 String toString() {
-  return 'ReporteIncidenciaNomina(dates: $dates, items: $items)';
+  return 'ReporteIncidenciaNomina(dates: $dates, items: $items, semana: $semana, semanaActualFin: $semanaActualFin)';
 }
 
 
@@ -256,11 +272,11 @@ abstract mixin class _$ReporteIncidenciaNominaCopyWith<$Res> implements $Reporte
   factory _$ReporteIncidenciaNominaCopyWith(_ReporteIncidenciaNomina value, $Res Function(_ReporteIncidenciaNomina) _then) = __$ReporteIncidenciaNominaCopyWithImpl;
 @override @useResult
 $Res call({
- List<DateTime> dates, List<ReporteIncidenciaNominaItem> items
+ List<DateTime> dates, List<ReporteIncidenciaNominaItem> items, SemanaNomina? semana, DateTime? semanaActualFin
 });
 
 
-
+@override $SemanaNominaCopyWith<$Res>? get semana;
 
 }
 /// @nodoc
@@ -273,15 +289,29 @@ class __$ReporteIncidenciaNominaCopyWithImpl<$Res>
 
 /// Create a copy of ReporteIncidenciaNomina
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? dates = null,Object? items = null,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? dates = null,Object? items = null,Object? semana = freezed,Object? semanaActualFin = freezed,}) {
   return _then(_ReporteIncidenciaNomina(
 dates: null == dates ? _self._dates : dates // ignore: cast_nullable_to_non_nullable
 as List<DateTime>,items: null == items ? _self._items : items // ignore: cast_nullable_to_non_nullable
-as List<ReporteIncidenciaNominaItem>,
+as List<ReporteIncidenciaNominaItem>,semana: freezed == semana ? _self.semana : semana // ignore: cast_nullable_to_non_nullable
+as SemanaNomina?,semanaActualFin: freezed == semanaActualFin ? _self.semanaActualFin : semanaActualFin // ignore: cast_nullable_to_non_nullable
+as DateTime?,
   ));
 }
 
+/// Create a copy of ReporteIncidenciaNomina
+/// with the given fields replaced by the non-null parameter values.
+@override
+@pragma('vm:prefer-inline')
+$SemanaNominaCopyWith<$Res>? get semana {
+    if (_self.semana == null) {
+    return null;
+  }
 
+  return $SemanaNominaCopyWith<$Res>(_self.semana!, (value) {
+    return _then(_self.copyWith(semana: value));
+  });
+}
 }
 
 /// @nodoc

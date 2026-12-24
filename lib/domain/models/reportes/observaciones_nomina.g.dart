@@ -23,6 +23,9 @@ _ObservacionesNomina _$ObservacionesNominaFromJson(Map<String, dynamic> json) =>
       actualizadoEn: json['actualizado_en'] == null
           ? null
           : DateTime.parse(json['actualizado_en'] as String),
+      seEnvia: json['se_envia'] == null
+          ? null
+          : DateTime.parse(json['se_envia'] as String),
     );
 
 Map<String, dynamic> _$ObservacionesNominaToJson(
@@ -35,6 +38,7 @@ Map<String, dynamic> _$ObservacionesNominaToJson(
   'enviado_en': instance.enviadoEn?.toIso8601String(),
   'editado_por': instance.editadoPor,
   'actualizado_en': instance.actualizadoEn?.toIso8601String(),
+  'se_envia': instance.seEnvia?.toIso8601String(),
 };
 
 _BajaDeLaSemana _$BajaDeLaSemanaFromJson(Map<String, dynamic> json) =>
