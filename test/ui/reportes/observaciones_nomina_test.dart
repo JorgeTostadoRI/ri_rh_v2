@@ -125,6 +125,7 @@ void main() {
   test('lee la respuesta del backend', () {
     final o = ObservacionesNomina.fromJson({
       'semana': '2026-12-07',
+      'fin': '2026-12-13',
       'texto': 'Juan: permiso especial.',
       'bajas': [
         {'nombre': 'Ana López', 'motivo': 'Renuncia voluntaria'},
@@ -137,6 +138,7 @@ void main() {
     });
     expect(o.seEnvia, DateTime.parse('2026-12-11T07:20:00-08:00'));
     expect(o.semana, DateTime(2026, 12, 7));
+    expect(o.fin, DateTime(2026, 12, 13));
     expect(o.bajas.single.motivo, 'Renuncia voluntaria');
     expect(o.enviado, isTrue);
     expect(o.enviadoEn, isNotNull);
@@ -146,7 +148,11 @@ void main() {
   test('título de la semana', () async {
     await initializeDateFormatting('es_ES');
     expect(tituloSemana(DateTime(2026, 12, 7)), 'Semana del 7 al 13 de diciembre');
+    // Sin el último día del backend, la semana es de siete días.
     expect(tituloSemana(DateTime(2026, 12, 28)), 'Semana del 28 de diciembre al 3 de enero');
+    // La semana corta de la transición acaba el miércoles 30.
+    expect(tituloSemana(DateTime(2026, 12, 28), fin: DateTime(2026, 12, 30)), 'Semana del 28 al 30 de diciembre');
+    expect(tituloSemana(DateTime(2026, 12, 31), fin: DateTime(2027, 1, 6)), 'Semana del 31 de diciembre al 6 de enero');
   });
 
   Future<void> terminarDeCargar(ReporteIncidenciaNominaViewmodel viewmodel) async {
@@ -257,15 +263,18 @@ void main() {
     expect(find.textContaining('Última edición: Kenia.'), findsOneWidget);
   });
 
-  testWidgets('la semana del cambio dice que sale el jueves', (tester) async {
+  testWidgets('la semana corta va del 28 al 30 y dice que sale el miércoles', (tester) async {
     final lunes28 = DateTime(2026, 12, 28);
-    final repo = _Repo(ObservacionesNomina(semana: lunes28, seEnvia: DateTime(2026, 12, 31, 7, 20)));
-    await _mostrar(tester, repo, rango: DateTimeRange(start: lunes28, end: DateTime(2027, 1, 3)));
-    expect(find.byTooltip('Texto para el correo de nómina del jueves'), findsOneWidget);
+    final miercoles30 = DateTime(2026, 12, 30);
+    final repo = _Repo(ObservacionesNomina(semana: lunes28, fin: miercoles30, seEnvia: DateTime(2026, 12, 30, 7, 20)))
+      ..semanaDe = ((start, end) => SemanaNomina(inicio: lunes28, fin: miercoles30, completa: true));
+    final viewmodel = await _mostrar(tester, repo, rango: DateTimeRange(start: lunes28, end: miercoles30));
+    expect(viewmodel.isFullWeekSelected, isTrue);
+    expect(find.byTooltip('Texto para el correo de nómina del miércoles'), findsOneWidget);
 
     await abrir(tester);
-    expect(find.text('Observaciones · Semana del 28 de diciembre al 3 de enero'), findsOneWidget);
-    expect(find.textContaining('Se envían en el correo de nómina del jueves a las 7:20.'), findsOneWidget);
+    expect(find.text('Observaciones · Semana del 28 al 30 de diciembre'), findsOneWidget);
+    expect(find.textContaining('Se envían en el correo de nómina del miércoles a las 7:20.'), findsOneWidget);
   });
 
   testWidgets('cancelar no guarda', (tester) async {
