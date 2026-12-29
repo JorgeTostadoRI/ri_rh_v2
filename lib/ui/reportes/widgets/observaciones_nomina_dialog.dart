@@ -24,8 +24,8 @@ String tituloSemana(DateTime inicio, {DateTime? fin}) {
 }
 
 /// "viernes a las 7:20": cuándo sale el correo de nómina de esa semana, como
-/// lo manda el backend (la semana corta de la transición sale el jueves del
-/// cambio a jueves-miércoles). Si no lo manda, el de siempre.
+/// lo manda el backend (la semana corta de la transición a jueves-miércoles
+/// sale el miércoles 30 de diciembre). Si no lo manda, el de siempre.
 String cuandoSeEnvian(ObservacionesNomina? observaciones) => _envio(observaciones, "EEEE 'a las' H:mm", 'viernes a las 7:20');
 
 /// Solo el día: "viernes" (ver [cuandoSeEnvian]).

@@ -263,18 +263,18 @@ void main() {
     expect(find.textContaining('Última edición: Kenia.'), findsOneWidget);
   });
 
-  testWidgets('la semana corta va del 28 al 30 y dice que sale el jueves', (tester) async {
+  testWidgets('la semana corta va del 28 al 30 y dice que sale el miércoles', (tester) async {
     final lunes28 = DateTime(2026, 12, 28);
     final miercoles30 = DateTime(2026, 12, 30);
-    final repo = _Repo(ObservacionesNomina(semana: lunes28, fin: miercoles30, seEnvia: DateTime(2026, 12, 31, 7, 20)))
+    final repo = _Repo(ObservacionesNomina(semana: lunes28, fin: miercoles30, seEnvia: DateTime(2026, 12, 30, 7, 20)))
       ..semanaDe = ((start, end) => SemanaNomina(inicio: lunes28, fin: miercoles30, completa: true));
     final viewmodel = await _mostrar(tester, repo, rango: DateTimeRange(start: lunes28, end: miercoles30));
     expect(viewmodel.isFullWeekSelected, isTrue);
-    expect(find.byTooltip('Texto para el correo de nómina del jueves'), findsOneWidget);
+    expect(find.byTooltip('Texto para el correo de nómina del miércoles'), findsOneWidget);
 
     await abrir(tester);
     expect(find.text('Observaciones · Semana del 28 al 30 de diciembre'), findsOneWidget);
-    expect(find.textContaining('Se envían en el correo de nómina del jueves a las 7:20.'), findsOneWidget);
+    expect(find.textContaining('Se envían en el correo de nómina del miércoles a las 7:20.'), findsOneWidget);
   });
 
   testWidgets('cancelar no guarda', (tester) async {

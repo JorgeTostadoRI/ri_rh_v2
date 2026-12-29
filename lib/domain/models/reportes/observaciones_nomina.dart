@@ -23,8 +23,8 @@ abstract class ObservacionesNomina with _$ObservacionesNomina {
     String? editadoPor,
     DateTime? actualizadoEn,
     // Cuándo sale el correo de esa semana: el viernes a las 7:20, salvo la
-    // semana corta de la transición, que sale el jueves del cambio. Null si
-    // el backend todavía no lo manda.
+    // semana corta de la transición, que sale el miércoles 30 de diciembre.
+    // Null si el backend todavía no lo manda.
     DateTime? seEnvia,
   }) = _ObservacionesNomina;
 
