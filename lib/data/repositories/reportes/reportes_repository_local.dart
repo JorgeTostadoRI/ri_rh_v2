@@ -1,3 +1,4 @@
+import 'package:file_picker/file_picker.dart';
 import 'package:ri_rh_v2/data/repositories/reportes/reportes_repository.dart';
 import 'package:ri_rh_v2/data/services/local/local_data_service.dart';
 import 'package:ri_rh_v2/domain/models/asistencia_daily/asistencia_daily.dart';
@@ -127,6 +128,8 @@ class ReportesRepositoryLocal extends ReportesRepository {
 
   // En memoria, por semana (lunes).
   final Map<DateTime, String> _observaciones = {};
+  final Map<DateTime, List<DocumentoObservaciones>> _documentos = {};
+  int _ultimoDocumento = 0;
 
   DateTime _lunes(DateTime fecha) {
     final dia = DateTime(fecha.year, fecha.month, fecha.day);
@@ -140,7 +143,63 @@ class ReportesRepositoryLocal extends ReportesRepository {
       semana: lunes,
       texto: _observaciones[lunes] ?? '',
       bajas: const [BajaDeLaSemana(nombre: 'Usuario de prueba', motivo: 'Renuncia voluntaria')],
+      documentos: List.of(_documentos[lunes] ?? const []),
     ));
+  }
+
+  DocumentoObservaciones _documentoDe(int id, String nombre, PlatformFile archivo) {
+    final extension = (archivo.extension ?? '').toLowerCase();
+    return DocumentoObservaciones(
+      id: id,
+      nombre: nombre,
+      nombreArchivo: nombre.toLowerCase().endsWith('.$extension') ? nombre : '$nombre.$extension',
+      extension: extension,
+      url: '',
+      tamano: archivo.size,
+      subidoPor: 'Usuario de prueba',
+      subidoEn: DateTime.now(),
+    );
+  }
+
+  @override
+  Future<Result<ObservacionesNomina>> subirDocumentoObservaciones({
+    required DateTime semana,
+    required PlatformFile archivo,
+  }) async {
+    final nombre = archivo.extension == null
+        ? archivo.name
+        : archivo.name.substring(0, archivo.name.length - archivo.extension!.length - 1);
+    (_documentos[_lunes(semana)] ??= []).add(_documentoDe(++_ultimoDocumento, nombre, archivo));
+    return getObservacionesNomina(semana);
+  }
+
+  @override
+  Future<Result<ObservacionesNomina>> editarDocumentoObservaciones({
+    required int id,
+    String? nombre,
+    PlatformFile? archivo,
+  }) async {
+    for (final MapEntry(key: semana, value: documentos) in _documentos.entries) {
+      final i = documentos.indexWhere((documento) => documento.id == id);
+      if (i == -1) continue;
+      final anterior = documentos[i];
+      documentos[i] = archivo == null
+          ? anterior.copyWith(nombre: nombre ?? anterior.nombre)
+          : _documentoDe(id, nombre ?? anterior.nombre, archivo);
+      return getObservacionesNomina(semana);
+    }
+    return Result.error(Exception('No existe el documento'));
+  }
+
+  @override
+  Future<Result<ObservacionesNomina>> borrarDocumentoObservaciones(int id) async {
+    for (final MapEntry(key: semana, value: documentos) in _documentos.entries) {
+      if (documentos.any((documento) => documento.id == id)) {
+        documentos.removeWhere((documento) => documento.id == id);
+        return getObservacionesNomina(semana);
+      }
+    }
+    return Result.error(Exception('No existe el documento'));
   }
 
   @override

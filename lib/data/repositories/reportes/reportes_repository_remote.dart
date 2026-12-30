@@ -1,5 +1,6 @@
 // ignore_for_file: unused_field
 
+import 'package:file_picker/file_picker.dart';
 import 'package:ri_rh_v2/data/repositories/reportes/reportes_repository.dart';
 import 'package:ri_rh_v2/data/services/api/api_client.dart';
 import 'package:ri_rh_v2/data/services/logger/app_logger.dart';
@@ -120,5 +121,27 @@ class ReportesRepositoryRemote extends ReportesRepository {
     required String texto,
   }) {
     return _apiClient.putObservacionesNomina(semana: semana, texto: texto);
+  }
+
+  @override
+  Future<Result<ObservacionesNomina>> subirDocumentoObservaciones({
+    required DateTime semana,
+    required PlatformFile archivo,
+  }) {
+    return _apiClient.postDocumentoObservaciones(semana: semana, archivo: archivo);
+  }
+
+  @override
+  Future<Result<ObservacionesNomina>> editarDocumentoObservaciones({
+    required int id,
+    String? nombre,
+    PlatformFile? archivo,
+  }) {
+    return _apiClient.patchDocumentoObservaciones(id: id, nombre: nombre, archivo: archivo);
+  }
+
+  @override
+  Future<Result<ObservacionesNomina>> borrarDocumentoObservaciones(int id) {
+    return _apiClient.deleteDocumentoObservaciones(id);
   }
 }

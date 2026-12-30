@@ -1,3 +1,4 @@
+import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:ri_rh_v2/data/repositories/reportes/reportes_repository.dart';
 import 'package:ri_rh_v2/data/services/api/api_client.dart';
@@ -15,6 +16,10 @@ typedef AsistenciaCorreccionArgs = ({
   String valor,
 });
 
+/// Lo que cambia de un documento de las observaciones: su nombre y/o su
+/// archivo (null = se queda igual).
+typedef EditarDocumentoArgs = ({int id, String? nombre, PlatformFile? archivo});
+
 class ReporteIncidenciaNominaViewmodel extends ChangeNotifier {
   final AppLogger _log;
   final ReportesRepository _reportesRepository;
@@ -30,6 +35,9 @@ class ReporteIncidenciaNominaViewmodel extends ChangeNotifier {
     generarPdf = Command0(_generarPdf);
     cargarObservaciones = Command0(_cargarObservaciones);
     guardarObservaciones = Command1(_guardarObservaciones);
+    subirDocumento = Command1(_subirDocumento);
+    editarDocumento = Command1(_editarDocumento);
+    borrarDocumento = Command1(_borrarDocumento);
   }
 
   late final Command0 load;
@@ -37,6 +45,11 @@ class ReporteIncidenciaNominaViewmodel extends ChangeNotifier {
   late final Command0<String?> generarPdf;
   late final Command0 cargarObservaciones;
   late final Command1<void, String> guardarObservaciones;
+  // Los documentos de las observaciones se guardan al momento, aparte del
+  // texto.
+  late final Command1<void, PlatformFile> subirDocumento;
+  late final Command1<void, EditarDocumentoArgs> editarDocumento;
+  late final Command1<void, int> borrarDocumento;
 
   late DateTimeRange _searchRange;
   DateTimeRange get searchRange => _searchRange;
@@ -206,6 +219,67 @@ class ReporteIncidenciaNominaViewmodel extends ChangeNotifier {
       return mensaje;
     }
     return 'No se pudieron guardar las observaciones';
+  }
+
+  Future<Result<void>> _subirDocumento(PlatformFile archivo) {
+    final semana = _observaciones?.semana ?? semanaDeObservaciones;
+    if (semana == null) {
+      return Future.value(Result.error(Exception('Elige una sola semana para adjuntarle documentos')));
+    }
+    return _conDocumentos(
+      semana,
+      _reportesRepository.subirDocumentoObservaciones(semana: semana, archivo: archivo),
+      'Failed to upload documento observaciones nomina',
+    );
+  }
+
+  Future<Result<void>> _editarDocumento(EditarDocumentoArgs args) {
+    final semana = _observaciones?.semana;
+    if (semana == null) return Future.value(Result.error(Exception('No hay observaciones cargadas')));
+    return _conDocumentos(
+      semana,
+      _reportesRepository.editarDocumentoObservaciones(id: args.id, nombre: args.nombre, archivo: args.archivo),
+      'Failed to edit documento observaciones nomina',
+    );
+  }
+
+  Future<Result<void>> _borrarDocumento(int id) {
+    final semana = _observaciones?.semana;
+    if (semana == null) return Future.value(Result.error(Exception('No hay observaciones cargadas')));
+    return _conDocumentos(
+      semana,
+      _reportesRepository.borrarDocumentoObservaciones(id),
+      'Failed to delete documento observaciones nomina',
+    );
+  }
+
+  // El backend regresa las observaciones completas (texto y documentos); se
+  // toman si siguen siendo de la semana que se ve.
+  Future<Result<void>> _conDocumentos(
+    DateTime semana,
+    Future<Result<ObservacionesNomina>> pedido,
+    String alFallar,
+  ) async {
+    final result = await pedido;
+    switch (result) {
+      case Error():
+        _log.warning(alFallar, error: result.error);
+        return Result.error(result.error);
+      case Ok():
+    }
+    if (semanaDeObservaciones == semana) {
+      _observaciones = result.value;
+      _observacionesError = false;
+      notifyListeners();
+    }
+    return const Result.ok(null);
+  }
+
+  /// Mensaje para el usuario cuando falla algo con un documento: el que
+  /// manda el backend (ej. "Ese tipo de archivo no se acepta") o [siNo].
+  static String mensajeDeDocumento(Object error, String siNo) {
+    if (error case ApiException(data: {'message': final String mensaje})) return mensaje;
+    return siNo;
   }
 
   Future<Result<void>> _corregir(AsistenciaCorreccionArgs args) async {
