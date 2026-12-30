@@ -38,7 +38,8 @@ class _Repo extends ReportesRepository {
 
   ObservacionesNomina observaciones;
   final guardados = <String>[];
-  bool yaEnviado = false;
+  // Como un backend que todavía no deja guardar después del correo.
+  bool rechazar = false;
   bool fallarAlCargar = false;
   SemanaNomina? Function(DateTime start, DateTime end) semanaDe = _semanaDeLunes;
   DateTime? semanaActualFin;
@@ -67,8 +68,7 @@ class _Repo extends ReportesRepository {
     required DateTime semana,
     required String texto,
   }) async {
-    if (yaEnviado) {
-      observaciones = observaciones.copyWith(enviado: true, enviadoEn: DateTime(2026, 12, 11, 7, 21));
+    if (rechazar) {
       return Result.error(const ApiException(
         '',
         409,
@@ -291,7 +291,7 @@ void main() {
     expect(find.byType(AlertDialog), findsNothing);
   });
 
-  testWidgets('ya enviado: candado y solo lectura', (tester) async {
+  testWidgets('ya enviado: se pueden seguir editando y avisa que el correo no se vuelve a mandar', (tester) async {
     final repo = _Repo(ObservacionesNomina(
       semana: _lunes,
       texto: 'Juan: permiso especial.',
@@ -299,20 +299,30 @@ void main() {
       enviadoEn: DateTime(2026, 12, 11, 7, 21),
     ));
     await _mostrar(tester, repo);
-    expect(find.byIcon(LucideIcons.lock), findsOneWidget);
+    expect(find.byIcon(LucideIcons.lock), findsNothing);
+    expect(find.byTooltip('Ya salieron en el correo de nómina; se pueden seguir editando'), findsOneWidget);
 
     await abrir(tester);
-    expect(find.byType(TextField), findsNothing);
-    expect(find.text('Juan: permiso especial.'), findsOneWidget);
-    expect(find.text('Guardar'), findsNothing);
-    expect(find.textContaining('Ya se enviaron en el correo de nómina del viernes 11 de diciembre a las 7:21'), findsOneWidget);
-    await tester.tap(find.text('Cerrar'));
+    expect(find.widgetWithText(TextField, 'Juan: permiso especial.'), findsOneWidget);
+    expect(
+      find.textContaining(
+        'Ya salieron en el correo de nómina del viernes 11 de diciembre a las 7:21. '
+        'Si las cambias, el correo no se vuelve a mandar solo.',
+      ),
+      findsOneWidget,
+    );
+
+    await tester.enterText(find.byType(TextField), 'Juan: permiso especial.\nAgregado después del correo.');
+    await tester.tap(find.text('Guardar'));
     await tester.pumpAndSettle();
+
+    expect(repo.guardados, ['Juan: permiso especial.\nAgregado después del correo.']);
     expect(find.byType(AlertDialog), findsNothing);
+    expect(find.text('Observaciones guardadas'), findsOneWidget);
   });
 
-  testWidgets('si el correo salió mientras escribía, avisa en la ventana y queda como enviado', (tester) async {
-    final repo = _Repo(ObservacionesNomina(semana: _lunes))..yaEnviado = true;
+  testWidgets('si el backend no deja guardar, muestra su mensaje y se queda abierta', (tester) async {
+    final repo = _Repo(ObservacionesNomina(semana: _lunes))..rechazar = true;
     await _mostrar(tester, repo);
 
     await abrir(tester);
@@ -322,8 +332,8 @@ void main() {
 
     expect(find.byType(AlertDialog), findsOneWidget);
     expect(find.textContaining('ya se envió; las observaciones ya no se pueden cambiar'), findsOneWidget);
-    expect(find.byType(TextField), findsNothing);
-    expect(find.text('Cerrar'), findsOneWidget);
+    expect(find.widgetWithText(TextField, 'Tarde.'), findsOneWidget);
+    expect(repo.guardados, isEmpty);
   });
 
   testWidgets('si no habían cargado, las vuelve a pedir al abrir', (tester) async {
