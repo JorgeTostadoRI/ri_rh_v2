@@ -38,7 +38,7 @@ String _envio(ObservacionesNomina? observaciones, String formato, String deSiemp
 
 /// Botón "Observaciones" de la barra de Incidencias para nómina: abre la
 /// ventana con el texto de RH para el correo del viernes. Punto naranja si
-/// ya hay texto; candado si el correo ya salió.
+/// ya hay texto. Se puede editar aunque el correo ya haya salido.
 class ObservacionesNominaBoton extends StatelessWidget {
   const ObservacionesNominaBoton({super.key, required this.viewmodel});
 
@@ -78,7 +78,7 @@ class ObservacionesNominaBoton extends StatelessWidget {
 
         return Tooltip(
           message: enviado
-              ? 'Ya se enviaron en el correo de nómina'
+              ? 'Ya salieron en el correo de nómina; se pueden seguir editando'
               : 'Texto para el correo de nómina del ${diaDeEnvio(observaciones)}',
           child: OutlinedButton.icon(
             style: OutlinedButton.styleFrom(
@@ -91,7 +91,7 @@ class ObservacionesNominaBoton extends StatelessWidget {
               isLabelVisible: tieneTexto,
               smallSize: 8,
               backgroundColor: primaryColor,
-              child: Icon(enviado ? LucideIcons.lock : LucideIcons.messageSquareText),
+              child: const Icon(LucideIcons.messageSquareText),
             ),
             label: const Text('Observaciones'),
           ),
@@ -101,10 +101,11 @@ class ObservacionesNominaBoton extends StatelessWidget {
   }
 }
 
-/// Ventana de las observaciones de la semana: el texto de RH (editable
-/// hasta que sale el correo del viernes), las bajas que agrega el sistema y
-/// cuándo se envían. Guarda ella misma; si falla se queda abierta con el
-/// texto. Regresa true al guardar.
+/// Ventana de las observaciones de la semana: el texto de RH, las bajas que
+/// agrega el sistema y cuándo se envían. Se puede editar siempre (pedido de
+/// RH, 2026-12-30); si el correo ya salió lo dice, y lo que se cambie ya no
+/// va en él (solo en su reenvío manual a los contadores). Guarda ella misma;
+/// si falla se queda abierta con el texto. Regresa true al guardar.
 class ObservacionesNominaDialog extends StatefulWidget {
   const ObservacionesNominaDialog({super.key, required this.viewmodel});
 
@@ -165,31 +166,23 @@ class _ObservacionesNominaDialogState extends State<ObservacionesNominaDialog> {
                 crossAxisAlignment: .start,
                 spacing: 16,
                 children: [
-                  // El correo salio mientras escribia: aviso arriba.
-                  if (enviado && _error != null)
-                    Text(_error!, style: TextStyle(color: context.rh.error)),
-                  if (enviado)
-                    observaciones.texto.isEmpty
-                        ? Text('Sin observaciones.', style: suave.copyWith(fontStyle: FontStyle.italic, fontSize: 14))
-                        : SelectableText(observaciones.texto, style: TextStyle(color: context.rh.titulo))
-                  else
-                    TextField(
-                      controller: _controller,
-                      autofocus: true,
-                      enabled: !guardando,
-                      minLines: 6,
-                      maxLines: 14,
-                      maxLength: maxCaracteresObservaciones,
-                      keyboardType: TextInputType.multiline,
-                      decoration: InputDecoration(
-                        hintText: 'Ej. Juan Pérez: permiso especial autorizado por Dirección el martes.',
-                        helperText: 'Situaciones poco comunes que el contador deba saber.',
-                        helperMaxLines: 2,
-                        errorText: _error,
-                        errorMaxLines: 3,
-                        border: const OutlineInputBorder(),
-                      ),
+                  TextField(
+                    controller: _controller,
+                    autofocus: true,
+                    enabled: !guardando,
+                    minLines: 6,
+                    maxLines: 14,
+                    maxLength: maxCaracteresObservaciones,
+                    keyboardType: TextInputType.multiline,
+                    decoration: InputDecoration(
+                      hintText: 'Ej. Juan Pérez: permiso especial autorizado por Dirección el martes.',
+                      helperText: 'Situaciones poco comunes que el contador deba saber.',
+                      helperMaxLines: 2,
+                      errorText: _error,
+                      errorMaxLines: 3,
+                      border: const OutlineInputBorder(),
                     ),
+                  ),
                   if (observaciones.bajas.isNotEmpty)
                     Column(
                       crossAxisAlignment: .start,
@@ -219,11 +212,12 @@ class _ObservacionesNominaDialogState extends State<ObservacionesNominaDialog> {
                       Expanded(
                         child: Text(
                           [
-                            if (enviado)
+                            if (enviado) ...[
                               enviadoEn == null
-                                  ? 'Ya se enviaron en el correo de nómina; ya no se pueden cambiar.'
-                                  : 'Ya se enviaron en el correo de nómina del ${_fechaHora.format(enviadoEn)}; ya no se pueden cambiar.'
-                            else
+                                  ? 'Ya salieron en el correo de nómina.'
+                                  : 'Ya salieron en el correo de nómina del ${_fechaHora.format(enviadoEn)}.',
+                              'Si las cambias, el correo no se vuelve a mandar solo.',
+                            ] else
                               'Se envían en el correo de nómina del ${cuandoSeEnvian(observaciones)}.',
                             if (observaciones.editadoPor != null) 'Última edición: ${observaciones.editadoPor}.',
                           ].join(' '),
@@ -236,25 +230,18 @@ class _ObservacionesNominaDialogState extends State<ObservacionesNominaDialog> {
               ),
             ),
           ),
-          actions: enviado
-              ? [
-                  ElevatedButton(
-                    onPressed: () => Navigator.of(context).pop(),
-                    child: const Text('Cerrar'),
-                  ),
-                ]
-              : [
-                  OutlinedButton(
-                    onPressed: guardando ? null : () => Navigator.of(context).pop(),
-                    child: const Text('Cancelar'),
-                  ),
-                  ElevatedButton(
-                    onPressed: guardando ? null : _guardar,
-                    child: guardando
-                        ? const SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2))
-                        : const Text('Guardar'),
-                  ),
-                ],
+          actions: [
+            OutlinedButton(
+              onPressed: guardando ? null : () => Navigator.of(context).pop(),
+              child: const Text('Cancelar'),
+            ),
+            ElevatedButton(
+              onPressed: guardando ? null : _guardar,
+              child: guardando
+                  ? const SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2))
+                  : const Text('Guardar'),
+            ),
+          ],
         );
       },
     );
