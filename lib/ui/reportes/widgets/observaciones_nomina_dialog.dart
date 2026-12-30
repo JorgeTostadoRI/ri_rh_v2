@@ -178,8 +178,8 @@ class ObservacionesNominaBoton extends StatelessWidget {
 /// y lo que se cambie ya no va en él (solo en su reenvío manual a los
 /// contadores). Guarda ella misma; si falla se queda abierta con el texto.
 /// Regresa true al guardar el texto. Los documentos (pedido de RH,
-/// 2026-12-30) se guardan al momento: adjuntar, ver, descargar, editar
-/// (nombre o archivo) y borrar.
+/// 2026-12-30) van adjuntos en el correo y se guardan al momento: adjuntar,
+/// ver, descargar, editar (nombre o archivo) y borrar.
 class ObservacionesNominaDialog extends StatefulWidget {
   const ObservacionesNominaDialog({
     super.key,
@@ -312,7 +312,7 @@ class _ObservacionesNominaDialogState extends State<ObservacionesNominaDialog> {
           [
             if (observaciones.documentos.isEmpty) 'Sin documentos.',
             'PDF, imagen, Word o Excel, hasta $maxMbDocumentoObservaciones MB. '
-                'Se guardan al momento, sin presionar Guardar.',
+                'Van adjuntos en el correo de nómina. Se guardan al momento, sin presionar Guardar.',
           ].join(' '),
           style: suave,
         ),
