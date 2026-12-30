@@ -1,5 +1,7 @@
 import 'dart:async';
+import 'dart:typed_data';
 
+import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:intl/date_symbol_data_local.dart';
@@ -7,12 +9,14 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:provider/provider.dart';
 import 'package:ri_rh_v2/data/repositories/reportes/reportes_repository.dart';
 import 'package:ri_rh_v2/data/services/api/api_client.dart';
+import 'package:ri_rh_v2/data/services/file_download/file_download_service.dart';
 import 'package:ri_rh_v2/data/services/logger/app_logger.dart';
 import 'package:ri_rh_v2/domain/models/reportes/observaciones_nomina.dart';
 import 'package:ri_rh_v2/domain/models/reportes/reporte_asistencia.dart';
 import 'package:ri_rh_v2/domain/models/reportes/reporte_incidencia_nomina.dart';
 import 'package:ri_rh_v2/domain/models/reportes/semana_nomina.dart';
 import 'package:ri_rh_v2/ui/core/themes/app_theme_provider.dart';
+import 'package:ri_rh_v2/ui/core/viewmodels/download_viewmodel.dart';
 import 'package:ri_rh_v2/ui/reportes/viewmodels/reporte_incidencia_nomina_viewmodel.dart';
 import 'package:ri_rh_v2/ui/reportes/widgets/observaciones_nomina_dialog.dart';
 import 'package:ri_rh_v2/utils/result.dart';
@@ -45,6 +49,13 @@ class _Repo extends ReportesRepository {
   DateTime? semanaActualFin;
   // Si no es null, el reporte no responde hasta que se complete.
   Completer<void>? pausa;
+  // Lo que llegó al backend de los documentos.
+  final subidos = <PlatformFile>[];
+  final editados = <EditarDocumentoArgs>[];
+  final borrados = <int>[];
+  // Si no es null, el backend rechaza los documentos con este error.
+  ApiException? rechazarDocumento;
+  int _ultimoDocumento = 0;
 
   @override
   Future<Result<ReporteIncidenciaNomina>> getReporteIncidenciaNomina(DateTime start, DateTime end) async {
@@ -81,6 +92,60 @@ class _Repo extends ReportesRepository {
   }
 
   @override
+  Future<Result<ObservacionesNomina>> subirDocumentoObservaciones({
+    required DateTime semana,
+    required PlatformFile archivo,
+  }) async {
+    if (rechazarDocumento case final error?) return Result.error(error);
+    subidos.add(archivo);
+    final documento = DocumentoObservaciones(
+      id: ++_ultimoDocumento,
+      nombre: archivo.name.substring(0, archivo.name.lastIndexOf('.')),
+      nombreArchivo: archivo.name,
+      extension: archivo.extension ?? '',
+      url: 'http://servidor/media/${archivo.name}',
+      tamano: archivo.size,
+      subidoPor: 'Kenia',
+    );
+    observaciones = observaciones.copyWith(documentos: [...observaciones.documentos, documento]);
+    return Result.ok(observaciones);
+  }
+
+  @override
+  Future<Result<ObservacionesNomina>> editarDocumentoObservaciones({
+    required int id,
+    String? nombre,
+    PlatformFile? archivo,
+  }) async {
+    if (rechazarDocumento case final error?) return Result.error(error);
+    editados.add((id: id, nombre: nombre, archivo: archivo));
+    observaciones = observaciones.copyWith(documentos: [
+      for (final documento in observaciones.documentos)
+        if (documento.id != id)
+          documento
+        else
+          documento.copyWith(
+            nombre: nombre ?? documento.nombre,
+            extension: archivo?.extension ?? documento.extension,
+            nombreArchivo: '${nombre ?? documento.nombre}.${archivo?.extension ?? documento.extension}',
+            tamano: archivo?.size ?? documento.tamano,
+          ),
+    ]);
+    return Result.ok(observaciones);
+  }
+
+  @override
+  Future<Result<ObservacionesNomina>> borrarDocumentoObservaciones(int id) async {
+    if (rechazarDocumento case final error?) return Result.error(error);
+    borrados.add(id);
+    observaciones = observaciones.copyWith(documentos: [
+      for (final documento in observaciones.documentos)
+        if (documento.id != id) documento,
+    ]);
+    return Result.ok(observaciones);
+  }
+
+  @override
   Future<Result<ReporteAsistencia>> getReporteAsistencia(DateTime start, DateTime end) => throw UnimplementedError();
 
   @override
@@ -96,7 +161,29 @@ class _Repo extends ReportesRepository {
       throw UnimplementedError();
 }
 
-Future<ReporteIncidenciaNominaViewmodel> _mostrar(WidgetTester tester, _Repo repo, {DateTimeRange? rango}) async {
+class _Descargas implements FileDownloadService {
+  final descargados = <String>[];
+
+  @override
+  Future<Result<void>> downloadFile({required String filename, required String url}) async {
+    descargados.add(filename);
+    return const Result.ok(null);
+  }
+
+  @override
+  Future<Result<Uint8List>> fetchFile({required String url}) => throw UnimplementedError();
+}
+
+PlatformFile _archivo(String nombre, {int size = 2048}) =>
+    PlatformFile(name: nombre, size: size, bytes: Uint8List.fromList(const [1, 2, 3]));
+
+Future<ReporteIncidenciaNominaViewmodel> _mostrar(
+  WidgetTester tester,
+  _Repo repo, {
+  DateTimeRange? rango,
+  Future<PlatformFile?> Function()? elegirArchivo,
+  _Descargas? descargas,
+}) async {
   tester.view.physicalSize = const Size(1200, 900);
   tester.view.devicePixelRatio = 1;
   addTearDown(tester.view.reset);
@@ -108,11 +195,24 @@ Future<ReporteIncidenciaNominaViewmodel> _mostrar(WidgetTester tester, _Repo rep
   viewmodel.searchRange = rango ?? DateTimeRange(start: _lunes, end: _lunes.add(const Duration(days: 6)));
   await viewmodel.load.execute();
   final tema = AppThemeProvider();
-  await tester.pumpWidget(ChangeNotifierProvider.value(
-    value: tema,
+  final log = AppLogger(loggers: const []);
+  await tester.pumpWidget(MultiProvider(
+    providers: [
+      ChangeNotifierProvider.value(value: tema),
+      ChangeNotifierProvider(
+        create: (_) => DownloadViewmodel(log: log, fileDownloadService: descargas ?? _Descargas()),
+      ),
+    ],
     child: MaterialApp(
       theme: tema.appTheme,
-      home: Scaffold(body: Center(child: ObservacionesNominaBoton(viewmodel: viewmodel))),
+      home: Scaffold(
+        body: Center(
+          child: ObservacionesNominaBoton(
+            viewmodel: viewmodel,
+            elegirArchivo: elegirArchivo ?? () async => null,
+          ),
+        ),
+      ),
     ),
   ));
   await tester.pumpAndSettle();
@@ -143,6 +243,33 @@ void main() {
     expect(o.enviado, isTrue);
     expect(o.enviadoEn, isNotNull);
     expect(o.editadoPor, 'Kenia');
+    expect(o.documentos, isEmpty);
+  });
+
+  test('lee los documentos de la respuesta', () {
+    final o = ObservacionesNomina.fromJson({
+      'semana': '2026-12-07',
+      'documentos': [
+        {
+          'id': 3,
+          'nombre': 'Constancia de Juan',
+          'nombre_archivo': 'Constancia de Juan.pdf',
+          'extension': 'pdf',
+          'url': 'http://servidor/media/observaciones_nomina/2026-12-07/constancia.pdf',
+          'tamano': 245760,
+          'subido_por': 'Kenia',
+          'subido_en': '2026-12-10T10:00:00-08:00',
+        },
+      ],
+    });
+    final documento = o.documentos.single;
+    expect(documento.id, 3);
+    expect(documento.nombreArchivo, 'Constancia de Juan.pdf');
+    expect(documento.extension, 'pdf');
+    expect(documento.tamano, 245760);
+    expect(documento.subidoPor, 'Kenia');
+    expect(tamanoDeArchivo(245760), '240 KB');
+    expect(tamanoDeArchivo(3 * 1024 * 1024 + 400 * 1024), '3.4 MB');
   });
 
   test('título de la semana', () async {
@@ -347,5 +474,177 @@ void main() {
     repo.fallarAlCargar = false;
     await abrir(tester);
     expect(find.widgetWithText(TextField, 'Ya cargó.'), findsOneWidget);
+  });
+
+  testWidgets('adjunta un documento al momento, sin Guardar', (tester) async {
+    final repo = _Repo(ObservacionesNomina(semana: _lunes));
+    await _mostrar(tester, repo, elegirArchivo: () async => _archivo('Constancia de Juan.pdf'));
+    expect(punto(tester), isFalse);
+
+    await abrir(tester);
+    expect(find.textContaining('Sin documentos.'), findsOneWidget);
+    await tester.tap(find.text('Adjuntar documento'));
+    await tester.pumpAndSettle();
+
+    expect(repo.subidos.single.name, 'Constancia de Juan.pdf');
+    expect(find.text('Constancia de Juan'), findsOneWidget);
+    expect(find.text('PDF · 2 KB · Kenia'), findsOneWidget);
+    expect(find.textContaining('Sin documentos.'), findsNothing);
+    // El PDF se puede ver sin descargarlo.
+    expect(find.byTooltip('Ver'), findsOneWidget);
+    expect(find.byTooltip('Descargar'), findsOneWidget);
+
+    // Aunque se cancele el texto, el documento ya quedó.
+    await tester.tap(find.text('Cancelar'));
+    await tester.pumpAndSettle();
+    expect(repo.guardados, isEmpty);
+    expect(punto(tester), isTrue);
+  });
+
+  testWidgets('Word y Excel solo se descargan, con su nombre y extensión', (tester) async {
+    final descargas = _Descargas();
+    final repo = _Repo(ObservacionesNomina(
+      semana: _lunes,
+      documentos: const [
+        DocumentoObservaciones(
+          id: 1,
+          nombre: 'Horario especial',
+          nombreArchivo: 'Horario especial.xlsx',
+          extension: 'xlsx',
+          url: 'http://servidor/media/horario.xlsx',
+        ),
+      ],
+    ));
+    await _mostrar(tester, repo, descargas: descargas);
+    expect(punto(tester), isTrue);
+
+    await abrir(tester);
+    expect(find.text('Excel'), findsOneWidget);
+    expect(find.byTooltip('Ver'), findsNothing);
+    await tester.tap(find.byTooltip('Descargar'));
+    await tester.pumpAndSettle();
+    expect(descargas.descargados, ['Horario especial.xlsx']);
+  });
+
+  testWidgets('no deja adjuntar otros tipos ni más de 10 MB', (tester) async {
+    final repo = _Repo(ObservacionesNomina(semana: _lunes));
+    var archivo = _archivo('programa.zip');
+    await _mostrar(tester, repo, elegirArchivo: () async => archivo);
+
+    await abrir(tester);
+    await tester.tap(find.text('Adjuntar documento'));
+    await tester.pumpAndSettle();
+    expect(find.text('Solo se pueden adjuntar PDF, imágenes (JPG o PNG), Word o Excel.'), findsOneWidget);
+
+    archivo = _archivo('escaneo.png', size: 10 * 1024 * 1024 + 1);
+    await tester.tap(find.text('Adjuntar documento'));
+    await tester.pumpAndSettle();
+    expect(find.text('El archivo pesa más de 10 MB.'), findsOneWidget);
+    expect(repo.subidos, isEmpty);
+  });
+
+  testWidgets('si el backend lo rechaza, muestra su mensaje', (tester) async {
+    final repo = _Repo(ObservacionesNomina(semana: _lunes))
+      ..rechazarDocumento = const ApiException('', 400, data: {'message': 'El archivo pesa más de 10 MB.'});
+    await _mostrar(tester, repo, elegirArchivo: () async => _archivo('constancia.pdf'));
+
+    await abrir(tester);
+    await tester.tap(find.text('Adjuntar documento'));
+    await tester.pumpAndSettle();
+    expect(find.text('El archivo pesa más de 10 MB.'), findsOneWidget);
+    expect(find.byType(AlertDialog), findsOneWidget);
+  });
+
+  testWidgets('editar: cambia el nombre y reemplaza el archivo', (tester) async {
+    final repo = _Repo(ObservacionesNomina(
+      semana: _lunes,
+      documentos: const [
+        DocumentoObservaciones(
+          id: 7,
+          nombre: 'Constancia',
+          nombreArchivo: 'Constancia.pdf',
+          extension: 'pdf',
+          url: 'http://servidor/media/constancia.pdf',
+        ),
+      ],
+    ));
+    await _mostrar(tester, repo, elegirArchivo: () async => _archivo('constancia firmada.jpg'));
+
+    await abrir(tester);
+    await tester.tap(find.byTooltip('Editar'));
+    await tester.pumpAndSettle();
+    expect(find.text('Editar documento'), findsOneWidget);
+    expect(find.text('Archivo actual'), findsOneWidget);
+
+    // Solo con el mismo nombre y sin archivo nuevo no manda nada.
+    await tester.tap(find.widgetWithText(ElevatedButton, 'Guardar').last);
+    await tester.pumpAndSettle();
+    expect(find.text('Editar documento'), findsNothing);
+    expect(repo.editados, isEmpty);
+
+    await tester.tap(find.byTooltip('Editar'));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.widgetWithText(TextField, 'Constancia'), '  Constancia de Juan  ');
+    await tester.tap(find.text('Reemplazar archivo'));
+    await tester.pumpAndSettle();
+    expect(find.text('constancia firmada.jpg'), findsOneWidget);
+    await tester.tap(find.widgetWithText(ElevatedButton, 'Guardar').last);
+    await tester.pumpAndSettle();
+
+    expect(find.text('Editar documento'), findsNothing);
+    final editado = repo.editados.single;
+    expect(editado.id, 7);
+    expect(editado.nombre, 'Constancia de Juan');
+    expect(editado.archivo?.name, 'constancia firmada.jpg');
+    expect(find.text('Constancia de Juan'), findsOneWidget);
+    expect(find.textContaining('Imagen'), findsOneWidget);
+  });
+
+  testWidgets('editar: el nombre no puede quedar vacío', (tester) async {
+    final repo = _Repo(ObservacionesNomina(
+      semana: _lunes,
+      documentos: const [
+        DocumentoObservaciones(id: 7, nombre: 'Constancia', nombreArchivo: 'Constancia.pdf', extension: 'pdf', url: 'u'),
+      ],
+    ));
+    await _mostrar(tester, repo);
+
+    await abrir(tester);
+    await tester.tap(find.byTooltip('Editar'));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.widgetWithText(TextField, 'Constancia'), '   ');
+    await tester.tap(find.widgetWithText(ElevatedButton, 'Guardar').last);
+    await tester.pumpAndSettle();
+
+    expect(find.text('Escribe el nombre del documento.'), findsOneWidget);
+    expect(find.text('Editar documento'), findsOneWidget);
+    expect(repo.editados, isEmpty);
+  });
+
+  testWidgets('borrar pide confirmación', (tester) async {
+    final repo = _Repo(ObservacionesNomina(
+      semana: _lunes,
+      documentos: const [
+        DocumentoObservaciones(id: 4, nombre: 'Constancia', nombreArchivo: 'Constancia.pdf', extension: 'pdf', url: 'u'),
+      ],
+    ));
+    await _mostrar(tester, repo);
+
+    await abrir(tester);
+    await tester.tap(find.byTooltip('Borrar'));
+    await tester.pumpAndSettle();
+    expect(find.text('¿Borrar «Constancia» de las observaciones?'), findsOneWidget);
+    await tester.tap(find.widgetWithText(OutlinedButton, 'Cancelar').last);
+    await tester.pumpAndSettle();
+    expect(repo.borrados, isEmpty);
+    expect(find.text('Constancia'), findsOneWidget);
+
+    await tester.tap(find.byTooltip('Borrar'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.widgetWithText(ElevatedButton, 'Borrar'));
+    await tester.pumpAndSettle();
+    expect(repo.borrados, [4]);
+    expect(find.text('Constancia'), findsNothing);
+    expect(find.textContaining('Sin documentos.'), findsOneWidget);
   });
 }

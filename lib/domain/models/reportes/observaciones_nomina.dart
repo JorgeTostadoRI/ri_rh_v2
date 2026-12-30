@@ -4,8 +4,8 @@ part 'observaciones_nomina.freezed.dart';
 part 'observaciones_nomina.g.dart';
 
 /// Observaciones del correo de incidencias de nómina de una semana: el texto
-/// que escribe RH y las bajas que el sistema agrega solo (ver
-/// ri_rh/observaciones_nomina.py en el backend).
+/// que escribe RH, las bajas que el sistema agrega solo y los documentos que
+/// RH adjunta (ver ri_rh/observaciones_nomina.py en el backend).
 @freezed
 abstract class ObservacionesNomina with _$ObservacionesNomina {
   const factory ObservacionesNomina({
@@ -17,7 +17,8 @@ abstract class ObservacionesNomina with _$ObservacionesNomina {
     DateTime? fin,
     @Default('') String texto,
     @Default([]) List<BajaDeLaSemana> bajas,
-    // El correo de esa semana ya salió: ya no se puede editar.
+    // El correo de esa semana ya salió. Se puede seguir editando, pero ese
+    // correo no se vuelve a mandar solo.
     @Default(false) bool enviado,
     DateTime? enviadoEn,
     String? editadoPor,
@@ -26,6 +27,8 @@ abstract class ObservacionesNomina with _$ObservacionesNomina {
     // semana corta de la transición, que sale el miércoles 30 de diciembre.
     // Null si el backend todavía no lo manda.
     DateTime? seEnvia,
+    // Los que RH adjuntó, en el orden en que se subieron.
+    @Default([]) List<DocumentoObservaciones> documentos,
   }) = _ObservacionesNomina;
 
   factory ObservacionesNomina.fromJson(Map<String, Object?> json) => _$ObservacionesNominaFromJson(json);
@@ -39,4 +42,25 @@ abstract class BajaDeLaSemana with _$BajaDeLaSemana {
   }) = _BajaDeLaSemana;
 
   factory BajaDeLaSemana.fromJson(Map<String, Object?> json) => _$BajaDeLaSemanaFromJson(json);
+}
+
+/// Documento que RH adjunta a las observaciones de la semana (PDF, imagen,
+/// Word o Excel).
+@freezed
+abstract class DocumentoObservaciones with _$DocumentoObservaciones {
+  const factory DocumentoObservaciones({
+    required int id,
+    required String nombre,
+    // El nombre con la extensión de su archivo, para descargarlo.
+    required String nombreArchivo,
+    // "pdf", "jpg", "docx"...
+    @Default('') String extension,
+    required String url,
+    // Bytes; null si el archivo no está en el servidor.
+    int? tamano,
+    String? subidoPor,
+    DateTime? subidoEn,
+  }) = _DocumentoObservaciones;
+
+  factory DocumentoObservaciones.fromJson(Map<String, Object?> json) => _$DocumentoObservacionesFromJson(json);
 }

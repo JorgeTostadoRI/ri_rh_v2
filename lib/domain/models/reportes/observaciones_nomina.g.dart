@@ -27,6 +27,14 @@ _ObservacionesNomina _$ObservacionesNominaFromJson(Map<String, dynamic> json) =>
       seEnvia: json['se_envia'] == null
           ? null
           : DateTime.parse(json['se_envia'] as String),
+      documentos:
+          (json['documentos'] as List<dynamic>?)
+              ?.map(
+                (e) =>
+                    DocumentoObservaciones.fromJson(e as Map<String, dynamic>),
+              )
+              .toList() ??
+          const [],
     );
 
 Map<String, dynamic> _$ObservacionesNominaToJson(
@@ -41,6 +49,7 @@ Map<String, dynamic> _$ObservacionesNominaToJson(
   'editado_por': instance.editadoPor,
   'actualizado_en': instance.actualizadoEn?.toIso8601String(),
   'se_envia': instance.seEnvia?.toIso8601String(),
+  'documentos': instance.documentos,
 };
 
 _BajaDeLaSemana _$BajaDeLaSemanaFromJson(Map<String, dynamic> json) =>
@@ -51,3 +60,31 @@ _BajaDeLaSemana _$BajaDeLaSemanaFromJson(Map<String, dynamic> json) =>
 
 Map<String, dynamic> _$BajaDeLaSemanaToJson(_BajaDeLaSemana instance) =>
     <String, dynamic>{'nombre': instance.nombre, 'motivo': instance.motivo};
+
+_DocumentoObservaciones _$DocumentoObservacionesFromJson(
+  Map<String, dynamic> json,
+) => _DocumentoObservaciones(
+  id: (json['id'] as num).toInt(),
+  nombre: json['nombre'] as String,
+  nombreArchivo: json['nombre_archivo'] as String,
+  extension: json['extension'] as String? ?? '',
+  url: json['url'] as String,
+  tamano: (json['tamano'] as num?)?.toInt(),
+  subidoPor: json['subido_por'] as String?,
+  subidoEn: json['subido_en'] == null
+      ? null
+      : DateTime.parse(json['subido_en'] as String),
+);
+
+Map<String, dynamic> _$DocumentoObservacionesToJson(
+  _DocumentoObservaciones instance,
+) => <String, dynamic>{
+  'id': instance.id,
+  'nombre': instance.nombre,
+  'nombre_archivo': instance.nombreArchivo,
+  'extension': instance.extension,
+  'url': instance.url,
+  'tamano': instance.tamano,
+  'subido_por': instance.subidoPor,
+  'subido_en': instance.subidoEn?.toIso8601String(),
+};

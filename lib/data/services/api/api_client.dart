@@ -2532,8 +2532,7 @@ class ApiClient {
     }
   }
 
-  /// Guarda el texto; el backend lo rechaza (409) si el correo de esa
-  /// semana ya salió.
+  /// Guarda el texto, aunque el correo de esa semana ya haya salido.
   Future<Result<ObservacionesNomina>> putObservacionesNomina({
     required DateTime semana,
     required String texto,
@@ -2545,6 +2544,79 @@ class ApiClient {
         '/api/rh/reportes/incidencias-nomina/observaciones/',
         data: {'semana': semana.toShortIsoString(), 'texto': texto},
       );
+      return Result.ok(ObservacionesNomina.fromJson(response.data));
+    } on DioException catch (e) {
+      return Result.error(ApiException.fromDioException(e));
+    } on Exception catch (e) {
+      return Result.error(e);
+    } finally {
+      dio.close();
+    }
+  }
+
+  MultipartFile _documentoObservaciones(PlatformFile archivo) => MultipartFile.fromBytes(
+    archivo.bytes!,
+    filename: archivo.name,
+    contentType: getMediaTypeFromExtension(archivo.extension ?? ''),
+  );
+
+  /// Adjunta un documento a las observaciones de la semana; regresa las
+  /// observaciones completas.
+  Future<Result<ObservacionesNomina>> postDocumentoObservaciones({
+    required DateTime semana,
+    required PlatformFile archivo,
+  }) async {
+    final dio = _dioFactory();
+    try {
+      _authHeader(dio);
+      final response = await dio.post(
+        '/api/rh/reportes/incidencias-nomina/observaciones/documentos/',
+        data: FormData.fromMap({'semana': semana.toShortIsoString(), 'archivo': _documentoObservaciones(archivo)}),
+      );
+      return Result.ok(ObservacionesNomina.fromJson(response.data));
+    } on DioException catch (e) {
+      return Result.error(ApiException.fromDioException(e));
+    } on Exception catch (e) {
+      return Result.error(e);
+    } finally {
+      dio.close();
+    }
+  }
+
+  /// Le cambia el nombre y/o reemplaza el archivo de un documento de las
+  /// observaciones; regresa las observaciones completas.
+  Future<Result<ObservacionesNomina>> patchDocumentoObservaciones({
+    required int id,
+    String? nombre,
+    PlatformFile? archivo,
+  }) async {
+    final dio = _dioFactory();
+    try {
+      _authHeader(dio);
+      final response = await dio.patch(
+        '/api/rh/reportes/incidencias-nomina/observaciones/documentos/$id/',
+        data: FormData.fromMap({
+          'nombre': ?nombre,
+          if (archivo != null) 'archivo': _documentoObservaciones(archivo),
+        }),
+      );
+      return Result.ok(ObservacionesNomina.fromJson(response.data));
+    } on DioException catch (e) {
+      return Result.error(ApiException.fromDioException(e));
+    } on Exception catch (e) {
+      return Result.error(e);
+    } finally {
+      dio.close();
+    }
+  }
+
+  /// Borra un documento de las observaciones; regresa las observaciones
+  /// completas.
+  Future<Result<ObservacionesNomina>> deleteDocumentoObservaciones(int id) async {
+    final dio = _dioFactory();
+    try {
+      _authHeader(dio);
+      final response = await dio.delete('/api/rh/reportes/incidencias-nomina/observaciones/documentos/$id/');
       return Result.ok(ObservacionesNomina.fromJson(response.data));
     } on DioException catch (e) {
       return Result.error(ApiException.fromDioException(e));
